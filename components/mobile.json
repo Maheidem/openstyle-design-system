@@ -1,0 +1,125 @@
+{
+  "meta": {
+    "name": "Openstyle Mobile Component Manifest",
+    "version": "1.0.0",
+    "platform": "android-compose",
+    "note": "Scope intentionally limited to components actively used by Openstyle Mobile today. Tags UI is omitted until Folders/Collections are designed."
+  },
+  "components": [
+    {
+      "id": "navbar-top",
+      "name": "Navbar: Top",
+      "category": "Navigation",
+      "composeName": "OpenstyleTopNavBar",
+      "description": "Standardized global navigation bar with 3 modular slots (Leading · Center · Trailing). Ensures unmistakable screen hierarchy and generous 48dp touch targets across every level.",
+      "anatomy": {
+        "leadingSlot": ["48dp circular Back button (22dp arrow, no 'BIBLIOTECA' label)", "Brand mark + eyebrow (Level 0 Home)", "Close '×' button (Selection / Search mode)"],
+        "centerSlot": ["Clean breathing space (Detail — keeps doc title hero below)", "Compact LiveBadge '● AO VIVO' (Live Recording)", "Screen title (Modelos)", "Selection counter ('2 SELECIONADOS')", "Inline Search input (Search active mode)"],
+        "trailingSlot": ["Model status pill (Level 0 Home)", "1–3 48dp icon actions (★, Search, ⋮)", "Model/Language mono label ('COHERE 2.0 · PT')", "Select All icon (Selection mode)"]
+      },
+      "variants": [
+        { "id": "level0-home", "label": "Level 0 · Home (Biblioteca)", "description": "Spacious 2-tier editorial header preserved from current app: utility row (brand + model pill) + 32sp Space Grotesk title + conditional Trash chip + subtitle." },
+        { "id": "level1-detail", "label": "Level 1 · Detail (Default)", "description": "56dp height + 1dp bottom hairline. Clean 48dp Back button on left; ★, Search, ⋮ on right." },
+        { "id": "level1-live", "label": "Level 1 · Live Recording", "description": "56dp height + 1dp bottom hairline. Back button + compact coral '● AO VIVO' badge on left; 'COHERE 2.0 · PT' on right." },
+        { "id": "level1-selection", "label": "Mode · Multi-Select", "description": "56dp height + subtle blue tint wash. Close '×' + '2 SELECIONADOS' in blue ink; Select All on right." },
+        { "id": "level1-search", "label": "Mode · In-Transcript Search", "description": "56dp height. Inline search input + match counter ('2 / 7') + prev/next arrows + Close." }
+      ],
+      "constraints": [
+        "Minimum height 56dp on all Level 1 bars with a crisp 1dp bottom hairline divider.",
+        "Back affordance minimum 48x48dp with 22dp arrow icon; never display 'BIBLIOTECA' next to back arrow.",
+        "TalkBack contentDescription always present ('Voltar para a biblioteca')."
+      ]
+    },
+    {
+      "id": "navbar-bottom",
+      "name": "Navbar: Bottom (Action Dock)",
+      "category": "Navigation",
+      "composeName": "OpenstyleBottomDock",
+      "description": "Pinned bottom action dock with 1dp top hairline, 20dp horizontal padding, 10dp gap between buttons, and navigationBarsPadding().",
+      "variants": [
+        { "id": "library-idle", "label": "Library · Idle", "buttons": ["PRIMARY: Gravar ao vivo (mic)", "OUTLINE: Importar (audio file)"] },
+        { "id": "library-live", "label": "Library · Recording in Background", "buttons": ["PRIMARY + Coral ●: 04:52 · Voltar", "OUTLINE: Importar"] },
+        { "id": "live-recording", "label": "Live Recording · Active", "buttons": ["OUTLINE: Pausar / Retomar", "PRIMARY + Coral ■: Finalizar"] },
+        { "id": "detail-default", "label": "Transcript Detail", "buttons": ["PRIMARY: Copiar", "OUTLINE: Compartilhar"] },
+        { "id": "library-selection", "label": "Library · Selection Mode", "buttons": ["DESTRUCTIVE_OUTLINE: Excluir", "OUTLINE: Compartilhar"] }
+      ],
+      "constraints": [
+        "Every button in the dock has heightIn(min = 52.dp).",
+        "Never use a full-width solid red button in the dock; use PRIMARY dark ink with Coral dot/square icon."
+      ]
+    },
+    {
+      "id": "button",
+      "name": "Button",
+      "category": "Components",
+      "composeName": "EditorialButton",
+      "description": "Pill-shaped action buttons (radius 999dp) across 3 approved styles and 5 explicit interaction states.",
+      "styles": ["Primary (Dark Ink)", "Primary + Live Signal (Coral ● / ■)", "Outline (Neutral)", "Destructive Outline"],
+      "sizes": ["Large / Dock (min 52dp)", "Medium / Inline (min 44dp)", "Compact / Sheet (min 36dp)"],
+      "states": ["Default", "Pressed", "Focused", "Loading", "Disabled"],
+      "constraints": [
+        "Full-width solid coral/red button style (EditorialButtonStyle.LIVE) is BANNED.",
+        "Loading state replaces leading icon with an inline spinner while preserving button width and disabling double-tap."
+      ]
+    },
+    {
+      "id": "input-search",
+      "name": "Input & Search",
+      "category": "Components",
+      "composeName": "OpenstyleSearchBar / OpenstyleTextField",
+      "description": "Two input primitives: full-width Search Pill (Library & Detail) and Multi-line / Single-line Text Field (Inline Segment Edit & Rename Dialog), documented across all 6 states.",
+      "variants": ["Search Pill (radius 999dp, minHeight 48dp)", "Text Field (radius 10dp, minHeight 48dp)"],
+      "states": ["Default", "Focused (1.5dp Blue ring)", "Filled (with clear ×)", "Disabled", "Success", "Error"],
+      "constraints": [
+        "Search bar height must NEVER drop below 48dp.",
+        "Error and Success states pair color border + semantic helper text (never rely on color alone)."
+      ]
+    },
+    {
+      "id": "badge-chip",
+      "name": "Badge & Chip",
+      "category": "Components",
+      "composeName": "FilterChip / PassiveBadge / LiveBadge",
+      "description": "Filter chips for Library scoping (Todos, Ao vivo, Importados, ★ Favoritos) and compact 5dp mono badges for status signals.",
+      "variants": [
+        "Filter Chip (radius 999dp): Default · Selected · Disabled",
+        "PassiveBadge (5dp, Blue Fence): Model status, Editado, Modo Edição",
+        "LiveBadge (5dp, Coral Fence): ● AO VIVO",
+        "TrashHeaderChip (999dp, Neutral): Lixeira · N"
+      ],
+      "constraints": [
+        "No '#tag' filter chips or card tag pills until a dedicated Folders/Collections model is designed.",
+        "Do not stack multiple redundant gray metadata badges inside Library cards — use one clean mono line."
+      ]
+    },
+    {
+      "id": "card",
+      "name": "Card & Surfaces",
+      "category": "Components",
+      "composeName": "EditorialCard / TranscriptionCard / LiveRecordingBanner / DashedEmptyState",
+      "description": "Flat 10dp-radius cards with 1dp hairline border and zero drop shadow. Used intentionally on index/collection screens (Library, Models); never wrapped around full Detail or Live transcript prose.",
+      "states": ["Default", "Pressed", "Selected (Blue wash + border)", "Highlighted (Inline Edit 1.5dp ring)", "Empty (Dashed border)"],
+      "constraints": [
+        "Library uses EditorialCard with 16dp internal padding and 12dp vertical spacing between cards.",
+        "LiveRecordingBanner uses neutral border + calm white surface + animated 5-bar coral equalizer (never a red-bordered box)."
+      ]
+    },
+    {
+      "id": "progress-feedback",
+      "name": "Progress, Live Signal & Feedback",
+      "category": "Components",
+      "composeName": "EditorialProgressBar / LiveEqualizer / Snackbar / ConfirmationDialog",
+      "description": "Deterministic progress indicators, live recording motion signals, and non-blocking / blocking feedback patterns.",
+      "variants": [
+        "Linear Progress Bar (0% · 25% · 60% · 100%, Blue Fence fill)",
+        "Live 5-Bar Equalizer (Coral animated motion, respects LocalAnimationsEnabled)",
+        "Snackbar (dark ink pill + action button e.g. 'Desfazer')",
+        "Confirmation Dialog / Action Sheet (Explicit destructive confirmation, Export sheet)"
+      ],
+      "constraints": [
+        "Background recording indicator must show live motion + ticking timer — never a static frozen bar.",
+        "Always honor LocalAnimationsEnabled for reduced-motion and deterministic Robolectric tests."
+      ]
+    }
+  ]
+}

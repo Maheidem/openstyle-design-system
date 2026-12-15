@@ -1,0 +1,65 @@
+{
+  "meta": {
+    "pack": "Material Symbols / Icons Outlined (Android Compose)",
+    "strokeWeight": "1.75–2.0dp visual stroke",
+    "sizes": {
+      "xs": "14dp (inline badges, model tune icon)",
+      "sm": "16–18dp (buttons, search input, card metadata)",
+      "md": "20–22dp (TopNavBar actions, generous Back arrow)",
+      "lg": "24dp (primary player controls, sheet headers)"
+    },
+    "standardizationNote": "Standardize all hollow favorite stars on Icons.Rounded.StarOutline (paired with Icons.Rounded.Star filled) — avoid mixing with Icons.Outlined.StarBorder."
+  },
+  "categories": [
+    {
+      "name": "Navigation",
+      "icons": [
+        { "id": "arrow_back", "compose": "Icons.AutoMirrored.Outlined.ArrowBack", "size": "22dp", "usage": "TopNavBar back button (inside 48dp circular target)" },
+        { "id": "arrow_forward", "compose": "Icons.AutoMirrored.Outlined.ArrowForward", "size": "16dp", "usage": "Banner CTA ('Abrir →'), onboarding next" },
+        { "id": "chevron_right", "compose": "Icons.AutoMirrored.Outlined.KeyboardArrowRight", "size": "18dp", "usage": "List disclosure rows, model settings" },
+        { "id": "close", "compose": "Icons.Outlined.Close", "size": "20dp", "usage": "Clear search, exit multi-select, close sheets" },
+        { "id": "more_vert", "compose": "Icons.Outlined.MoreVert", "size": "20dp", "usage": "TopNavBar overflow menu ('Mais ações')" },
+        { "id": "tune", "compose": "Icons.Outlined.Tune", "size": "14dp", "usage": "Model selector pill on Library header" }
+      ]
+    },
+    {
+      "name": "Audio & Recording",
+      "icons": [
+        { "id": "mic", "compose": "Icons.Outlined.Mic", "size": "18dp", "usage": "Gravar ao vivo CTA, live source" },
+        { "id": "stop", "compose": "Icons.Outlined.Stop", "size": "16dp", "usage": "Coral stop square inside dark-ink Finalizar button" },
+        { "id": "play_arrow", "compose": "Icons.Outlined.PlayArrow", "size": "24dp", "usage": "Sticky audio player play" },
+        { "id": "pause", "compose": "Icons.Outlined.Pause", "size": "22dp", "usage": "Sticky audio player pause & Live Recording pause" },
+        { "id": "replay_10", "compose": "Icons.Outlined.Replay10", "size": "20dp", "usage": "Seek backward 10 seconds" },
+        { "id": "forward_10", "compose": "Icons.Outlined.Forward10", "size": "20dp", "usage": "Seek forward 10 seconds" },
+        { "id": "audio_file", "compose": "Icons.Outlined.AudioFile", "size": "18dp", "usage": "Importar áudio CTA" },
+        { "id": "my_location", "compose": "Icons.Outlined.MyLocation", "size": "16dp", "usage": "Re-center 'Seguir áudio' floating capsule" }
+      ]
+    },
+    {
+      "name": "Actions & Editing",
+      "icons": [
+        { "id": "search", "compose": "Icons.Outlined.Search", "size": "18–20dp", "usage": "Library search pill & Detail in-transcript search" },
+        { "id": "content_copy", "compose": "Icons.Outlined.ContentCopy", "size": "16dp", "usage": "Copiar transcrição" },
+        { "id": "share", "compose": "Icons.Outlined.Share", "size": "16–18dp", "usage": "Compartilhar / exportar" },
+        { "id": "edit", "compose": "Icons.Outlined.Edit", "size": "18dp", "usage": "Rename recording, inline segment edit hint" },
+        { "id": "delete", "compose": "Icons.Outlined.DeleteOutline", "size": "18–20dp", "usage": "Move to Trash, Trash header chip, permanent delete" },
+        { "id": "restore", "compose": "Icons.Outlined.RestoreFromTrash", "size": "18dp", "usage": "Restore recording from Lixeira" },
+        { "id": "select_all", "compose": "Icons.Outlined.SelectAll", "size": "20dp", "usage": "Toggle select all in multi-select TopNavBar" },
+        { "id": "download", "compose": "Icons.Outlined.Download", "size": "18dp", "usage": "Download local ASR model" }
+      ]
+    },
+    {
+      "name": "Status & Feedback",
+      "icons": [
+        { "id": "star_filled", "compose": "Icons.Rounded.Star", "size": "20dp", "usage": "Favorited recording (amber starAccent)" },
+        { "id": "star_outline", "compose": "Icons.Rounded.StarOutline", "size": "20dp", "usage": "Unfavorited recording" },
+        { "id": "check", "compose": "Icons.Outlined.Check", "size": "16dp", "usage": "Success confirmation, active model installed" },
+        { "id": "info", "compose": "Icons.Outlined.Info", "size": "18dp", "usage": "Model info / privacy note" },
+        { "id": "subtitles", "compose": "Icons.Outlined.Subtitles", "size": "18dp", "usage": "SRT subtitle export option" },
+        { "id": "description", "compose": "Icons.Outlined.Description", "size": "18dp", "usage": "Markdown / plain-text export option" },
+        { "id": "refresh", "compose": "Icons.Outlined.Refresh", "size": "18dp", "usage": "Re-transcribe or retry failed job" },
+        { "id": "schedule", "compose": "Icons.Outlined.Schedule", "size": "16dp", "usage": "30-day Trash retention countdown" }
+      ]
+    }
+  ]
+}

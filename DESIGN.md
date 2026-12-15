@@ -1,0 +1,44 @@
+---
+name: Openstyle Design System
+version: 1.0.0
+liveUrl: https://maheidem.github.io/openstyle-design-system/
+tokens: tokens/tokens.json
+components:
+  mobile: components/mobile.json
+icons:
+  mobile: icons/mobile.json
+platforms:
+  - android-compose
+  - electron-web
+  - html-uikit
+---
+
+# DESIGN.md — Openstyle Design System
+
+> Cross-agent design contract for the **Openstyle** product family (Openstyle Desktop, Openstyle Mobile, and future products).
+> Compatible with Antigravity/Gemini, Claude Code, Pi, and Codex.
+
+## 1. Philosophy ("Editorial Calm, Zero Panic")
+
+1. **90% neutral paper and ink**: Light canvas `#F6F7F9` + white surface `#FFFFFF` + dark ink `#1D2129` (Dark: `#17181B` / `#1F2126` / `#E8E9EB`). Color is a semantic signal, never wallpaper.
+2. **Whitespace is structure**: Generous margins (`20 dp`), spacious Level 0 headers, `≥ 48 dp` search bars and touch targets, and `≥ 52 dp` primary dock buttons.
+3. **Two intentional surface modes**:
+   - **Index / Collection screens** (*Biblioteca*, *Modelos*) use **Cards** (`10 dp` radius, `1 dp` border, `16 dp` padding, `12 dp` gap).
+   - **Document / Stream screens** (*Detalhe da Transcrição*, *Gravação ao Vivo*) use **open editorial flow** directly on canvas with shared `16.5 sp` Urbanist prose.
+4. **Single Focus Rule**: Never display two competing Blue Focus highlights at once (e.g., entering inline edit mode recedes playback wash to `0` and dims non-edited rows to `0.40`).
+
+## 2. Strict Semantic Color Fences
+
+- **Coral Fence (`color.live.*` — `#C5352C` / `#E4574D` · Dark `#F07B72`)**: **Exclusively** for live recording signals — brand peak, pulsing `●` dot, 5-bar equalizer, live waveform tip, `■` stop square inside dark-ink primary buttons, and compact `● AO VIVO` badge.
+- **Blue Fence (`color.focus.*` — `#2563EB` / `#1D4ED8` / `#E8F1FC` · Dark `#5B8DEF` / `#8FB4F5`)**: **Exclusively** for active playback highlight, scrubber/waveform focus, inline edit focus ring (`1.5 dp`), active model status pill, and multi-select highlight.
+- **Feedback (`color.feedback.*`)**: `success` (`#15803D`), `warning` (`#B45309`), `destructive` (`#DC2626` — strictly delete/error outline or confirmation dialogs), `starAccent` (`#D97706` — favorited `★` icon only).
+
+## 3. Explicit Anti-Patterns (Never Ship)
+
+1. Full-width solid red/coral CTA buttons (`Finalizar`, `Voltar à gravação`) or red-bordered card boxes.
+2. Stripping Cards from collection/index views into cramped flat lists or shrinking search bars below `48 dp`.
+3. Tiny unanchored `←` back icons or `"BIBLIOTECA"` labels next to the back arrow that read like recording titles.
+4. Competing blue focus highlights during inline segment editing.
+5. Static/dead background recording indicators with no live motion or ticking timer.
+6. Rendering `#tag` UI chips or card pills before a proper Folders/Collections model exists.
+7. Hardcoding raw hex colors or un-tokenized `TextStyle`s in screen code outside theme files.
