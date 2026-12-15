@@ -1280,6 +1280,7 @@ const html = `<!doctype html>
 fs.rmSync(distDir, { recursive: true, force: true });
 fs.mkdirSync(path.join(distDir, "fonts"), { recursive: true });
 fs.mkdirSync(path.join(distDir, "data"), { recursive: true });
+fs.mkdirSync(path.join(distDir, "targets/web"), { recursive: true });
 
 fs.writeFileSync(path.join(distDir, "index.html"), html, "utf8");
 for (const f of fs.readdirSync(path.join(repoRoot, "fonts"))) {
@@ -1289,4 +1290,17 @@ fs.copyFileSync(path.join(repoRoot, "tokens/tokens.json"), path.join(distDir, "d
 fs.copyFileSync(path.join(repoRoot, "components/mobile.json"), path.join(distDir, "data/components.mobile.json"));
 fs.copyFileSync(path.join(repoRoot, "icons/mobile.json"), path.join(distDir, "data/icons.mobile.json"));
 
-console.log(`Built ${path.join(distDir, "index.html")} (${Buffer.byteLength(html, "utf8")} bytes) + fonts + data`);
+// Emit platform target: CSS Custom Properties for Openstyle Desktop / Web
+const cssLinesLight = [];
+const cssLinesDark = [];
+for (const [group, entries] of Object.entries(tokens.color)) {
+  for (const [name, tok] of Object.entries(entries)) {
+    const varName = `--os-${group}-${name.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)}`;
+    cssLinesLight.push(`  ${varName}: ${tok.$value};`);
+    cssLinesDark.push(`  ${varName}: ${tok.$extensions?.openstyle?.dark || tok.$value};`);
+  }
+}
+const tokensCss = `/* Auto-generated from tokens/tokens.json (Openstyle Design System v${tokens.meta.version}) */\n:root {\n${cssLinesLight.join("\n")}\n}\n\n.dark {\n${cssLinesDark.join("\n")}\n}\n`;
+fs.writeFileSync(path.join(distDir, "targets/web/tokens.css"), tokensCss, "utf8");
+
+console.log(`Built ${path.join(distDir, "index.html")} (${Buffer.byteLength(html, "utf8")} bytes) + fonts + data + targets/web/tokens.css`);
