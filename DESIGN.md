@@ -5,8 +5,10 @@ liveUrl: https://maheidem.github.io/openstyle-design-system/
 tokens: tokens/tokens.json
 components:
   mobile: components/mobile.json
+  desktop: components/desktop.json
 icons:
   mobile: icons/mobile.json
+  desktop: icons/desktop.json
 platforms:
   - android-compose
   - electron-web

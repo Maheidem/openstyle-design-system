@@ -1,0 +1,129 @@
+{
+  "meta": {
+    "name": "Openstyle Desktop Component Manifest",
+    "version": "1.0.0",
+    "platform": "electron-web",
+    "framework": "React 19 + Radix UI + Tailwind CSS v4",
+    "note": "Canonical desktop component contract aligned 1:1 with Openstyle Design System v1.0.0 tokens and Openstyle Mobile philosophy ('Editorial Calm, Zero Panic')."
+  },
+  "components": [
+    {
+      "id": "brand-mark",
+      "name": "OpenstyleBrandMark",
+      "category": "Identity",
+      "reactName": "OpenstyleBrandMark",
+      "description": "Unified 5-bar waveform tile (6px radius on 24px tile, #1D2129 ink fill) with the signature Coral (#E4574D / Dark #F07B72) circular peak dot above the center bar. Replaces all legacy dot/AudioLines/raster marks across Shell, Tray Popover, Onboarding, and site/.",
+      "variants": ["sm (20px)", "md (24px, default)", "lg (32px)"],
+      "constraints": [
+        "Always render the exact 5-bar + coral-peak geometry; never substitute a single dot or generic icon.",
+        "In Dark Mode, apply a 1px var(--border) hairline around the tile so it separates cleanly from #17181B canvas."
+      ]
+    },
+    {
+      "id": "desktop-shell",
+      "name": "DesktopAppShell & PageHeader",
+      "category": "Navigation",
+      "reactName": "AppShell / PageShell / PageHeader / Eyebrow",
+      "description": "macOS Electron window shell with draggable titlebar clearance, 220px sidebar with Blue Fence active navigation item (.glass-nav-active), and unified editorial PageHeader (32px Space Grotesk 500 title + 14px Urbanist subtitle + JetBrains Mono 11.5px uppercase Eyebrow).",
+      "variants": ["Main Nav (Blue Fence active)", "Footer Nav", "Settings Split Rail (Blue Fence active)"],
+      "constraints": [
+        "Active nav item uses --accent-passive-tint, --accent-passive-ink, and --accent-passive-border (rgba(37,99,235,0.22) / Dark 0.30).",
+        "Section eyebrows ALWAYS use JetBrains Mono 11.5px 600 uppercase (+0.9px tracking).",
+        "Missing-model counter and DEV badges use semantic color.feedback.warning tokens — never raw Tailwind yellow-*."
+      ]
+    },
+    {
+      "id": "button",
+      "name": "Button",
+      "category": "Components",
+      "reactName": "Button",
+      "description": "Full-pill (999px) action buttons across approved variants and interaction states.",
+      "styles": ["default (Dark Ink)", "default + Coral live icon (● / ■)", "outline (Neutral)", "secondary", "ghost", "destructive (Destructive Outline)", "link"],
+      "sizes": ["xs", "sm", "default", "lg", "icon-xs", "icon-sm", "icon", "icon-lg"],
+      "states": ["Default", "Hover", "Pressed", "Focused (1.5px Blue ring)", "Loading", "Disabled"],
+      "constraints": [
+        "Full-width solid red/coral CTA buttons are BANNED (Coral Fence). Stop Recording uses variant='default' (dark ink) with a Coral ■ leading icon.",
+        "Destructive variant uses Destructive Outline (transparent/card surface + 1px var(--destructive) border + var(--destructive) text) so delete actions stay calm and distinct from live coral."
+      ]
+    },
+    {
+      "id": "badge-chip",
+      "name": "Badge & FilterChip",
+      "category": "Components",
+      "reactName": "Badge / LiveBadge / FilterChip",
+      "description": "Compact 5px-radius JetBrains Mono badges for semantic status signals and 999px FilterChips for collection scoping.",
+      "variants": [
+        "default (Dark Ink)",
+        "secondary (Neutral fill)",
+        "outline (Hairline neutral)",
+        "passive (Blue Fence: wash + ink + border)",
+        "live (Coral Fence: tint + signal + border, exclusively live recording)",
+        "success (Feedback success tint + ink)",
+        "warning (Feedback warning tint + ink)",
+        "destructive (Feedback destructive tint + ink)"
+      ],
+      "constraints": [
+        "Always 5px radius (radius.xs) and JetBrains Mono uppercase micro-label typography.",
+        "Never paint historical feed rows with repetitive passive-blue badges (Blue Fence wallpaper)."
+      ]
+    },
+    {
+      "id": "card",
+      "name": "Card & DashedEmptyState",
+      "category": "Components",
+      "reactName": "Card / DashedEmptyState",
+      "description": "Flat 10px-radius opaque surface cards with 1px var(--border) hairline and zero resting drop shadow. Used on index/collection views (History, Meetings rail, Models, People rail, Settings); never wrapped around full transcript reading prose.",
+      "states": ["Default", "Interactive Hover", "Selected (Blue wash + focus border)", "Edit Focus (1.5px Blue ring)", "Dashed Empty (1px dashed border, 10px radius)"],
+      "constraints": [
+        "Zero drop shadow on resting cards; shadows (--shadow-card) are strictly reserved for floating layers (Popover, Select, Dialog, AlertDialog, Chat Bubble).",
+        "CardTitle uses Urbanist 600 (font-semibold)."
+      ]
+    },
+    {
+      "id": "inputs",
+      "name": "Input, Textarea, SearchBar & Select",
+      "category": "Components",
+      "reactName": "Input / Textarea / InputGroup / Select / Checkbox",
+      "description": "Flat surface inputs (#FFFFFF light / #1F2126 dark) with 1px var(--border) hairline and crisp 1.5px Blue focus ring. SearchBar uses 999px pill shape.",
+      "states": ["Default", "Focused (1.5px Blue ring)", "Filled", "Disabled", "Success", "Error"],
+      "constraints": [
+        "Never use raw HTML <select> or <textarea> in screen files; always import from components/ui/*.",
+        "Never leave light-mode inputs transparent on #F6F7F9 canvas when an elevated field surface is expected."
+      ]
+    },
+    {
+      "id": "controls",
+      "name": "Switch, Slider, Tabs, SegmentedControl & RadioCardGroup",
+      "category": "Components",
+      "reactName": "Switch / Slider / Tabs / SegmentedControl / RadioCardGroup",
+      "description": "Pill-shaped binary switches, Blue Fence range sliders, clean underline or card-lift tabs, pill segmented controls, and Blue Fence selected radio cards.",
+      "constraints": [
+        "Slider active range and focus border use Blue Fence (var(--ring)).",
+        "RadioCard selected state uses Blue Fence (var(--accent-passive-tint) + var(--accent-passive-border))."
+      ]
+    },
+    {
+      "id": "progress-live-feedback",
+      "name": "Progress, LiveEqualizer, NoticeBanner & Dialogs",
+      "category": "Feedback",
+      "reactName": "Progress / LiveEqualizer / InlineNotice / Dialog / AlertDialog",
+      "description": "Deterministic Blue Fence progress bars (turning semantic success green at 100%), 5-bar animated Coral live equalizer, semantic InlineNotice banners (neutral/warning/success/destructive), and Radix Dialog/AlertDialog.",
+      "constraints": [
+        "Progress indicator MUST use Blue Fence (var(--ring)), NEVER Coral (--live).",
+        "Live background recording banners (Sidebar, Tray Popover) MUST use neutral surface + neutral border + animated Coral equalizer — NEVER a coral-bordered or coral-tinted card.",
+        "Destructive confirmations MUST use AlertDialog with Destructive Outline action — NEVER native window.confirm()."
+      ]
+    },
+    {
+      "id": "desktop-overlays",
+      "name": "Floating Overlays (Voice Pill, Meeting Capsule, Tray Popover, Ask Bubble)",
+      "category": "Overlays",
+      "reactName": "PillView / MeetingCapsule / TrayPopover / ChatBubble",
+      "description": "macOS system-level floating windows. Voice Pill and Meeting Capsule intentionally stay dark (#19181A / #F5F1E4) over arbitrary OS windows for AAA contrast; Tray Popover and Ask Bubble follow the active Light/Dark theme.",
+      "constraints": [
+        "All live timers (Meeting Capsule, Tray Popover, Live View) MUST use JetBrains Mono tabular-nums — never Space Grotesk or Urbanist.",
+        "Stop buttons on Meeting Capsule and Tray Popover use Coral (#E4574D / #F07B72) ■ square icon."
+      ]
+    }
+  ]
+}

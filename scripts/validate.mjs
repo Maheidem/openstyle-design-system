@@ -21,11 +21,19 @@ function fail(code, msg, fix) {
 
 const tokensPath = path.join(repoRoot, "tokens/tokens.json");
 const componentsPath = path.join(repoRoot, "components/mobile.json");
+const desktopComponentsPath = path.join(repoRoot, "components/desktop.json");
 const iconsPath = path.join(repoRoot, "icons/mobile.json");
+const desktopIconsPath = path.join(repoRoot, "icons/desktop.json");
 
 const tokens = JSON.parse(fs.readFileSync(tokensPath, "utf8"));
 const components = JSON.parse(fs.readFileSync(componentsPath, "utf8"));
+const desktopComponents = fs.existsSync(desktopComponentsPath)
+  ? JSON.parse(fs.readFileSync(desktopComponentsPath, "utf8"))
+  : null;
 const icons = JSON.parse(fs.readFileSync(iconsPath, "utf8"));
+const desktopIcons = fs.existsSync(desktopIconsPath)
+  ? JSON.parse(fs.readFileSync(desktopIconsPath, "utf8"))
+  : null;
 
 // 1. Recursive W3C DTCG leaf validator
 let leafCount = 0;
@@ -151,6 +159,34 @@ for (const cat of icons.categories || []) {
   }
 }
 
+const desktopCompIds = new Set();
+if (desktopComponents) {
+  for (const comp of desktopComponents.components || []) {
+    if (!comp.id || !comp.name || !comp.reactName || !Array.isArray(comp.constraints) || comp.constraints.length === 0) {
+      fail("DCOMP-001", `Desktop component '${comp.id || comp.name}' is missing required fields (id, name, reactName, constraints).`);
+    }
+    if (desktopCompIds.has(comp.id)) {
+      fail("DCOMP-002", `Duplicate desktop component id '${comp.id}' in components/desktop.json.`);
+    }
+    desktopCompIds.add(comp.id);
+  }
+}
+
+const desktopIconIds = new Set();
+if (desktopIcons) {
+  for (const cat of desktopIcons.categories || []) {
+    for (const ic of cat.icons || []) {
+      if (!ic.id || !ic.lucide || !ic.size) {
+        fail("DICON-001", `Desktop icon entry in '${cat.name}' is missing id, lucide, or size.`);
+      }
+      if (desktopIconIds.has(ic.id)) {
+        fail("DICON-002", `Duplicate desktop icon id '${ic.id}' in icons/desktop.json.`);
+      }
+      desktopIconIds.add(ic.id);
+    }
+  }
+}
+
 if (errors.length > 0) {
   console.error(`Design System validation FAILED (${errors.length} error(s)):\n`);
   for (const e of errors) console.error(`  ✗ ${e}\n`);
@@ -158,7 +194,7 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `✓ Openstyle Design System valid: ${leafCount} DTCG tokens, ${contrastChecks.length * 2} WCAG Light/Dark contrast checks passed, ${compIds.size} components, ${iconIds.size} icons.`,
+  `✓ Openstyle Design System valid: ${leafCount} DTCG tokens, ${contrastChecks.length * 2} WCAG Light/Dark contrast checks passed, ${compIds.size} mobile + ${desktopCompIds.size} desktop components, ${iconIds.size} mobile + ${desktopIconIds.size} desktop icons.`,
 );
 if (warnings.length > 0) {
   for (const w of warnings) console.warn(`  ! ${w}`);

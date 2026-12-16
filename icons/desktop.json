@@ -1,0 +1,71 @@
+{
+  "meta": {
+    "pack": "lucide-react (Openstyle Desktop / Electron Web)",
+    "strokeWeight": "1.75px–1.9px visual stroke",
+    "sizes": {
+      "xs": "14px (inline badges, dense controls, nav items)",
+      "sm": "16px (buttons, search inputs, card metadata)",
+      "md": "18px (toolbar actions, back button, sheet controls)",
+      "lg": "20px (empty states, primary audio player controls)"
+    },
+    "standardizationNote": "Ban duplicate lucide-react aliases across the renderer: standardize on Loader2 (not LoaderCircle), CheckCircle2 (not CheckCircle/CircleCheck), X (not XIcon), Check (not CheckIcon), ChevronDown/ChevronUp (not ChevronDownIcon/ChevronUpIcon), MoreHorizontal (not Ellipsis)."
+  },
+  "categories": [
+    {
+      "name": "Navigation & Chrome",
+      "icons": [
+        { "id": "arrow_left", "lucide": "ArrowLeft", "size": "18px", "usage": "Back navigation with clear label" },
+        { "id": "arrow_right", "lucide": "ArrowRight", "size": "16px", "usage": "Forward CTA, onboarding next, banner open" },
+        { "id": "chevron_right", "lucide": "ChevronRight", "size": "16px", "usage": "Disclosure rows, folder expand" },
+        { "id": "chevron_down", "lucide": "ChevronDown", "size": "16px", "usage": "Select triggers, dropdowns (ban ChevronDownIcon)" },
+        { "id": "close", "lucide": "X", "size": "16px", "usage": "Close dialogs, clear search, dismiss banners (ban XIcon)" },
+        { "id": "more_horizontal", "lucide": "MoreHorizontal", "size": "16px", "usage": "Overflow menus (ban Ellipsis)" },
+        { "id": "settings", "lucide": "Settings", "size": "14px", "usage": "Sidebar settings navigation" },
+        { "id": "help", "lucide": "CircleHelp", "size": "14px", "usage": "Sidebar help navigation" }
+      ]
+    },
+    {
+      "name": "Audio, Dictation & Meetings",
+      "icons": [
+        { "id": "mic", "lucide": "Mic", "size": "16px", "usage": "Dictation CTA, voice model slot, mic source" },
+        { "id": "audio_lines", "lucide": "AudioLines", "size": "14px", "usage": "Sidebar meetings navigation" },
+        { "id": "play", "lucide": "Play", "size": "16px", "usage": "Audio playback play" },
+        { "id": "pause", "lucide": "Pause", "size": "16px", "usage": "Audio playback & live recording pause" },
+        { "id": "square", "lucide": "Square", "size": "14px", "usage": "Coral stop square inside dark-ink Stop button" },
+        { "id": "upload", "lucide": "Upload", "size": "16px", "usage": "Import audio/video file" },
+        { "id": "calendar", "lucide": "CalendarDays", "size": "16px", "usage": "Calendar event link & upcoming card" }
+      ]
+    },
+    {
+      "name": "Knowledge, People & Editing",
+      "icons": [
+        { "id": "search", "lucide": "Search", "size": "16px", "usage": "SearchBar pill & in-transcript search" },
+        { "id": "ask", "lucide": "MessageSquareText", "size": "14px", "usage": "Sidebar Ask navigation & threads" },
+        { "id": "people", "lucide": "Users", "size": "14px", "usage": "Sidebar People navigation & speakers" },
+        { "id": "folder", "lucide": "Folder", "size": "14px", "usage": "Meeting folders (desaturated editorial accents)" },
+        { "id": "vocabulary", "lucide": "Book", "size": "14px", "usage": "Sidebar Vocabulary navigation" },
+        { "id": "tone", "lucide": "FileText", "size": "14px", "usage": "Sidebar Cleanup & Tone navigation" },
+        { "id": "models", "lucide": "Cpu", "size": "14px", "usage": "Sidebar Models navigation & local hardware" },
+        { "id": "copy", "lucide": "Copy", "size": "16px", "usage": "Copy transcription or summary" },
+        { "id": "edit", "lucide": "Pencil", "size": "16px", "usage": "Rename meeting, speaker, or edit segment" },
+        { "id": "plus", "lucide": "Plus", "size": "16px", "usage": "Add vocabulary term, folder, or server" },
+        { "id": "trash", "lucide": "Trash2", "size": "16px", "usage": "Destructive delete actions" },
+        { "id": "download", "lucide": "Download", "size": "16px", "usage": "Download local model" }
+      ]
+    },
+    {
+      "name": "Status & Semantic Feedback",
+      "icons": [
+        { "id": "check", "lucide": "Check", "size": "16px", "usage": "Selection check, installed model (ban CheckIcon)" },
+        { "id": "check_circle", "lucide": "CheckCircle2", "size": "16px", "usage": "Validated success state (ban CheckCircle/CircleCheck)" },
+        { "id": "warning", "lucide": "AlertTriangle", "size": "16px", "usage": "Warning notices, tight RAM fit, errors" },
+        { "id": "info", "lucide": "Info", "size": "16px", "usage": "Informational hints" },
+        { "id": "loader", "lucide": "Loader2", "size": "16px", "usage": "Spinning loading indicator (ban LoaderCircle)" },
+        { "id": "refresh", "lucide": "RefreshCw", "size": "16px", "usage": "Retry job, rebuild voiceprint, refresh models" },
+        { "id": "sparkles", "lucide": "Sparkles", "size": "16px", "usage": "LLM cleanup & meeting enhance" },
+        { "id": "key", "lucide": "Key", "size": "16px", "usage": "Provider API keys" },
+        { "id": "clock", "lucide": "Clock", "size": "14px", "usage": "Duration, timestamps, queued state" }
+      ]
+    }
+  ]
+}

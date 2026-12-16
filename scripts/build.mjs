@@ -1289,17 +1289,37 @@ for (const f of fs.readdirSync(path.join(repoRoot, "fonts"))) {
 fs.copyFileSync(path.join(repoRoot, "tokens/tokens.json"), path.join(distDir, "data/tokens.json"));
 fs.copyFileSync(path.join(repoRoot, "components/mobile.json"), path.join(distDir, "data/components.mobile.json"));
 fs.copyFileSync(path.join(repoRoot, "icons/mobile.json"), path.join(distDir, "data/icons.mobile.json"));
+if (fs.existsSync(path.join(repoRoot, "components/desktop.json"))) {
+  fs.copyFileSync(path.join(repoRoot, "components/desktop.json"), path.join(distDir, "data/components.desktop.json"));
+}
+if (fs.existsSync(path.join(repoRoot, "icons/desktop.json"))) {
+  fs.copyFileSync(path.join(repoRoot, "icons/desktop.json"), path.join(distDir, "data/icons.desktop.json"));
+}
 
 // Emit platform target: CSS Custom Properties for Openstyle Desktop / Web
 const cssLinesLight = [];
 const cssLinesDark = [];
 for (const [group, entries] of Object.entries(tokens.color)) {
   for (const [name, tok] of Object.entries(entries)) {
-    const varName = `--os-${group}-${name.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)}`;
+    const kebab = name.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);
+    const varName = `--os-${group}-${kebab}`;
     cssLinesLight.push(`  ${varName}: ${tok.$value};`);
     cssLinesDark.push(`  ${varName}: ${tok.$extensions?.openstyle?.dark || tok.$value};`);
+    if (tok.$extensions?.openstyle?.tintLight) {
+      cssLinesLight.push(`  ${varName}-tint: ${tok.$extensions.openstyle.tintLight};`);
+      cssLinesDark.push(`  ${varName}-tint: ${tok.$extensions.openstyle.tintDark || tok.$extensions.openstyle.tintLight};`);
+    }
   }
 }
+for (const [name, tok] of Object.entries(tokens.radius || {})) {
+  cssLinesLight.push(`  --os-radius-${name}: ${String(tok.$value).replace("dp", "px")};`);
+}
+for (const [name, tok] of Object.entries(tokens.spacing || {})) {
+  const kebab = name.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);
+  cssLinesLight.push(`  --os-space-${kebab}: ${String(tok.$value).replace("dp", "px")};`);
+}
+cssLinesLight.push("  --os-shadow-card: 0 4px 16px rgba(29, 33, 41, 0.08);");
+cssLinesDark.push("  --os-shadow-card: 0 4px 16px rgba(0, 0, 0, 0.32);");
 const tokensCss = `/* Auto-generated from tokens/tokens.json (Openstyle Design System v${tokens.meta.version}) */\n:root {\n${cssLinesLight.join("\n")}\n}\n\n.dark {\n${cssLinesDark.join("\n")}\n}\n`;
 fs.writeFileSync(path.join(distDir, "targets/web/tokens.css"), tokensCss, "utf8");
 
