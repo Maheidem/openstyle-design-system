@@ -19,7 +19,9 @@
         { "id": "chevron_right", "compose": "Icons.AutoMirrored.Outlined.KeyboardArrowRight", "size": "18dp", "usage": "List disclosure rows, model settings" },
         { "id": "close", "compose": "Icons.Outlined.Close", "size": "20dp", "usage": "Clear search, exit multi-select, close sheets" },
         { "id": "more_vert", "compose": "Icons.Outlined.MoreVert", "size": "20dp", "usage": "TopNavBar overflow menu ('Mais ações')" },
-        { "id": "tune", "compose": "Icons.Outlined.Tune", "size": "14dp", "usage": "Model selector pill on Library header" }
+        { "id": "tune", "compose": "Icons.Outlined.Tune", "size": "14dp", "usage": "Model selector pill on Library header" },
+        { "id": "settings", "compose": "Icons.Outlined.Settings", "size": "18dp", "usage": "Voice IME quick link to Openstyle settings" },
+        { "id": "keyboard", "compose": "Icons.Outlined.Keyboard", "size": "20dp", "usage": "Voice IME return to previous keyboard (switchToPreviousInputMethod)" }
       ]
     },
     {
@@ -45,7 +47,10 @@
         { "id": "delete", "compose": "Icons.Outlined.DeleteOutline", "size": "18–20dp", "usage": "Move to Trash, Trash header chip, permanent delete" },
         { "id": "restore", "compose": "Icons.Outlined.RestoreFromTrash", "size": "18dp", "usage": "Restore recording from Lixeira" },
         { "id": "select_all", "compose": "Icons.Outlined.SelectAll", "size": "20dp", "usage": "Toggle select all in multi-select TopNavBar" },
-        { "id": "download", "compose": "Icons.Outlined.Download", "size": "18dp", "usage": "Download local ASR model" }
+        { "id": "download", "compose": "Icons.Outlined.Download", "size": "18dp", "usage": "Download local ASR model" },
+        { "id": "backspace", "compose": "Icons.AutoMirrored.Outlined.Backspace", "size": "20dp", "usage": "Voice IME delete character / hold to delete word" },
+        { "id": "send", "compose": "Icons.AutoMirrored.Outlined.Send", "size": "20dp", "usage": "Voice IME adaptive Send action key" },
+        { "id": "keyboard_return", "compose": "Icons.AutoMirrored.Outlined.KeyboardReturn", "size": "20dp", "usage": "Voice IME adaptive Return / Newline action key" }
       ]
     },
     {

@@ -120,6 +120,24 @@
         "Background recording indicator must show live motion + ticking timer — never a static frozen bar.",
         "Always honor LocalAnimationsEnabled for reduced-motion and deterministic Robolectric tests."
       ]
+    },
+    {
+      "id": "voice-keyboard-panel",
+      "name": "Voice Keyboard Panel (IME)",
+      "category": "Components",
+      "composeName": "VoiceKeyboardPanel",
+      "description": "System-wide offline voice dictation keyboard panel hosted inside InputMethodService. Mirrors LiveRecordingScreen's Editorial Calm ethos in a compact ~290dp keyboard footprint.",
+      "anatomy": {
+        "topStrip": ["48dp compact header + 1dp hairline: OpenstyleBrandMark + LiveBadge ('● AO VIVO') or neutral eyebrow ('OPENSTYLE VOZ'), tappable language/model pill ('NANO · PT'), and Settings icon button"],
+        "voiceStage": ["Unboxed center stage (~120dp): 32-bar continuous waveform (muted history -> Blue Fence active speech -> Coral live tip), tabular timer + live status hint, or calm idle prompt with quick punctuation/undo chips"],
+        "actionDock": ["48dp circular Back-to-Keyboard key (switchToPreviousInputMethod), 48dp circular Backspace key (tap char / hold word), 50dp PRIMARY dark-ink center pill ('■ Parar' with CoralStopSquare or 'Falar' with Mic), and 48dp adaptive IME action key (Send / Search / Return)"]
+      },
+      "states": ["Listening", "Processing", "Paused / Ready", "Setup Required (Missing Model or Mic Permission)", "Mic Busy (Live Meeting Recording Active)"],
+      "constraints": [
+        "Strict Coral Fence: never full-width red CTA; use PRIMARY dark ink with CoralStopSquare while recording.",
+        "All keyboard action keys must meet >= 48dp touch targets with TalkBack contentDescriptions.",
+        "Honor LocalAnimationsEnabled and support Light & Dark themes automatically via OpenstyleTheme.colors."
+      ]
     }
   ]
 }
