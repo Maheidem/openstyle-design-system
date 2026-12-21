@@ -17,6 +17,7 @@
         { "id": "arrow_back", "compose": "Icons.AutoMirrored.Outlined.ArrowBack", "size": "22dp", "usage": "TopNavBar back button (inside 48dp circular target)" },
         { "id": "arrow_forward", "compose": "Icons.AutoMirrored.Outlined.ArrowForward", "size": "16dp", "usage": "Banner CTA ('Abrir →'), onboarding next" },
         { "id": "chevron_right", "compose": "Icons.AutoMirrored.Outlined.KeyboardArrowRight", "size": "18dp", "usage": "List disclosure rows, model settings" },
+        { "id": "chevron_down", "compose": "Icons.Outlined.KeyboardArrowDown", "size": "16dp", "usage": "FolderFilterPill dropdown chevron and collapsible sections" },
         { "id": "close", "compose": "Icons.Outlined.Close", "size": "20dp", "usage": "Clear search, exit multi-select, close sheets" },
         { "id": "more_vert", "compose": "Icons.Outlined.MoreVert", "size": "20dp", "usage": "TopNavBar overflow menu ('Mais ações')" },
         { "id": "tune", "compose": "Icons.Outlined.Tune", "size": "14dp", "usage": "Model selector pill on Library header" },
@@ -51,6 +52,8 @@
         { "id": "restore", "compose": "Icons.Outlined.RestoreFromTrash", "size": "18dp", "usage": "Restore recording from Lixeira" },
         { "id": "select_all", "compose": "Icons.Outlined.SelectAll", "size": "20dp", "usage": "Toggle select all in multi-select TopNavBar" },
         { "id": "download", "compose": "Icons.Outlined.Download", "size": "18dp", "usage": "Download local ASR model" },
+        { "id": "folder", "compose": "Icons.Outlined.Folder", "size": "16–18dp", "usage": "FolderFilterPill unfiltered icon, Detail folder indicator, and FolderPickerSheet" },
+        { "id": "drive_file_move", "compose": "Icons.AutoMirrored.Outlined.DriveFileMove", "size": "18dp", "usage": "Move recordings to folder in Library multi-select and Detail overflow menu" },
         { "id": "backspace", "compose": "Icons.AutoMirrored.Outlined.Backspace", "size": "20dp", "usage": "Voice IME delete character / hold to delete word" },
         { "id": "send", "compose": "Icons.AutoMirrored.Outlined.Send", "size": "20dp", "usage": "Voice IME adaptive Send action key" },
         { "id": "keyboard_return", "compose": "Icons.AutoMirrored.Outlined.KeyboardReturn", "size": "20dp", "usage": "Voice IME adaptive Return / Newline action key" }

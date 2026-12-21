@@ -166,6 +166,24 @@
         "BLUETOOTH_CONNECT permission is strictly optional; denial must gracefully fall back to built-in / wired inputs without blocking recording.",
         "Minimum 48dp touch height for selector sheet rows with clear TalkBack labels."
       ]
+    },
+    {
+      "id": "folder-picker-sheet",
+      "name": "Folder Filter Pill & Picker Sheet",
+      "category": "Components",
+      "composeName": "FolderFilterPill / FolderPickerSheet",
+      "description": "Option B calm folder organization: a single compact dropdown pill ('Pastas ▾' or '● Trabalho (4) ▾') beside the Library header opening a shared bottom sheet to filter, assign/move recordings, or create/edit/delete folders.",
+      "anatomy": {
+        "triggerPill": "Compact pill (radius 999dp, minHeight 36dp inside 48dp touch wrapper) with 7dp editorial color dot (or folder icon when unfiltered), label, count, and chevron down.",
+        "sheetRows": "48dp+ list rows for 'Todas as gravações' (Filter mode), 'Sem pasta', and each folder (colored dot, name, item count, active check, and overflow menu for Rename/Color/Delete).",
+        "inlineCreator": "Inline 'Criar nova pasta' section with 48dp name input, 6 WCAG AA color swatches (neutral, blue, indigo, teal, plum, ochre — never Coral), and Primary CTA."
+      },
+      "states": ["Unfiltered ('Pastas ▾')", "Filtered (Blue Fence wash + active folder dot)", "Assign / Bulk Move Mode", "Empty Folders (Inline Creator Ready)", "Edit / Rename Folder"],
+      "constraints": [
+        "Folder palette strictly reuses existing WCAG AA tokens (mutedForeground, ring, speaker1..speaker4) — NEVER Coral Fence.",
+        "Deleting a folder NEVER deletes recordings (atomic ON DELETE SET NULL semantics with explicit reassurance copy).",
+        "Library card shows at most one clean mono metadata line ('· ● TRABALHO') — no stacked tag pills."
+      ]
     }
   ]
 }
