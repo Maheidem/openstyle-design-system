@@ -138,6 +138,34 @@
         "All keyboard action keys must meet >= 48dp touch targets with TalkBack contentDescriptions.",
         "Honor LocalAnimationsEnabled and support Light & Dark themes automatically via OpenstyleTheme.colors."
       ]
+    },
+    {
+      "id": "speaker-badge",
+      "name": "Speaker Badge (Diarization)",
+      "category": "Components",
+      "composeName": "SpeakerBadge",
+      "description": "Compact inline speaker attribution pill shown beside segment timestamps after on-demand local diarization (Nemotron-3-Diarization). Tapping opens an inline Rename Speaker dialog that updates all turns of that speaker across the transcript.",
+      "anatomy": {
+        "leadingDot": "6dp circle in speaker1..speaker4 editorial accent token",
+        "label": "MonoEyebrow / compact body label ('Falante 1' or user-assigned name)"
+      },
+      "states": ["Default", "Pressed (opens rename dialog)", "Custom Renamed"],
+      "constraints": [
+        "Speaker accent colors must come strictly from OpenstyleTheme.colors.speaker1..speaker4 (never Coral Fence or raw hex).",
+        "Keep compact beside timestamp so transcript prose stays open and unboxed."
+      ]
+    },
+    {
+      "id": "audio-input-pill",
+      "name": "Audio Input Source Pill",
+      "category": "Components",
+      "composeName": "AudioInputPill",
+      "description": "Compact status & selector pill showing the active microphone input (Phone Mic, Wired/USB-C Headset, or Bluetooth Headset) in Live Recording and Models/Settings, opening a bottom sheet to pick Auto or a specific input device.",
+      "states": ["Auto (System Default)", "Built-in Mic", "Wired / USB-C", "Bluetooth SCO / BLE", "Permission Needed (optional BLUETOOTH_CONNECT)"],
+      "constraints": [
+        "BLUETOOTH_CONNECT permission is strictly optional; denial must gracefully fall back to built-in / wired inputs without blocking recording.",
+        "Minimum 48dp touch height for selector sheet rows with clear TalkBack labels."
+      ]
     }
   ]
 }

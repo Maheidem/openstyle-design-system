@@ -34,7 +34,10 @@
         { "id": "replay_10", "compose": "Icons.Outlined.Replay10", "size": "20dp", "usage": "Seek backward 10 seconds" },
         { "id": "forward_10", "compose": "Icons.Outlined.Forward10", "size": "20dp", "usage": "Seek forward 10 seconds" },
         { "id": "audio_file", "compose": "Icons.Outlined.AudioFile", "size": "18dp", "usage": "Importar áudio CTA" },
-        { "id": "my_location", "compose": "Icons.Outlined.MyLocation", "size": "16dp", "usage": "Re-center 'Seguir áudio' floating capsule" }
+        { "id": "my_location", "compose": "Icons.Outlined.MyLocation", "size": "16dp", "usage": "Re-center 'Seguir áudio' floating capsule" },
+        { "id": "bluetooth_audio", "compose": "Icons.Outlined.BluetoothAudio", "size": "16dp", "usage": "Active Bluetooth headset microphone input" },
+        { "id": "headset_mic", "compose": "Icons.Outlined.HeadsetMic", "size": "16dp", "usage": "Wired or USB-C headset microphone input" },
+        { "id": "phone_android", "compose": "Icons.Outlined.PhoneAndroid", "size": "16dp", "usage": "Built-in phone microphone input" }
       ]
     },
     {
@@ -63,7 +66,8 @@
         { "id": "subtitles", "compose": "Icons.Outlined.Subtitles", "size": "18dp", "usage": "SRT subtitle export option" },
         { "id": "description", "compose": "Icons.Outlined.Description", "size": "18dp", "usage": "Markdown / plain-text export option" },
         { "id": "refresh", "compose": "Icons.Outlined.Refresh", "size": "18dp", "usage": "Re-transcribe or retry failed job" },
-        { "id": "schedule", "compose": "Icons.Outlined.Schedule", "size": "16dp", "usage": "30-day Trash retention countdown" }
+        { "id": "schedule", "compose": "Icons.Outlined.Schedule", "size": "16dp", "usage": "30-day Trash retention countdown" },
+        { "id": "groups", "compose": "Icons.Outlined.Groups", "size": "18dp", "usage": "On-demand local speaker diarization ('Identificar falantes')" }
       ]
     }
   ]
