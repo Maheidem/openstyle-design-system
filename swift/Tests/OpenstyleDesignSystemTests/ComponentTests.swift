@@ -316,3 +316,38 @@ private final class Screen { var calls = 0 }
     }
     #expect(Set(shapes).count == 3)
 }
+
+// MARK: VoiceOver
+
+/// The names of the buttons that VoiceOver finds in a view, without the pointer.
+@MainActor private func voiceOverButtons(_ view: some View) -> [String] {
+    // SwiftUI makes its elements only for an app that VoiceOver looks at.
+    NSApplication.shared.accessibilitySetValue(true, forAttribute: NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface"))
+    let host = NSHostingView(rootView: view.frame(width: 400))
+    host.frame = NSRect(origin: .zero, size: host.fittingSize)
+    let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    window.contentView = host
+    host.layoutSubtreeIfNeeded()
+    RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.3))
+    // The elements of SwiftUI have the methods, but they do not declare the protocol.
+    func names(_ element: AnyObject) -> [String] {
+        let name = Selector(("accessibilityLabel"))
+        let label = element.responds(to: name) ? element.perform(name)?.takeUnretainedValue() : nil
+        let own = element.accessibilityRole?() == .button ? [(label as? NSAttributedString)?.string ?? label as? String ?? ""] : []
+        return own + ((element.accessibilityChildren?() ?? nil) ?? []).flatMap { names($0 as AnyObject) }
+    }
+    return names(host)
+}
+
+@MainActor @Test func voiceOverFindsTheActionsOfARowWithoutThePointer() {
+    #expect(voiceOverButtons(OSRow("Termo") { EmptyView() } trailing: { OSRowActions { OSIconButton("Editar", symbol: .edit) {}; OSIconButton("Excluir", symbol: .trash) {} } }) == ["Editar", "Excluir"])
+    #expect(voiceOverButtons(OSEntryCard(time: "10:24", text: "Texto", actions: { OSCopyButton("Copiar", done: "Copiado") {} })) == ["Copiar"])
+}
+
+@MainActor @Test func voiceOverFindsTheCancelOfThePillOnlyWhileItCanCancel() {
+    let texts = OSVoicePill.Texts(listening: "Gravando", silent: "", transcribing: "Transcrevendo", delivered: "Pronto", cancel: "Cancelar", dismiss: "", retry: "")
+    for (phase, found) in [(OSVoicePillPhase.listening, ["Cancelar"]), (.transcribing, ["Cancelar"]), (.delivered, [])] {
+        #expect(voiceOverButtons(OSVoicePill(phase: phase, texts: texts, onCancel: {}, onEnd: {})) == found, "\(phase)")
+    }
+}

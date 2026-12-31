@@ -380,7 +380,8 @@
         "The panel does not take the focus, and the app hides it only in onEnd. If it hides before, the user does not see the check.",
         "The bars are coral only while audio is recorded. In all other states they are the ink of the overlay.",
         "The capsule shows no words, except the language and the time after one minute. The words go to the help text and VoiceOver.",
-        "With Reduce Motion the pill only fades, and the sweep is a change of light."
+        "With Reduce Motion the pill only fades, and the sweep is a change of light.",
+        "The cancel button shows on hover. VoiceOver finds it without the pointer while the dictation can be cancelled."
       ]
     },
     {

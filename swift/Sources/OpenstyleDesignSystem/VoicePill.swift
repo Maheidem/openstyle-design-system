@@ -120,6 +120,8 @@ public struct OSVoicePill: View {
                     .accessibilityLabel(texts.cancel)
                     .help(texts.cancel)
                     .opacity(showsCancel ? OSGeometry.overlayMuted : 0)
+                    // SwiftUI removes a view with opacity 0 from the accessibility tree. VoiceOver has no pointer.
+                    .accessibilityHidden(!canCancel)
                     .frame(width: showsCancel ? OSGeometry.pillCancelSlot : 0, alignment: .leading)
                     .disabled(!canCancel)
                 if let language, canCancel { Text(language).osText(.monoBadge).padding(.trailing, OSSpace.space1) }

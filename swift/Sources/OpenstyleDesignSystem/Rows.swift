@@ -61,6 +61,8 @@ public struct OSRowActions<Content: View>: View {
     public var body: some View {
         HStack(spacing: OSSpace.space05) { content }
             .opacity(active ? 1 : 0)
+            // SwiftUI removes a view with opacity 0 from the accessibility tree.
+            .accessibilityHidden(false)
             .animation(OSMotion.fast.animation(reduceMotion: reduceMotion), value: active)
     }
 }
