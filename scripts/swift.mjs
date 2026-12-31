@@ -46,7 +46,7 @@ export function renderTokens(tokens) {
   const curves = Object.entries(tokens.motion.curve).map(([k, t]) => `${doc(t.$description, "    ")}    static let ${k} = OSCurve(${t.$value.join(", ")})`);
   return [
     header("tokens/tokens.json"),
-    `public let openstyleDesignSystemVersion = "${tokens.meta.version}"\n`,
+    `public let openstyleDesignSystemVersion = "${readJson("package.json").version}"\n`,
     `public enum OSColor {\n${colors.join("\n\n")}\n}\n`,
     `public extension OSTextStyle {\n${styles.join("\n")}\n}\n`,
     `${sizes("OSSpace", tokens.spacing)}\n`,

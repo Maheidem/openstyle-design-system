@@ -1,11 +1,11 @@
 {
   "meta": {
     "name": "Openstyle Desktop Native Component Manifest",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "platform": "macos-swiftui",
     "framework": "SwiftUI + AppKit, package OpenstyleDesignSystem, macOS 15",
     "note": "Each component is in the Swift package of this repo. A screen uses these and never the raw SwiftUI or AppKit control. When the native app replaces Electron, this contract becomes the desktop contract.",
-    "geometryNote": "Closed list of the measurements that belong to one component and are not tokens, approved by openstyle-designsystem-keeper. Each one is generated as OSGeometry.<name>. A number in the code of the package fails npm run check desktop-macos. The three custom vectors are drawings and not measurements: the points of the mark (Mark.swift), the height and phase of the five bars of the equalizer, and the arc and speed of the spinner."
+    "geometryNote": "Closed list of the measurements, in points or seconds, that belong to one component and are not tokens, approved by openstyle-designsystem-keeper. Each one is generated as OSGeometry.<name>. A number in the code of the package fails npm run check desktop-macos. The custom vectors are drawings and not measurements: the points of the mark (Mark.swift), the height and phase of the five bars of the equalizer, the arc and speed of the spinner, and the check of the Voice Pill."
   },
   "components": [
     {
@@ -42,7 +42,7 @@
       "name": "Sidebar & Panes",
       "category": "Navigation",
       "swiftName": "OSSidebar / OSNavItem / OSPaneBackground",
-      "description": "Sidebar of 220pt with the window blur, and its items of 28pt.",
+      "description": "Sidebar of 220pt with the window blur, and its items of 28pt. An item can show its shortcut and a count of what needs the user.",
       "states": [
         "Default",
         "Hover",
@@ -221,7 +221,8 @@
       "constraints": [
         "Follows light and dark.",
         "In a destructive dialog, Return does not confirm.",
-        "Escape closes a modal. Never use a sheet, an alert or a popover of the system."
+        "Escape closes a modal. Never use a sheet, an alert or a popover of the system.",
+        "A popover is .osPopover. A panel of the menu bar is OSTrayPanel."
       ]
     },
     {
@@ -240,6 +241,7 @@
       },
       "constraints": [
         "It never follows the theme and has no shadow.",
+        "A dictation uses OSVoicePill, which has all states. Use OSCapsule for other content, for example a meeting.",
         "The bars show real audio. Never draw a false wave.",
         "Words go to the help text and VoiceOver, not in the capsule."
       ]
@@ -315,6 +317,261 @@
       "description": "Keys of a shortcut in small mono caps.",
       "constraints": [
         "Show the symbols of macOS: ⌘ ⌥ ⌃ ⇧."
+      ]
+    },
+    {
+      "id": "voice-pill",
+      "name": "Voice Pill",
+      "category": "Overlays",
+      "swiftName": "OSVoicePill",
+      "description": "The dictation capsule with its motion (specs/voice-pill-motion.md of Openstyle): it arrives, listens, works and leaves. A failure becomes a card.",
+      "states": [
+        "Listening",
+        "Silent",
+        "Listening for more than one minute",
+        "Transcribing",
+        "Delivered",
+        "Cancelled",
+        "Quiet",
+        "Failed (card)"
+      ],
+      "variants": [
+        "with a language",
+        "working",
+        "problem",
+        "waiting count"
+      ],
+      "geometry": {
+        "pillBars": { "value": 10, "use": "Number of bars." },
+        "pillCore": { "value": 96, "use": "Fixed core: the cancel slot and the bars." },
+        "pillRow": { "value": 60, "use": "The ten bars at a step of 6pt." },
+        "pillRowNarrow": { "value": 48, "use": "The bars while the cancel button shows: the two oldest go." },
+        "pillCancelSlot": { "value": 23, "use": "Cancel button at the left end." },
+        "pillMark": { "value": 16, "use": "The check." },
+        "pillCheckLine": { "value": 1.9, "use": "Line of the check." },
+        "pillCardWidth": { "value": 300, "use": "Card of a failure." },
+        "overlayMuted": { "value": 0.6, "use": "Secondary ink on the overlay." },
+        "pillSilent": { "value": 0.45, "use": "Bars and line while there is no audio." },
+        "pillFade": { "value": 0.16, "use": "Fade of the arrival." },
+        "pillRise": { "value": 6, "use": "Way of the arrival." },
+        "pillArriveScale": { "value": 0.88, "use": "Scale at the start of the arrival." },
+        "pillLeaveScale": { "value": 0.94, "use": "Scale at the end of a delivery." },
+        "pillCancelScale": { "value": 0.7, "use": "Scale at the end of a cancel." },
+        "pillBarStagger": { "value": 0.012, "use": "Between two bars that arrive." },
+        "pillSettle": { "value": 0.18, "use": "The last levels go to rest." },
+        "pillStill": { "value": 0.12, "use": "Stillness before the sweep, and the capsule that gives way to the card." },
+        "pillSweep": { "value": 1.15, "use": "One pass of the sweep." },
+        "pillSweepRest": { "value": 0.35, "use": "Pause between two passes." },
+        "pillSweepPeak": { "value": 0.72, "use": "Highest bar of the sweep." },
+        "pillClose": { "value": 0.11, "use": "One pair of bars closes. Also the way out at the end." },
+        "pillCloseStep": { "value": 0.018, "use": "Between two pairs that close." },
+        "pillCheckAt": { "value": 0.09, "use": "The check starts." },
+        "pillCheckDraw": { "value": 0.15, "use": "The check is drawn." },
+        "pillCheckHold": { "value": 0.32, "use": "The check stays." },
+        "pillCardDelay": { "value": 0.06, "use": "The card starts after the capsule fades." },
+        "pillCardScale": { "value": 0.33, "use": "The card starts at the size of the capsule." }
+      },
+      "constraints": [
+        "The panel does not take the focus, and the app hides it only in onEnd. If it hides before, the user does not see the check.",
+        "The bars are coral only while audio is recorded. In all other states they are the ink of the overlay.",
+        "The capsule shows no words, except the language and the time after one minute. The words go to the help text and VoiceOver.",
+        "With Reduce Motion the pill only fades, and the sweep is a change of light."
+      ]
+    },
+    {
+      "id": "tray-panel",
+      "name": "Tray Panel",
+      "category": "Overlays",
+      "swiftName": "OSTrayPanel / OSTrayContent",
+      "description": "Panel of 320pt below the icon of the menu bar, on the raised surface. It has the height of its content.",
+      "geometry": {
+        "trayWidth": { "value": 320, "use": "Width of the panel." }
+      },
+      "constraints": [
+        "Follows light and dark.",
+        "It never takes the keyboard, so the app that the user dictates into keeps it. The app closes it with Escape from its global key listener.",
+        "A click outside closes it."
+      ]
+    },
+    {
+      "id": "popover",
+      "name": "Popover",
+      "category": "Overlays",
+      "swiftName": "osPopover() / OSPopoverContent",
+      "description": "Panel below its control, or above it when there is no room.",
+      "geometry": {
+        "popoverMinWidth": { "value": 180, "use": "Smallest width." }
+      },
+      "constraints": [
+        "Escape or a click outside closes it.",
+        "Use it for a list, a calendar or a few controls. A question is a dialog."
+      ]
+    },
+    {
+      "id": "hotkey-recorder",
+      "name": "Hotkey Recorder",
+      "category": "Components",
+      "swiftName": "OSHotkeyRecorder / OSHotkey",
+      "description": "Shows a shortcut and records a new one. Accepts Fn, the right modifiers alone, and the side mouse buttons.",
+      "states": [
+        "Empty",
+        "Set",
+        "Recording",
+        "Needs a modifier",
+        "Already in use"
+      ],
+      "constraints": [
+        "The first release saves. Escape cancels, and a change of app cancels too.",
+        "A plain key without a modifier is refused with words, because it would block typing.",
+        "The app stops its global shortcuts while onRecording is true, and registers the new one.",
+        "While it records it has the one focus of the window, so its line is blue."
+      ]
+    },
+    {
+      "id": "list",
+      "name": "List & Rows",
+      "category": "Components",
+      "swiftName": "OSList / OSRow / OSLinkRow / OSRowActions",
+      "description": "Rows with a line between them on one surface: vocabulary, models, recent dictations.",
+      "states": [
+        "Default",
+        "Hover",
+        "Selected"
+      ],
+      "variants": [
+        "text",
+        "term (mono)"
+      ],
+      "constraints": [
+        "Actions in OSRowActions show while the pointer or the keyboard is in the row. VoiceOver always finds them.",
+        "Only one kind of selection in a list: the blue wash with a check."
+      ]
+    },
+    {
+      "id": "setting-row",
+      "name": "Setting Row",
+      "category": "Components",
+      "swiftName": "OSSettingRow",
+      "description": "One setting: name and note at the left, control at the right. Put the rows in OSList(framed: false).",
+      "geometry": {
+        "settingLabelWidth": { "value": 240, "use": "Column of the names." }
+      },
+      "constraints": [
+        "One control in each row. A wide control goes below, with stacked."
+      ]
+    },
+    {
+      "id": "entry-card",
+      "name": "Dictation Entry",
+      "category": "Components",
+      "swiftName": "OSEntryCard / OSCopyButton",
+      "description": "One dictation of the history: time and facts in mono, the text in prose. The copy button shows a check for a moment.",
+      "geometry": {
+        "copiedSeconds": { "value": 1.6, "use": "The check of the copy button stays." }
+      },
+      "constraints": [
+        "The app writes the clipboard, so that a test does not change it."
+      ]
+    },
+    {
+      "id": "choice-card",
+      "name": "Choice Card & Checkbox",
+      "category": "Components",
+      "swiftName": "OSChoiceCard / OSCheckbox",
+      "description": "One choice that needs an explanation, and a mark for one item of several.",
+      "states": [
+        "Default",
+        "Selected",
+        "Focused"
+      ],
+      "geometry": {
+        "checkboxSize": { "value": 16, "use": "Box of the checkbox." },
+        "checkboxCheck": { "value": 9, "use": "Check in the box." }
+      },
+      "constraints": [
+        "The selected card is blue. A checkbox that is on is dark ink.",
+        "A setting that is on or off is an OSToggle."
+      ]
+    },
+    {
+      "id": "choice-list",
+      "name": "Choice List & Token",
+      "category": "Components",
+      "swiftName": "OSChoiceList / OSToken",
+      "description": "List with a search field for one choice or several from many, and the chosen items as tokens that the user can remove.",
+      "geometry": {
+        "choiceListWidth": { "value": 272, "use": "Width of the list." },
+        "choiceListHeight": { "value": 280, "use": "Highest list. Ten rows." }
+      },
+      "constraints": [
+        "Put it in a popover or a modal.",
+        "The label of the remove button names the item."
+      ]
+    },
+    {
+      "id": "calendar",
+      "name": "Calendar",
+      "category": "Components",
+      "swiftName": "OSCalendar",
+      "description": "One month, to choose a day.",
+      "geometry": {
+        "markedDay": { "value": 3, "use": "Dot of a day with content." }
+      },
+      "constraints": [
+        "The selected day is dark ink. A dot marks a day with content.",
+        "Use it for a day only. A time is a text field."
+      ]
+    },
+    {
+      "id": "secret-field",
+      "name": "Secret Field",
+      "category": "Components",
+      "swiftName": "OSSecretField",
+      "description": "Text field for an API key, with a button that shows it.",
+      "constraints": [
+        "Hidden at the start.",
+        "Never put the secret in a help text or a log."
+      ]
+    },
+    {
+      "id": "file-panel",
+      "name": "File Panel",
+      "category": "Overlays",
+      "swiftName": "OSFilePanel",
+      "description": "The open and save panels of macOS.",
+      "constraints": [
+        "The system draws them, so they have no style. It is the one system dialog that is permitted.",
+        "A bad extension is an error and the panel does not open, because without a filter it accepts each file."
+      ]
+    },
+    {
+      "id": "stats",
+      "name": "Stat & Heatmap",
+      "category": "Components",
+      "swiftName": "OSStat / OSHeatmap",
+      "description": "One number with its name, and the activity by day in the ink of the text.",
+      "geometry": {
+        "heatmapCell": { "value": 10, "use": "One day." },
+        "heatmapFirst": { "value": 0.25, "use": "Ink of the lowest activity." }
+      },
+      "constraints": [
+        "No color: activity is not a state.",
+        "The label of the heatmap says the total in words."
+      ]
+    },
+    {
+      "id": "details",
+      "name": "Link, Status & Steps",
+      "category": "Components",
+      "swiftName": "OSLink / OSStatus / OSSteps",
+      "description": "An action in a sentence, a state in words with its icon, and the steps of a guided flow.",
+      "geometry": {
+        "stepWidth": { "value": 24, "use": "Bar of one step." },
+        "stepHeight": { "value": 4, "use": "Bar of one step." }
+      },
+      "constraints": [
+        "A link is neutral with an underline, because blue is for the focus.",
+        "A status always has words."
       ]
     }
   ]

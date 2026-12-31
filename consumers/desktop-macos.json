@@ -145,8 +145,8 @@
       "extensions": [".swift"],
       "exclude": ["Generated/"],
       "multiline": true,
-      "pattern": "\\.(?:alert|confirmationDialog|sheet|fullScreenCover|popover|inspector|fileImporter|fileExporter)\\(|\\bNSAlert\\b|\\bbeginSheet\\b",
-      "fix": "Use .osDialog for a question and .osModal for content. If you need an anchored popover or a file panel, ask openstyle-designsystem-keeper.",
+      "pattern": "\\.(?:alert|confirmationDialog|sheet|fullScreenCover|popover|inspector|fileImporter|fileExporter)\\(|\\bNS(?:Alert|OpenPanel|SavePanel)\\b|\\bbeginSheet\\b",
+      "fix": "Use .osDialog for a question, .osModal for content, .osPopover for a panel at a control, and OSFilePanel for files.",
       "max": 0
     },
     {

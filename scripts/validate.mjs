@@ -136,7 +136,7 @@ for (const id of consumerIds()) {
       fail("COMP-001", `Component '${comp.id || comp.name}' in ${consumer.contract.components} needs id, name, description, ${native.component} and constraints.`);
     }
     for (const [name, g] of Object.entries(comp.geometry ?? {})) {
-      if (!Number.isFinite(g.value) || !(g.use?.length >= 8)) fail("COMP-002", `Geometry '${name}' of '${comp.id}' in ${consumer.contract.components} needs a number and its use.`);
+      if (!Number.isFinite(g.value) || !(g.use?.length >= 8)) fail("COMP-002", `Geometry '${name}' of '${comp.id}' in ${consumer.contract.components} needs a number and its use, in 8 letters or more.`);
       once("geometry", consumer.contract.components, name);
     }
     once("component", consumer.contract.components, comp.id);

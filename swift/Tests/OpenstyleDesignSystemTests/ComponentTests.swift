@@ -1,0 +1,277 @@
+import AppKit
+@testable import OpenstyleDesignSystem
+import SwiftUI
+import Testing
+
+// MARK: Hotkey
+
+@Test(arguments: ["Control+Alt+Space", "Fn", "Command", "RightCommand", "MouseButton4", "Control+Shift+F5", "Shift+Right", "Command+MouseButton5"])
+func hotkeyTextGoesInAndOut(_ text: String) {
+    #expect(OSHotkey(accelerator: text)?.accelerator == text)
+}
+
+@Test func hotkeyReadsTheOldForms() {
+    #expect(OSHotkey(accelerator: "CommandOrControl+Shift+D")?.accelerator == "Command+Shift+D")
+    #expect(OSHotkey(accelerator: "Shift + Control + D")?.accelerator == "Control+Shift+D")
+    #expect(OSHotkey(accelerator: "Control+Alt+Space")?.caps == ["⌃", "⌥", "Space"])
+    #expect(OSHotkey(accelerator: "RightOption")?.caps == ["Right ⌥"])
+    // A plain key would block typing, and an unknown modifier must not change the shortcut in silence.
+    for bad in ["", "A", "Space", "Right", "Hyper+A"] { #expect(OSHotkey(accelerator: bad) == nil, "\(bad)") }
+}
+
+@MainActor private func key(_ type: NSEvent.EventType, _ code: UInt16, _ flags: NSEvent.ModifierFlags = []) -> NSEvent {
+    NSEvent.keyEvent(with: type, location: .zero, modifierFlags: flags, timestamp: 0, windowNumber: 0, context: nil, characters: "x", charactersIgnoringModifiers: "x", isARepeat: false, keyCode: code)!
+}
+
+@MainActor private func record(taken: Bool = false, _ events: [NSEvent]) -> (saved: String?, capture: HotkeyCapture) {
+    let capture = HotkeyCapture()
+    var saved: String?
+    capture.start(isTaken: { _ in taken }, save: { saved = $0.accelerator })
+    events.forEach(capture.take)
+    defer { capture.stop() }
+    return (saved, capture)
+}
+
+@MainActor @Test func recorderSavesOnTheFirstRelease() {
+    #expect(record([key(.flagsChanged, 59, .control), key(.keyDown, 49, .control), key(.keyUp, 49, .control)]).saved == "Control+Space")
+    #expect(record([key(.flagsChanged, 63, .function), key(.flagsChanged, 63)]).saved == "Fn")
+    // The right key alone is another shortcut than the left one, but not in a chord.
+    #expect(record([key(.flagsChanged, 54, .command), key(.flagsChanged, 54)]).saved == "RightCommand")
+    #expect(record([key(.flagsChanged, 55, .command), key(.flagsChanged, 55)]).saved == "Command")
+    #expect(record([key(.flagsChanged, 54, .command), key(.flagsChanged, 56, [.command, .shift]), key(.flagsChanged, 56, .command)]).saved == "Command+Shift")
+    // macOS sets the Fn flag for an arrow. The user did not press Fn.
+    #expect(record([key(.flagsChanged, 56, .shift), key(.keyDown, 124, [.shift, .function]), key(.keyUp, 124, .shift)]).saved == "Shift+Right")
+}
+
+@MainActor @Test func recorderRefusesWithWords() {
+    let plain = record([key(.keyDown, 0), key(.keyUp, 0)])
+    #expect(plain.saved == nil && plain.capture.problem == .needsModifier && !plain.capture.recording)
+    let taken = record(taken: true, [key(.flagsChanged, 59, .control), key(.flagsChanged, 59)])
+    #expect(taken.saved == nil && taken.capture.problem == .taken)
+    let escape = record([key(.flagsChanged, 59, .control), key(.keyDown, 53, .control)])
+    #expect(escape.saved == nil && escape.capture.problem == nil && !escape.capture.recording)
+}
+
+/// Stands for the view model of a screen.
+private final class Screen { var calls = 0 }
+
+@MainActor @Test func recorderKeepsNothingAfterStop() {
+    let capture = HotkeyCapture()
+    weak var weakScreen: Screen?
+    do {
+        let screen = Screen()
+        weakScreen = screen
+        capture.start(isTaken: { _ in screen.calls += 1; return false }, save: { _ in screen.calls += 1 })
+        #expect(weakScreen != nil)
+    }
+    #expect(weakScreen != nil, "the recorder holds it while it records")
+    capture.stop()
+    #expect(weakScreen == nil)
+}
+
+@MainActor @Test func recorderGoesAwayWhileItRecords() {
+    weak var weakCapture: HotkeyCapture?
+    weak var weakScreen: Screen?
+    autoreleasepool {
+        let screen = Screen(), capture = HotkeyCapture()
+        (weakCapture, weakScreen) = (capture, screen)
+        capture.start(isTaken: { _ in false }, save: { _ in screen.calls += 1 })
+    }
+    #expect(weakCapture == nil && weakScreen == nil)
+}
+
+// MARK: Panels
+
+@MainActor private func openPanel(_ controller: PanelController, on window: NSWindow, holding screen: Screen) {
+    let anchor = (rect: CGRect(x: -3000, y: -3000, width: 80, height: 32), screen: CGRect(x: -4000, y: -4000, width: 2000, height: 2000))
+    let content = AnyView(Text("a").onTapGesture { screen.calls += 1 })
+    controller.open(content, takesKeyboard: false, centered: false, parent: window, owner: window, anchor: { screen.calls += 1; return anchor }, onClose: { screen.calls += 1 })
+}
+
+@MainActor private func farWindow() -> NSWindow {
+    let window = NSWindow(contentRect: CGRect(x: -3000, y: -3000, width: 100, height: 100), styleMask: .borderless, backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    return window
+}
+
+/// AppKit and SwiftUI let go of a view a moment later.
+@MainActor private func waitUntil(_ done: () -> Bool) {
+    for _ in 0 ..< 40 where !done() { autoreleasepool { RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05)) } }
+}
+
+@MainActor @Test func panelKeepsNothingAfterClose() {
+    let controller = PanelController(), window = farWindow()
+    weak var weakScreen: Screen?
+    autoreleasepool {
+        let screen = Screen()
+        weakScreen = screen
+        openPanel(controller, on: window, holding: screen)
+    }
+    #expect(weakScreen != nil, "the panel holds it while it is open")
+    autoreleasepool { controller.close() }
+    waitUntil { weakScreen == nil }
+    #expect(weakScreen == nil && !controller.isOpen)
+}
+
+@MainActor @Test func panelGoesAwayWithItsOwner() {
+    let window = farWindow()
+    weak var weakController: PanelController?
+    weak var weakScreen: Screen?
+    autoreleasepool {
+        let controller = PanelController(), screen = Screen()
+        (weakController, weakScreen) = (controller, screen)
+        openPanel(controller, on: window, holding: screen)
+        #expect(window.childWindows?.count == 1)
+    }
+    waitUntil { weakController == nil && weakScreen == nil }
+    #expect(weakController == nil && weakScreen == nil)
+    #expect(window.childWindows?.isEmpty != false)
+}
+
+@MainActor @Test func filePanelChoosesFilesOrFolders() throws {
+    let folders = try OSFilePanel.openPanel(message: "", extensions: [], several: false, folders: true)
+    #expect(folders.canChooseDirectories && !folders.canChooseFiles)
+    let files = try OSFilePanel.openPanel(message: "", extensions: ["wav", "m4a"], several: true, folders: false)
+    #expect(files.canChooseFiles && !files.canChooseDirectories && files.allowsMultipleSelection)
+    #expect(files.allowedContentTypes.count == 2)
+}
+
+@MainActor @Test func filePanelRefusesInsteadOfAcceptingEachFile() {
+    for bad in ["", ".wav", "a/b", "wav "] {
+        #expect(throws: OSFilePanel.Refused.badExtension(bad)) { try OSFilePanel.openPanel(message: "", extensions: ["m4a", bad], several: false, folders: false) }
+    }
+    #expect(throws: OSFilePanel.Refused.extensionsWithFolders) { try OSFilePanel.openPanel(message: "", extensions: ["wav"], several: false, folders: true) }
+}
+
+@Test func panelStaysInTheScreen() {
+    let screen = CGRect(x: 0, y: 0, width: 1000, height: 800)
+    let size = CGSize(width: 320, height: 400)
+    let tray = PanelPlace.frame(size: size, anchor: CGRect(x: 980, y: 800, width: 20, height: 24), screen: screen, centered: true)
+    #expect(tray.maxX == 992 && tray.maxY == 796)
+    let below = PanelPlace.frame(size: size, anchor: CGRect(x: 100, y: 600, width: 80, height: 32), screen: screen, centered: false)
+    #expect(below.minX == 100 && below.maxY == 596)
+    let above = PanelPlace.frame(size: size, anchor: CGRect(x: 100, y: 100, width: 80, height: 32), screen: screen, centered: false)
+    #expect(above.minY == 136)
+    let tall = PanelPlace.frame(size: CGSize(width: 320, height: 700), anchor: CGRect(x: 100, y: 300, width: 80, height: 32), screen: screen, centered: false)
+    #expect(tall.minY == 0)
+}
+
+@MainActor @Test func panelOpensUpdatesAndCloses() {
+    let controller = PanelController()
+    var closed = 0
+    let anchor = (rect: CGRect(x: -3000, y: -3000, width: 80, height: 32), screen: CGRect(x: -4000, y: -4000, width: 2000, height: 2000))
+    let window = NSWindow(contentRect: CGRect(x: -3000, y: -3000, width: 100, height: 100), styleMask: .borderless, backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    controller.open(AnyView(Text("a").frame(width: 200, height: 40)), takesKeyboard: false, centered: false, parent: window, owner: window, anchor: { anchor }, onClose: { closed += 1 })
+    #expect(controller.isOpen && window.childWindows?.count == 1)
+    #expect(window.childWindows?.first?.canBecomeKey == false)
+    controller.update(AnyView(Text("b").frame(width: 200, height: 120)))
+    RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.2))
+    #expect(window.childWindows?.first?.frame.height == 120 + PanelController.margin * 2)
+    window.childWindows?.first?.cancelOperation(nil)
+    #expect(!controller.isOpen && closed == 1 && window.childWindows?.isEmpty != false)
+}
+
+/// It shows a panel that takes the keyboard for a moment, so it runs only in CI.
+@MainActor @Test(.enabled(if: ProcessInfo.processInfo.environment["CI"] != nil)) func popoverFollowsItsBinding() {
+    final class Model: ObservableObject { @Published var shown = false }
+    struct Host: View {
+        @ObservedObject var model: Model
+        var body: some View { Text("a").frame(width: 80, height: 32).osPopover(isPresented: $model.shown) { Text("b") } }
+    }
+    let model = Model()
+    let window = NSWindow(contentRect: CGRect(x: 200, y: 400, width: 100, height: 50), styleMask: .borderless, backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    window.contentView = NSHostingView(rootView: Host(model: model))
+    window.orderFrontRegardless()
+    let wait = { RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.3)) }
+    wait()
+    #expect(window.childWindows?.isEmpty != false)
+    model.shown = true
+    wait()
+    #expect(window.childWindows?.count == 1)
+    window.childWindows?.first?.cancelOperation(nil)
+    #expect(!model.shown)
+    wait()
+    #expect(window.childWindows?.isEmpty != false)
+    window.orderOut(nil)
+}
+
+// MARK: Voice Pill
+
+@Test func deliveredClosesFromTheOutsideThenDrawsTheCheck() {
+    #expect((0 ..< 10).allSatisfy { PillMotion.barScale($0, delivered: 0) == 1 })
+    #expect(PillMotion.barScale(0, delivered: 0.06) < PillMotion.barScale(4, delivered: 0.06))
+    #expect(PillMotion.barScale(0, delivered: 0.06) == PillMotion.barScale(9, delivered: 0.06))
+    #expect((0 ..< 10).allSatisfy { PillMotion.barScale($0, delivered: 0.183) == 0 })
+    #expect(PillMotion.check(0.09) == 0 && PillMotion.check(0.241) == 1)
+    // The check stays 320 ms, and only then the capsule leaves.
+    #expect(PillMotion.body(.delivered, 0.55, arrives: false, reduceMotion: false) == .still)
+    #expect(PillMotion.body(.delivered, 0.67, arrives: false, reduceMotion: false).opacity < 0.001)
+    #expect(abs(PillMotion.length(.delivered) - 0.67) < 0.001)
+}
+
+@Test func handoverHasStillnessBeforeTheSweep() {
+    #expect(PillMotion.settle(1, 0) == 1 && PillMotion.settle(1, 0.18) == 0)
+    #expect(PillMotion.sweep(3, 0.29) == nil && PillMotion.sweep(3, 0.31) != nil)
+    let passes = (0 ..< 200).compactMap { PillMotion.sweep(5, 0.3 + Double($0) / 100) }
+    #expect(passes.max()! > 0.7 && passes.max()! <= 0.72 && passes.min()! < 0.01)
+}
+
+@Test func leavingIsFasterThanArriving() {
+    #expect(PillMotion.length(.cancelled) < PillMotion.length(.listening))
+    #expect(PillMotion.body(.listening, 0, arrives: true, reduceMotion: false).scale == 0.88)
+    #expect(PillMotion.body(.listening, 0.26, arrives: true, reduceMotion: false) == .still)
+    #expect(PillMotion.barOpacity(9, arriving: 0.05) > PillMotion.barOpacity(0, arriving: 0.05))
+}
+
+@Test func reduceMotionOnlyFades() {
+    for phase in [OSVoicePillPhase.listening, .delivered, .cancelled, .quiet, .failed(title: "", message: "")] {
+        for step in 0 ... 20 {
+            let body = PillMotion.body(phase, Double(step) / 20, arrives: true, reduceMotion: true)
+            #expect(body.scale == 1 && body.drop == 0)
+            #expect(PillMotion.card(Double(step) / 20, reduceMotion: true).scale == 1)
+        }
+    }
+}
+
+@MainActor @Test func thePillEndsOnceAndNotBeforeTheCheck() async throws {
+    let texts = OSVoicePill.Texts(listening: "", silent: "", transcribing: "", delivered: "", cancel: "", dismiss: "", retry: "")
+    let start = Date.now
+    var ends: [Double] = []
+    let host = NSHostingView(rootView: OSVoicePill(phase: .delivered, texts: texts, onCancel: {}, onEnd: { ends.append(Date.now.timeIntervalSince(start)) }))
+    let window = NSWindow(contentRect: CGRect(x: -3000, y: -3000, width: 300, height: 100), styleMask: .borderless, backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    window.contentView = host
+    window.orderFrontRegardless()
+    // Other tests use the main thread too, so on a slow machine the end comes late. Then wait more, to find a second end.
+    for _ in 0 ..< 150 where ends.isEmpty { try await Task.sleep(for: .seconds(0.1)) }
+    try await Task.sleep(for: .seconds(1))
+    window.orderOut(nil)
+    #expect(ends.count == 1 && ends[0] >= 0.56, "\(ends)")
+}
+
+// MARK: Lists
+
+@Test func choiceListSearchIgnoresAccents() {
+    let options = [(value: "pt", title: "Português"), (value: "en", title: "English"), (value: "fr", title: "Français")]
+    #expect(OSChoiceList.matches(options, "portugues").map(\.value) == ["pt"])
+    #expect(OSChoiceList.matches(options, "  ").count == 3)
+    #expect(OSChoiceList.matches(options, "zz").isEmpty)
+}
+
+@Test func calendarStartsOnTheRightDay() throws {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = try #require(TimeZone(identifier: "America/Sao_Paulo"))
+    let month = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 31)))
+    calendar.firstWeekday = 1 // 1 December 2026 is a Tuesday.
+    #expect(OSCalendar.days(of: month, calendar).prefix { $0 == nil }.count == 2)
+    calendar.firstWeekday = 2
+    #expect(OSCalendar.days(of: month, calendar).prefix { $0 == nil }.count == 1)
+    #expect(OSCalendar.days(of: month, calendar).compactMap(\.self).count == 31)
+}
+
+@Test func heatmapLevels() {
+    #expect([0, 1, 25, 26, 100].map { OSHeatmap.level($0, max: 100) } == [0, 1, 1, 2, 4])
+    #expect(OSHeatmap.level(0, max: 0) == 0)
+}

@@ -47,4 +47,86 @@ enum OSGeometry {
     static let spinnerInset: CGFloat = 1
     /// Notice: Line of a notice, in the ink of its tone.
     static let noticeLineOpacity: CGFloat = 0.35
+    /// Voice Pill: Number of bars.
+    static let pillBars: CGFloat = 10
+    /// Voice Pill: Fixed core: the cancel slot and the bars.
+    static let pillCore: CGFloat = 96
+    /// Voice Pill: The ten bars at a step of 6pt.
+    static let pillRow: CGFloat = 60
+    /// Voice Pill: The bars while the cancel button shows: the two oldest go.
+    static let pillRowNarrow: CGFloat = 48
+    /// Voice Pill: Cancel button at the left end.
+    static let pillCancelSlot: CGFloat = 23
+    /// Voice Pill: The check.
+    static let pillMark: CGFloat = 16
+    /// Voice Pill: Line of the check.
+    static let pillCheckLine: CGFloat = 1.9
+    /// Voice Pill: Card of a failure.
+    static let pillCardWidth: CGFloat = 300
+    /// Voice Pill: Secondary ink on the overlay.
+    static let overlayMuted: CGFloat = 0.6
+    /// Voice Pill: Bars and line while there is no audio.
+    static let pillSilent: CGFloat = 0.45
+    /// Voice Pill: Fade of the arrival.
+    static let pillFade: CGFloat = 0.16
+    /// Voice Pill: Way of the arrival.
+    static let pillRise: CGFloat = 6
+    /// Voice Pill: Scale at the start of the arrival.
+    static let pillArriveScale: CGFloat = 0.88
+    /// Voice Pill: Scale at the end of a delivery.
+    static let pillLeaveScale: CGFloat = 0.94
+    /// Voice Pill: Scale at the end of a cancel.
+    static let pillCancelScale: CGFloat = 0.7
+    /// Voice Pill: Between two bars that arrive.
+    static let pillBarStagger: CGFloat = 0.012
+    /// Voice Pill: The last levels go to rest.
+    static let pillSettle: CGFloat = 0.18
+    /// Voice Pill: Stillness before the sweep, and the capsule that gives way to the card.
+    static let pillStill: CGFloat = 0.12
+    /// Voice Pill: One pass of the sweep.
+    static let pillSweep: CGFloat = 1.15
+    /// Voice Pill: Pause between two passes.
+    static let pillSweepRest: CGFloat = 0.35
+    /// Voice Pill: Highest bar of the sweep.
+    static let pillSweepPeak: CGFloat = 0.72
+    /// Voice Pill: One pair of bars closes. Also the way out at the end.
+    static let pillClose: CGFloat = 0.11
+    /// Voice Pill: Between two pairs that close.
+    static let pillCloseStep: CGFloat = 0.018
+    /// Voice Pill: The check starts.
+    static let pillCheckAt: CGFloat = 0.09
+    /// Voice Pill: The check is drawn.
+    static let pillCheckDraw: CGFloat = 0.15
+    /// Voice Pill: The check stays.
+    static let pillCheckHold: CGFloat = 0.32
+    /// Voice Pill: The card starts after the capsule fades.
+    static let pillCardDelay: CGFloat = 0.06
+    /// Voice Pill: The card starts at the size of the capsule.
+    static let pillCardScale: CGFloat = 0.33
+    /// Tray Panel: Width of the panel.
+    static let trayWidth: CGFloat = 320
+    /// Popover: Smallest width.
+    static let popoverMinWidth: CGFloat = 180
+    /// Setting Row: Column of the names.
+    static let settingLabelWidth: CGFloat = 240
+    /// Dictation Entry: The check of the copy button stays.
+    static let copiedSeconds: CGFloat = 1.6
+    /// Choice Card & Checkbox: Box of the checkbox.
+    static let checkboxSize: CGFloat = 16
+    /// Choice Card & Checkbox: Check in the box.
+    static let checkboxCheck: CGFloat = 9
+    /// Choice List & Token: Width of the list.
+    static let choiceListWidth: CGFloat = 272
+    /// Choice List & Token: Highest list. Ten rows.
+    static let choiceListHeight: CGFloat = 280
+    /// Calendar: Dot of a day with content.
+    static let markedDay: CGFloat = 3
+    /// Stat & Heatmap: One day.
+    static let heatmapCell: CGFloat = 10
+    /// Stat & Heatmap: Ink of the lowest activity.
+    static let heatmapFirst: CGFloat = 0.25
+    /// Link, Status & Steps: Bar of one step.
+    static let stepWidth: CGFloat = 24
+    /// Link, Status & Steps: Bar of one step.
+    static let stepHeight: CGFloat = 4
 }
