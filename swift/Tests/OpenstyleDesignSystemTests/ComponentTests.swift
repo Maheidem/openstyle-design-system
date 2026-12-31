@@ -796,3 +796,62 @@ private func links(_ block: AnswerMarkdown.Block) -> [String] { block.text.runs.
     #expect(names(["broken.mp3", "to-folder.mp3", "to-text.mp3", "loop.mp3"]) == [])
     #expect(DroppedFiles.accepted([URL(string: "https://example.com/x.mp3")!], extensions: ["mp3"], several: true).isEmpty)
 }
+
+// MARK: What VoiceOver does
+
+@MainActor @Observable private final class Model {
+    var open = false
+    var on = false
+    var minutes = 5.0
+    var presses = 0
+}
+
+private struct Controls: View {
+    @Bindable var model: Model
+    var body: some View {
+        VStack {
+            OSDisclosure("Cleanup", note: "Gemma", isOpen: $model.open) { OSBadge("Automatic") } content: { Text("Inside") }
+            OSToggle("Sounds", isOn: $model.on)
+            OSLinkRow("Models") { model.presses += 1 }
+            OSSlider("Minutes", value: $model.minutes, in: 0 ... 60, step: 1)
+        }
+        .frame(width: 400)
+    }
+}
+
+/// A control can look right in the accessibility tree and refuse the press. So this presses the real elements.
+@MainActor @Test func voiceOverCanUseTheControlsThatHaveAnotherForm() throws {
+    NSApplication.shared.accessibilitySetValue(true, forAttribute: NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface"))
+    let model = Model()
+    let host = NSHostingView(rootView: Controls(model: model))
+    host.frame = NSRect(origin: .zero, size: host.fittingSize)
+    let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    window.contentView = host
+    func settle() { host.layoutSubtreeIfNeeded(); RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.3)) }
+    func text(_ element: AnyObject, _ name: String) -> String {
+        let name = Selector((name))
+        guard element.responds(to: name), let value = element.perform(name)?.takeUnretainedValue() else { return "" }
+        return (value as? NSAttributedString)?.string ?? String(describing: value)
+    }
+    func all(_ element: AnyObject) -> [AnyObject] { [element] + ((element.accessibilityChildren?() ?? nil) ?? []).flatMap { all($0 as AnyObject) } }
+    func find(_ role: NSAccessibility.Role, _ label: String) throws -> AnyObject {
+        settle()
+        return try #require(all(host).first { ($0.accessibilityRole?() ?? nil) == role && text($0, "accessibilityLabel").contains(label) }, "\(label)")
+    }
+
+    let row = try find(.disclosureTriangle, "Cleanup")
+    for part in ["Gemma", "Automatic"] { #expect(text(row, "accessibilityLabel").contains(part), "\(text(row, "accessibilityLabel"))") }
+    #expect(text(row, "accessibilityValue") == "0")
+    #expect(row.accessibilityPerformPress?() == true)
+    #expect(model.open)
+    let opened = try find(.disclosureTriangle, "Cleanup")
+    #expect(text(opened, "accessibilityValue") == "1")
+    #expect(opened.accessibilityPerformPress?() == true)
+    #expect(!model.open)
+    #expect(try text(find(.disclosureTriangle, "Cleanup"), "accessibilityValue") == "0")
+
+    #expect(try find(.checkBox, "Sounds").accessibilityPerformPress?() == true && model.on)
+    #expect(try find(.button, "Models").accessibilityPerformPress?() == true && model.presses == 1)
+    #expect(try find(.slider, "Minutes").accessibilityPerformIncrement?() == true && model.minutes == 6)
+}
