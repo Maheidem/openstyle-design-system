@@ -1,5 +1,5 @@
 /**
- * The generated part of the Swift package: Tokens.swift, Symbols.swift and the fonts.
+ * The generated part of the Swift package: Tokens.swift, Symbols.swift, Geometry.swift and the fonts.
  * build.mjs writes these files. validate.mjs and check.mjs compare them with the committed ones.
  */
 import fs from "node:fs";
@@ -76,11 +76,23 @@ ${[...new Set(icons.map((i) => i.size))]
 `;
 }
 
+/** The approved measurements of single components. */
+export function renderGeometry({ components }) {
+  const lines = components.flatMap((c) => Object.entries(c.geometry ?? {}).map(([k, g]) => `${doc(`${c.name}: ${g.use}`, "    ")}    static let ${k}: CGFloat = ${g.value}`));
+  return `${header("components/desktop-macos.json")}
+/// Measurements that belong to one component and are not tokens. Internal: a screen cannot use them.
+enum OSGeometry {
+${lines.join("\n")}
+}
+`;
+}
+
 /** Path in the repo -> content, for each generated file. */
 function generated() {
   const out = new Map([
     [`${target}/Generated/Tokens.swift`, Buffer.from(renderTokens(readJson("tokens/tokens.json")))],
     [`${target}/Generated/Symbols.swift`, Buffer.from(renderSymbols(readJson("icons/desktop-macos.json")))],
+    [`${target}/Generated/Geometry.swift`, Buffer.from(renderGeometry(readJson("components/desktop-macos.json")))],
   ]);
   // SwiftPM only packs resources that are in the folder of the target.
   for (const f of fs.readdirSync(path.join(repoRoot, "fonts"))) out.set(`${target}/Resources/Fonts/${f}`, fs.readFileSync(path.join(repoRoot, "fonts", f)));

@@ -16,7 +16,7 @@ A change of `tokens/tokens.json` stops the commits of Openstyle Mobile until it 
 ## Review the UI of an app
 
 1. Run `npm run check <app>`, with `-- --path DIR` for a worktree.
-2. Compare the change with `components/<app>.json` and the fences in `DESIGN.md`. The check finds colors and banned patterns. It does not see layout, states or meaning.
+2. Compare the change with `components/<app>.json` and the fences in `DESIGN.md`. The check finds colors and banned patterns. It reads text, not Swift types: a color that comes through a function of another module can pass. It does not see layout, states or meaning.
 3. Look at the real screen, light and dark.
 4. Answer: approved, or a list of deviations with file, line, rule and fix.
 

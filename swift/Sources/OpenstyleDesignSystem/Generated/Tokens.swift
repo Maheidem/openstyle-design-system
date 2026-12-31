@@ -143,6 +143,8 @@ public extension OSTextStyle {
 }
 
 public enum OSSpace {
+    /// Gap between two parts of one control: items of a sidebar, a label and its note, segments.
+    public static let space05: CGFloat = 2
     /// Micro gap between icon and tight label.
     public static let space1: CGFloat = 4
     /// Gap between filter chips, inline metadata items, and small controls.

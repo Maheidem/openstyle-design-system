@@ -50,13 +50,13 @@ public struct OSVoiceBars: View {
     public init(levels: [Double]) { self.levels = levels }
 
     public var body: some View {
-        HStack(spacing: 3.5) {
+        HStack(spacing: OSGeometry.voiceBarGap) {
             ForEach(0 ..< 10, id: \.self) { i in
                 let level = levels.indices.contains(i) ? min(max(levels[i], 0), 1) : 0
-                Capsule(style: .circular).fill(OSColor.Overlay.ink).frame(width: 2.5, height: 2.5 + 11.5 * level)
+                Capsule(style: .circular).fill(OSColor.Overlay.ink).frame(width: OSGeometry.barWidth, height: OSGeometry.barWidth + (OSGeometry.voiceBarsHeight - OSGeometry.barWidth) * level)
             }
         }
-        .frame(height: 14)
+        .frame(height: OSGeometry.voiceBarsHeight)
         .accessibilityHidden(true)
     }
 }

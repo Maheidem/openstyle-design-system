@@ -4,8 +4,8 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { checkApp } from "../scripts/check.mjs";
-import { readJson, repoRoot } from "../scripts/lib.mjs";
-import { renderSymbols, renderTokens, swiftColor, swiftDrift } from "../scripts/swift.mjs";
+import { colorsAt, readJson, repoRoot } from "../scripts/lib.mjs";
+import { renderGeometry, renderSymbols, renderTokens, swiftColor, swiftDrift } from "../scripts/swift.mjs";
 
 const tokens = readJson("tokens/tokens.json");
 const native = readJson("consumers/desktop-macos.json");
@@ -21,16 +21,28 @@ function findings(t, text, file = "Features/Screen.swift") {
 }
 
 const bad = {
-  "raw-color": ["Color(red: 1, green: 0, blue: 0)", "Color(.sRGB, red: 1, green: 0, blue: 0)", "Text(a).foregroundStyle(.secondary)", "view.fill(.red)", "Color.white", "NSColor.labelColor", "NSColor(srgbRed: 1, green: 0, blue: 0, alpha: 1)", 'Color("Brand")', "hexColor = Color(hex: 0xE4574D)"],
-  "raw-font": ["Text(a).font(.title)", "Text(a).font(.system(size: 13))", 'Font.custom("Urbanist", size: 13)', "NSFont.systemFont(ofSize: 12)", "Text(a).osText(.body).fontWeight(.bold)"],
-  "raw-radius": ["RoundedRectangle(cornerRadius: 12)", "layer.cornerRadius = 8", "view.cornerRadius(6)"],
-  "raw-spacing": ["VStack(spacing: 7) {", "x.padding(12)", "x.padding(.horizontal, 10)", "x.padding([.top, .leading], 4)", "stack.spacing = 9", "EdgeInsets(top: 0, leading: 5, bottom: 0, trailing: 0)"],
-  "raw-icon": ['Image(systemName: "mic")', 'Label("a", systemImage: "mic")', 'Image("logo")', "NSImage(systemSymbolName: a, accessibilityDescription: nil)"],
-  "raw-control": ['Button("Ok") {', "Toggle(isOn: $a) {", 'TextField("a", text: $b)', "Menu {", "ProgressView()", "NSButton(title: a, target: nil, action: nil)", "List {"],
+  "raw-color": [
+    "Color(red: 1, green: 0, blue: 0)", "Color(.sRGB, red: 1, green: 0, blue: 0)", 'Color("Brand")', "Color(hex: 0xE4574D)", "Color.white", "SwiftUI.Color.red", "Color.init(white: 1)",
+    "NSColor.labelColor", "NSColor(srgbRed: 1, green: 0, blue: 0, alpha: 1)", 'NSColor(name: "coral") { _ in NSColor.clear }', "CGColor(gray: 1, alpha: 1)",
+    "Text(a).foregroundStyle(.secondary)", 'Text("x").foregroundStyle(.link)', "view.fill(.red)", "Text(a).foregroundStyle(\n    .red)", "x.tint(on ? .blue : OSColor.Focus.ring)", "x.tint(on ? OSColor.Focus.ring : .blue)",
+    "let ink: Color = .red", "LinearGradient(colors: [.red, .blue], startPoint: .top, endPoint: .bottom)", "typealias Ink = Color",
+  ],
+  "raw-font": ["Text(a).font(.title)", "Text(a).font(.system(size: 13))", 'Font.custom("Urbanist", size: 13)', "NSFont.systemFont(ofSize: 12)", "Text(a).osText(.body).fontWeight(.bold)", "x.environment(\\.font, f)", "Font(ct)"],
+  "raw-radius": ["RoundedRectangle(cornerRadius: 12)", "layer.cornerRadius = 8", "view.cornerRadius(6)", "let r = 12; RoundedRectangle(cornerRadius: r)", "RoundedRectangle(cornerRadius: OSRadius.md + 2)", "RoundedRectangle(cornerRadius:\n    r)", "layer.cornerRadius = r", "RoundedRectangle(cornerSize: s)"],
+  "raw-spacing": [
+    "VStack(spacing: 7) {", "x.padding(12)", "x.padding(.horizontal, 10)", "x.padding([.top, .leading], 4)", "stack.spacing = 9", "EdgeInsets(top: 0, leading: 5, bottom: 0, trailing: 0)",
+    "let s = 12; VStack(spacing: s) {}", "VStack(spacing: OSSpace.space1 + 2) {", "x.padding(s)", "x.padding(.top, s)", "x.padding(\n    12)", "x.padding(.top, OSSpace.space1 * 3)", "let i = EdgeInsets.init(top: a, leading: a, bottom: a, trailing: a)", "x.safeAreaPadding(9)",
+  ],
+  "raw-icon": ['Image(systemName: "mic")', 'Label("a", systemImage: "mic")', 'Image("logo")', 'Image(decorative: "logo")', "Image(nsImage: a)", "Image(.logo)", 'SwiftUI.Image("logo")', 'Label("a", image: "logo")', "NSImage(systemSymbolName: a, accessibilityDescription: nil)", "NSImage(named: a)"],
+  "raw-control": [
+    'Button("Ok") {', "Toggle(isOn: $a) {", 'TextField("a", text: $b)', "Menu {", "ProgressView()", "List {", 'SwiftUI.Button("Ok") {}', "Button.init(action: a) {", "Button<Text>(action: a) {", "Button\n{", "typealias B = SwiftUI.Button",
+    "NSButton(title: a, target: nil, action: nil)", "AppKit.NSButton()", "final class B: NSButton {",
+  ],
+  "appkit-hot-path": ["let table = NSTableView()", "final class T: NSTextView {"],
   "native-dialog": ["x.alert(isPresented: $a) {", "let a = NSAlert()"],
   "raw-effect": ["x.shadow(radius: 4)", "x.background(.regularMaterial)", "let v = NSVisualEffectView()", "layer.shadowOpacity = 1"],
-  "raw-motion": ["withAnimation(.easeInOut(duration: 0.2)) {", "x.animation(.spring, value: a)", "x.animation(.linear(duration: 1).repeatForever(), value: a)"],
-  "coral-outside-recording": ["Rectangle().fill(OSColor.Live.signal)"],
+  "raw-motion": ["withAnimation(.easeInOut(duration: 0.2)) {", "withAnimation {", "x.animation(.spring, value: a)", "x.animation(.default, value: a)", "x.animation(.linear(duration: 1).repeatForever(), value: a)", "x.transition(.opacity)", "x.transition(.move(edge: .top))"],
+  "coral-outside-recording": ["Rectangle().fill(OSColor.Live.signal)", 'NSColor(name: "coral") { _ in NSColor.clear }', "let c = OSColor.Live.self", "typealias C = OSColor"],
 };
 
 test("native: each rule finds each way to leave the system", (t) => {
@@ -44,7 +56,6 @@ test("native: a screen made of the package passes", (t) => {
   const screen = `
 struct Screen: View {
     @FocusState var focused: Bool
-    let spacing: CGFloat = 0
     var body: some View {
         VStack(alignment: .leading, spacing: OSSpace.space3) {
             OSPageHeader("Biblioteca")
@@ -58,14 +69,58 @@ struct Screen: View {
         .padding()
         .background(OSColor.Neutral.background)
         .clipShape(.rect(cornerRadius: OSRadius.md))
+        .foregroundStyle(on ? OSColor.Focus.ink : OSColor.Neutral.foreground)
+        .overlay(alignment: .top) { Rectangle().fill(.clear).frame(width: 300) }
+        .osTransition()
         .animation(OSMotion.arrive.animation(reduceMotion: reduceMotion), value: on)
     }
 }
 let font: NSFont = OSTextStyle.prose.nsFont
 let ink: NSColor = OSColor.Neutral.foreground.nsColor
 view.backgroundColor = NSColor.clear
-let table = NSTableView()`;
+app.setActivationPolicy(testing ? .accessory : .regular)`;
   assert.deepEqual(findings(t, screen), []);
+});
+
+test("native: the AppKit text views are only for HotPath/, and the other rules apply there", (t) => {
+  assert.deepEqual(findings(t, "let table = NSTableView()", "HotPath/Transcript.swift"), []);
+  assert.deepEqual(findings(t, "let table = NSTableView()", "Features/HotPath/Transcript.swift"), ["appkit-hot-path"]);
+  assert.deepEqual(findings(t, "let table = NSTableView(); let ink = NSColor.red", "HotPath/Transcript.swift"), ["raw-color"]);
+});
+
+/** A copy of the package with one text replaced -> the failures of the native app. */
+function changedPackage(t, file, from, to) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "ds-"));
+  t.after(() => fs.rmSync(root, { recursive: true }));
+  const rel = "swift/Sources/OpenstyleDesignSystem";
+  fs.cpSync(path.join(repoRoot, rel), path.join(root, rel), { recursive: true });
+  const text = fs.readFileSync(path.join(root, rel, file), "utf8");
+  assert.ok(text.includes(from), from);
+  fs.writeFileSync(path.join(root, rel, file), text.replace(from, to));
+  fs.mkdirSync(path.join(root, "app/Sources"), { recursive: true });
+  return checkApp(native, tokens, root, root).failures;
+}
+
+test("native: the contract binds each color of the package to its token", (t) => {
+  assert.deepEqual(changedPackage(t, "Values.swift", "import AppKit", "import AppKit"), []);
+  const count = Object.values(tokens.color).flatMap(Object.values).reduce((n, tok) => n + (tok.$extensions.openstyle.tintLight ? 2 : 1), 0);
+  assert.equal(Object.keys(native.palette.bindings).length, count);
+  assert.deepEqual(colorsAt(tokens, "color.feedback.success#tint"), { light: "#DCFCE7", dark: "rgba(74, 222, 128, 0.16)" });
+  assert.equal(colorsAt(tokens, "color.focus.ring#tint"), null);
+  const tokensFile = "Generated/Tokens.swift";
+  assert.match(changedPackage(t, tokensFile, "RGBA(0x2563EB)", "RGBA(0x2563EC)")[0], /^color Focus\.ring: light is #2563EC/);
+  assert.match(changedPackage(t, tokensFile, "RGBA(0x4ADE80, 0.16)", "RGBA(0x4ADE80, 0.5)")[0], /^color Feedback\.successTint: dark/);
+  assert.match(changedPackage(t, tokensFile, "public static let ring =", "public static let extra = OSColorToken(light: RGBA(0x111111), dark: RGBA(0x222222))\n        public static let ring =")[0], /^color Focus\.extra: no token/);
+});
+
+test("package: a number or a color in the code fails", (t) => {
+  for (const [from, to, id] of [
+    ["spacing: OSGeometry.iconGap", "spacing: OSSpace.space1 + 2", "package-literal"],
+    ["OSGeometry.pressedOpacity", "0.7", "package-literal"],
+    [".padding(.horizontal, square", ".padding(.vertical, 3).padding(.horizontal, square", "package-literal"],
+    ["AnyShapeStyle(.clear)", "AnyShapeStyle(Color.red)", "package-color"],
+  ]) assert.deepEqual(changedPackage(t, "Buttons.swift", from, to).map((f) => f.split(":")[0]), [id], to);
+  assert.match(renderGeometry(readJson(native.contract.components)), /static let switchWidth: CGFloat = 32/);
 });
 
 test("native: generated bindings are not checked", (t) => {

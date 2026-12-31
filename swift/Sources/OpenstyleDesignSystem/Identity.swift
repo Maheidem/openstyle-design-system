@@ -15,36 +15,6 @@ public struct OSIcon: View {
     }
 }
 
-/// Five bars with the coral peak, on an ink tile. In dark the tile is a surface with a hairline.
-public struct OSMark: View {
-    @Environment(\.colorScheme) private var scheme
-    let size: CGFloat
-
-    public init(size: CGFloat = 24) { self.size = size }
-
-    /// The geometry of the canonical mark, on a 512 grid. The bars are 40 wide.
-    private static let bars: [(x: CGFloat, y: CGFloat, height: CGFloat)] = [(124, 210, 92), (182, 168, 176), (240, 150, 218), (298, 168, 176), (356, 210, 92)]
-
-    public var body: some View {
-        let dark = scheme == .dark
-        let tile = RoundedRectangle(cornerRadius: max(OSRadius.sm, size * 0.25), style: .circular)
-        Canvas { context, canvas in
-            // The bars fill 72% of the tile, so that the coral peak is visible at 24pt.
-            let k = canvas.width / 512 * 1.35
-            context.translateBy(x: canvas.width / 2 - 260 * k, y: canvas.height / 2 - 247 * k)
-            for bar in Self.bars {
-                let rect = CGRect(x: bar.x * k, y: bar.y * k, width: 40 * k, height: bar.height * k)
-                context.fill(Path(roundedRect: rect, cornerRadius: 20 * k), with: .style(dark ? OSColor.Neutral.foreground : OSColor.Neutral.primaryForeground))
-            }
-            context.fill(Path(ellipseIn: CGRect(x: 240 * k, y: 126 * k, width: 40 * k, height: 40 * k)), with: .style(OSColor.Live.brandCoral))
-        }
-        .frame(width: size, height: size)
-        .background(dark ? OSColor.Neutral.surface : OSColor.Neutral.foreground, in: tile)
-        .overlay { if dark { tile.strokeBorder(OSColor.Neutral.border, lineWidth: OSSize.hairline) } }
-        .accessibilityHidden(true)
-    }
-}
-
 /// Uppercase label over a section.
 public struct OSEyebrow: View {
     let text: String

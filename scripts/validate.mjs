@@ -7,7 +7,7 @@
  *  4. Validates that each color binding in consumers/ points to a color token
  *  5. Validates that the generated part of the Swift package agrees with its sources
  */
-import { consumerIds, contrastRatio, readJson, tokenAt } from "./lib.mjs";
+import { colorsAt, consumerIds, contrastRatio, readJson } from "./lib.mjs";
 import { swiftDrift } from "./swift.mjs";
 
 const errors = [];
@@ -135,6 +135,10 @@ for (const id of consumerIds()) {
     if (!comp.id || !comp.name || !comp.description || !comp[native.component] || !comp.constraints?.length) {
       fail("COMP-001", `Component '${comp.id || comp.name}' in ${consumer.contract.components} needs id, name, description, ${native.component} and constraints.`);
     }
+    for (const [name, g] of Object.entries(comp.geometry ?? {})) {
+      if (!Number.isFinite(g.value) || !(g.use?.length >= 8)) fail("COMP-002", `Geometry '${name}' of '${comp.id}' in ${consumer.contract.components} needs a number and its use.`);
+      once("geometry", consumer.contract.components, name);
+    }
     once("component", consumer.contract.components, comp.id);
   }
   const icons = readJson(consumer.contract.icons).categories.flatMap((cat) => cat.icons);
@@ -148,7 +152,7 @@ for (const id of consumerIds()) {
     once("icon", consumer.contract.icons, ic.id);
   }
   for (const [name, ref] of Object.entries(consumer.palette.bindings)) {
-    if (tokenAt(tokens, ref)?.$type !== "color") {
+    if (!colorsAt(tokens, ref)) {
       fail("BIND-001", `consumers/${id}.json binds '${name}' to '${ref}', which is not a color token.`);
     }
   }

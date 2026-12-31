@@ -42,7 +42,7 @@ private struct BadgeShape: ViewModifier {
             .osText(.monoBadge, ink)
             .lineLimit(1)
             .padding(.horizontal, OSSpace.space2)
-            .frame(height: 20)
+            .frame(height: OSGeometry.badgeHeight)
             .background(fill, in: shape)
             .overlay { if let line { shape.strokeBorder(line, lineWidth: OSSize.hairline) } }
     }
@@ -75,7 +75,7 @@ public struct OSLiveBadge: View {
 
     public var body: some View {
         HStack(spacing: OSSpace.space1) {
-            Circle().fill(OSColor.Live.signal).frame(width: 6, height: 6)
+            Circle().fill(OSColor.Live.signal).frame(width: OSGeometry.dotSize, height: OSGeometry.dotSize)
             Text(text)
         }
         .modifier(BadgeShape(ink: OSColor.Live.signal, fill: OSColor.Live.tint, line: OSColor.Live.border))
@@ -101,15 +101,15 @@ public struct OSEqualizer: View {
     public var body: some View {
         let still = paused || reduceMotion
         TimelineView(.animation(minimumInterval: 1 / 30, paused: still)) { timeline in
-            HStack(spacing: 2.5) {
+            HStack(spacing: OSGeometry.equalizerGap) {
                 ForEach(Self.bars.indices, id: \.self) { i in
                     let bar = Self.bars[i]
                     let scale = paused ? 0.38 : reduceMotion ? 1 : Self.scale(at: timeline.date.timeIntervalSinceReferenceDate, delay: bar.delay)
-                    Capsule(style: .circular).fill(paused ? OSColor.Feedback.warning : OSColor.Live.brandCoral).frame(width: 2.5, height: bar.height * scale)
+                    Capsule(style: .circular).fill(paused ? OSColor.Feedback.warning : OSColor.Live.brandCoral).frame(width: OSGeometry.barWidth, height: bar.height * scale)
                 }
             }
         }
-        .frame(height: 20)
+        .frame(height: OSGeometry.equalizerHeight)
         .accessibilityHidden(true)
     }
 }
@@ -153,7 +153,7 @@ public struct OSProgress: View {
                     Capsule(style: .circular).fill(value >= 1 ? OSColor.Feedback.success : OSColor.Focus.ring).frame(width: box.size.width * value)
                 }
             }
-            .frame(height: 6)
+            .frame(height: OSGeometry.progressHeight)
             .accessibilityRepresentation { ProgressView(label, value: value) }
     }
 }
@@ -168,10 +168,10 @@ public struct OSSpinner: View {
     public var body: some View {
         TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion)) { timeline in
             Circle().trim(from: 0, to: 0.72)
-                .stroke(ink, style: StrokeStyle(lineWidth: 1.75, lineCap: .round))
+                .stroke(ink, style: StrokeStyle(lineWidth: OSGeometry.spinnerLine, lineCap: .round))
                 .rotationEffect(.degrees(reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 0.9) / 0.9 * 360))
         }
-        .padding(1)
+        .padding(OSGeometry.spinnerInset)
         .frame(width: OSSize.iconMd, height: OSSize.iconMd)
         .accessibilityHidden(true)
     }
@@ -201,7 +201,7 @@ public struct OSNotice<Actions: View>: View {
         .padding(.vertical, OSSpace.space2)
         .background(tone == .neutral ? OSColor.Neutral.surface : tone.tint, in: shape)
         .overlay {
-            if tone == .neutral { shape.strokeBorder(OSColor.Neutral.border, lineWidth: OSSize.hairline) } else { shape.strokeBorder(tone.ink.opacity(0.35), lineWidth: OSSize.hairline) }
+            if tone == .neutral { shape.strokeBorder(OSColor.Neutral.border, lineWidth: OSSize.hairline) } else { shape.strokeBorder(tone.ink.opacity(OSGeometry.noticeLineOpacity), lineWidth: OSSize.hairline) }
         }
         .accessibilityElement(children: .contain)
     }
@@ -219,7 +219,7 @@ public struct OSKeys: View {
                 Text(key)
                     .osText(.monoLabel, OSColor.Neutral.mutedForeground)
                     .padding(.horizontal, OSSpace.space1)
-                    .frame(minWidth: 20, minHeight: 20)
+                    .frame(minWidth: OSGeometry.badgeHeight, minHeight: OSGeometry.badgeHeight)
                     .background(OSColor.Neutral.background, in: .rect(cornerRadius: OSRadius.xs, style: .circular))
                     .overlay { RoundedRectangle(cornerRadius: OSRadius.xs, style: .circular).strokeBorder(OSColor.Neutral.border, lineWidth: OSSize.hairline) }
             }

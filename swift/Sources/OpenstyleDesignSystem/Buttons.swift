@@ -45,9 +45,9 @@ public enum OSButtonKind: Sendable {
 
     func fill(hover: Bool) -> AnyShapeStyle {
         switch self {
-        case .primary: AnyShapeStyle(OSColor.Neutral.foreground.opacity(hover ? 0.9 : 1))
+        case .primary: AnyShapeStyle(OSColor.Neutral.foreground.opacity(hover ? OSGeometry.hoverOpacity : 1))
         case .outline: AnyShapeStyle(hover ? OSColor.Neutral.secondary : OSColor.Neutral.surface)
-        case .secondary: AnyShapeStyle(OSColor.Neutral.secondary.opacity(hover ? 0.8 : 1))
+        case .secondary: AnyShapeStyle(OSColor.Neutral.secondary.opacity(hover ? OSGeometry.hoverOpacity : 1))
         case .ghost: hover ? AnyShapeStyle(OSColor.Neutral.secondary) : AnyShapeStyle(.clear)
         case .destructive: AnyShapeStyle(hover ? OSColor.Feedback.destructiveTint : OSColor.Neutral.surface)
         }
@@ -81,7 +81,7 @@ struct PillStyle: ButtonStyle {
             .background(kind.fill(hover: hover && enabled), in: shape)
             .overlay { if let line = kind.line { shape.strokeBorder(line, lineWidth: OSSize.hairline) } }
             .contentShape(shape)
-            .opacity(enabled ? configuration.isPressed ? 0.7 : 1 : 0.5)
+            .opacity(enabled ? configuration.isPressed ? OSGeometry.pressedOpacity : 1 : OSGeometry.disabledOpacity)
             .animation(OSMotion.fast.animation(reduceMotion: reduceMotion), value: hover)
             .onHover { hover = $0 }
     }
@@ -102,7 +102,7 @@ public struct OSButton: View {
 
     public var body: some View {
         Button(action: action) {
-            HStack(spacing: OSSpace.space1 + 2) {
+            HStack(spacing: OSGeometry.iconGap) {
                 if loading { OSSpinner(ink: kind.ink) } else if let symbol { OSIcon(symbol) }
                 Text(title)
             }
@@ -145,7 +145,7 @@ public struct OSStopButton: View {
 
     public var body: some View {
         Button(action: action) {
-            HStack(spacing: OSSpace.space1 + 2) {
+            HStack(spacing: OSGeometry.iconGap) {
                 OSIcon(.stop).foregroundStyle(OSColor.Live.brandCoral)
                 Text(title)
             }

@@ -26,4 +26,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: swift build
-      - run: swift test
+      - run: mkdir gallery && swift test
+        env:
+          OS_GALLERY: ${{ github.workspace }}/gallery
+      - name: Pictures of all components, light and dark
+        uses: actions/upload-artifact@v4
+        with:
+          name: gallery
+          path: gallery
+          if-no-files-found: error

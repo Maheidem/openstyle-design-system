@@ -26,7 +26,7 @@ private struct FieldFrame: ViewModifier {
             .focused($focused)
             .background(OSColor.Neutral.surface, in: shape)
             .overlay { shape.strokeBorder(focused ? OSColor.Focus.ring : line, lineWidth: focused ? OSSize.focusRing : OSSize.hairline) }
-            .opacity(enabled ? 1 : 0.55)
+            .opacity(enabled ? 1 : OSGeometry.disabledOpacity)
     }
 }
 
@@ -151,7 +151,7 @@ public struct OSSegments<Value: Hashable>: View {
     }
 
     public var body: some View {
-        HStack(spacing: 2) {
+        HStack(spacing: OSSpace.space05) {
             ForEach(options, id: \.value) { option in
                 let on = option.value == selection
                 Button { selection = option.value } label: {
@@ -167,7 +167,7 @@ public struct OSSegments<Value: Hashable>: View {
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
-        .padding(3)
+        .padding(OSGeometry.trackInset)
         .background(OSColor.Neutral.secondary, in: .capsule(style: .circular))
         .overlay { Capsule(style: .circular).strokeBorder(OSColor.Neutral.border, lineWidth: OSSize.hairline) }
         .animation(OSMotion.standard.animation(reduceMotion: reduceMotion), value: selection)
@@ -186,7 +186,7 @@ public struct OSToggle: View {
 
     public var body: some View {
         Toggle(isOn: $on) {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: OSSpace.space05) {
                 Text(label).osText(.label, OSColor.Neutral.foreground)
                 if let note { Text(note).osText(.caption, OSColor.Neutral.mutedForeground) }
             }
@@ -208,16 +208,16 @@ private struct SwitchStyle: ToggleStyle {
                 Spacer(minLength: 0)
                 Capsule(style: .circular)
                     .fill(configuration.isOn ? OSColor.Neutral.foreground : OSColor.Neutral.border)
-                    .frame(width: 32, height: 18)
+                    .frame(width: OSGeometry.switchWidth, height: OSGeometry.switchHeight)
                     .overlay(alignment: configuration.isOn ? .trailing : .leading) {
-                        Circle().fill(configuration.isOn ? OSColor.Neutral.primaryForeground : offThumb).padding(2)
+                        Circle().fill(configuration.isOn ? OSColor.Neutral.primaryForeground : offThumb).padding(OSSpace.space05)
                     }
                     .modifier(FocusRing(radius: OSRadius.full))
             }
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .opacity(enabled ? 1 : 0.5)
+        .opacity(enabled ? 1 : OSGeometry.disabledOpacity)
         .animation(OSMotion.standard.animation(reduceMotion: reduceMotion), value: configuration.isOn)
         .accessibilityRepresentation { Toggle(isOn: configuration.$isOn) { configuration.label } }
     }

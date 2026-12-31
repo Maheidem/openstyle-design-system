@@ -65,6 +65,12 @@ The tokens, the fences and the anti-patterns apply to all apps. Mobile sizes (`d
 | Components | React | Swift package of this repo, never a raw control | Compose | Its own `Kit.swift` |
 | Known deviations permitted | Yes, they only go down | None | Yes, they only go down | Yes, they only go down |
 
+Exceptions of Openstyle Desktop native, approved by `openstyle-designsystem-keeper`:
+
+- **AppKit text views.** `NSTableView`, `NSTextView` and their relatives are permitted only in `app/Sources/HotPath/`, for a long transcript that scrolls or an editor. SwiftUI is too slow there. They still take each color, font and space from the package, and all other rules of the check apply in that folder.
+- **Measurements of one component.** The size of a switch, the gap of the bars and similar numbers are not tokens. They are in `geometry` in `components/desktop-macos.json`, each with its use. The check fails when the layout code of the package has another number.
+- **Drawings.** The points of the mark and the five phases of the equalizer are vectors.
+
 The native app replaces the Electron app. Until then both contracts are valid. At the change, `desktop-macos` becomes the desktop contract and the Electron files leave in the same commit.
 
 A difference that is not in this table or in a contract is a deviation. The open ones are in [`docs/STATUS.md`](docs/STATUS.md).

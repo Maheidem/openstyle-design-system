@@ -4,7 +4,8 @@
     "version": "1.0.0",
     "platform": "macos-swiftui",
     "framework": "SwiftUI + AppKit, package OpenstyleDesignSystem, macOS 15",
-    "note": "Each component is in the Swift package of this repo. A screen uses these and never the raw SwiftUI or AppKit control. When the native app replaces Electron, this contract becomes the desktop contract."
+    "note": "Each component is in the Swift package of this repo. A screen uses these and never the raw SwiftUI or AppKit control. When the native app replaces Electron, this contract becomes the desktop contract.",
+    "geometryNote": "Closed list of the measurements that belong to one component and are not tokens, approved by openstyle-designsystem-keeper. Each one is generated as OSGeometry.<name>. A number in the code of the package fails npm run check desktop-macos. The points of the two vectors, the mark (Mark.swift) and the five phases of the equalizer, are drawings and not measurements."
   },
   "components": [
     {
@@ -90,6 +91,12 @@
         "Loading",
         "Disabled"
       ],
+      "geometry": {
+        "iconGap": { "value": 6, "use": "Between the icon and the title." },
+        "hoverOpacity": { "value": 0.9, "use": "Fill of the primary and secondary button under the pointer." },
+        "pressedOpacity": { "value": 0.7, "use": "Any button while it is pressed." },
+        "disabledOpacity": { "value": 0.5, "use": "Any control that is disabled." }
+      },
       "constraints": [
         "At most one primary button in a group.",
         "A button is never coral or blue, and destructive is an outline.",
@@ -136,6 +143,11 @@
         "Focused",
         "Disabled"
       ],
+      "geometry": {
+        "trackInset": { "value": 3, "use": "Between the track of the segments and the selected one." },
+        "switchWidth": { "value": 32, "use": "Track of the switch." },
+        "switchHeight": { "value": 18, "use": "Track of the switch." }
+      },
       "constraints": [
         "A selected segment and a toggle that is on are dark ink, not blue.",
         "The active part of a slider is blue."
@@ -170,6 +182,10 @@
         "active (blue)",
         "live (coral)"
       ],
+      "geometry": {
+        "badgeHeight": { "value": 20, "use": "Badge, and the caps of OSKeys." },
+        "dotSize": { "value": 6, "use": "Coral dot of the live badge." }
+      },
       "constraints": [
         "OSLiveBadge is only for a recording that is live now.",
         "Do not repeat OSActiveBadge in each row of a list."
@@ -185,6 +201,9 @@
         "Default",
         "Selected (blue wash)"
       ],
+      "geometry": {
+        "dash": { "value": 4, "use": "Dash and gap of the frame of an empty state." }
+      },
       "constraints": [
         "A card at rest has no shadow.",
         "Transcript and summary text goes directly on the canvas, not in a card."
@@ -196,6 +215,9 @@
       "category": "Overlays",
       "swiftName": "osFloating() / osDialog()",
       "description": "Raised surface with the one shadow of the system: popover, menu panel, Ask Bubble. The dialog adds a scrim and two buttons.",
+      "geometry": {
+        "dialogWidth": { "value": 400, "use": "Width of a dialog." }
+      },
       "constraints": [
         "Follows light and dark.",
         "In a destructive dialog, Return does not confirm."
@@ -211,6 +233,10 @@
         "Voice Pill (bars)",
         "Meeting Capsule (equalizer, timer, pause, stop)"
       ],
+      "geometry": {
+        "voiceBarGap": { "value": 3.5, "use": "Between two bars. With the bar it makes a step of 6pt." },
+        "voiceBarsHeight": { "value": 14, "use": "A bar at full level." }
+      },
       "constraints": [
         "It never follows the theme and has no shadow.",
         "The bars show real audio. Never draw a false wave.",
@@ -228,6 +254,11 @@
         "Paused",
         "Reduce Motion"
       ],
+      "geometry": {
+        "barWidth": { "value": 2.5, "use": "Bar of the equalizer and of the Voice Pill, and the height of a silent bar." },
+        "equalizerGap": { "value": 2.5, "use": "Between two bars of the equalizer." },
+        "equalizerHeight": { "value": 20, "use": "The highest bar." }
+      },
       "constraints": [
         "Coral only while audio is recorded. Paused is amber and still.",
         "With Reduce Motion the bars do not move.",
@@ -244,6 +275,11 @@
         "In progress (blue)",
         "Complete (green)"
       ],
+      "geometry": {
+        "progressHeight": { "value": 6, "use": "Progress bar." },
+        "spinnerLine": { "value": 1.75, "use": "Line of the ring." },
+        "spinnerInset": { "value": 1, "use": "Keeps the line of the ring inside its frame." }
+      },
       "constraints": [
         "Never coral.",
         "Put words next to the spinner: it is hidden from VoiceOver and still with Reduce Motion."
@@ -261,6 +297,9 @@
         "warning",
         "destructive"
       ],
+      "geometry": {
+        "noticeLineOpacity": { "value": 0.35, "use": "Line of a notice, in the ink of its tone." }
+      },
       "constraints": [
         "Never color alone: the icon and the words are mandatory."
       ]

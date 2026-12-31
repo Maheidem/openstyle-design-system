@@ -71,12 +71,12 @@ private struct Dialog: ViewModifier {
                             .padding(.top, OSSpace.space2)
                         }
                         .padding(OSSpace.space6)
-                        .frame(width: 400)
+                        .frame(width: OSGeometry.dialogWidth)
                         .modifier(FloatingSurface(radius: OSRadius.lg))
                         .accessibilityElement(children: .contain)
                         .accessibilityAddTraits(.isModal)
                     }
-                    .transition(.opacity)
+                    .osTransition()
                 }
             }
             .animation((shown ? OSMotion.arrive : .leave).animation(reduceMotion: reduceMotion), value: shown)
@@ -106,7 +106,7 @@ public struct OSEmptyState<Action: View>: View {
         .frame(maxWidth: .infinity)
         .overlay {
             RoundedRectangle(cornerRadius: theme.card, style: .circular)
-                .strokeBorder(OSColor.Neutral.border, style: StrokeStyle(lineWidth: OSSize.hairline, dash: [4, 4]))
+                .strokeBorder(OSColor.Neutral.border, style: StrokeStyle(lineWidth: OSSize.hairline, dash: [OSGeometry.dash]))
         }
     }
 }
@@ -195,7 +195,7 @@ public struct OSSidebar<Content: View>: View {
     public init(@ViewBuilder content: () -> Content) { self.content = content() }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 2) { content }
+        VStack(alignment: .leading, spacing: OSSpace.space05) { content }
             .padding(OSSpace.space3)
             .frame(width: OSSize.sidebarWidth)
             .frame(maxHeight: .infinity, alignment: .top)

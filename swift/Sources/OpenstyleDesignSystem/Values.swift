@@ -68,6 +68,11 @@ public enum OSMotion: Sendable {
     }
 }
 
+public extension View {
+    /// The one transition of the system: a fade. It has no movement, so it is also right with Reduce Motion.
+    func osTransition() -> some View { transition(.opacity) }
+}
+
 /// The shape of a product. The colors and the type are the same in the family. Turnstyle gets a value here when it adopts the package.
 public struct OSTheme: Sendable {
     public let button, field, card, badge: CGFloat
