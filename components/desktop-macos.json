@@ -66,7 +66,8 @@
       "swiftName": "OSPage",
       "description": "The scrolling page at the right of the sidebar: its margins of 32pt, its largest width and the pane behind it.",
       "geometry": {
-        "pageWidth": { "value": 1060, "use": "Largest width of a page, with its margins." }
+        "pageWidth": { "value": 1060, "use": "Largest width of a page, with its margins." },
+        "pageNarrowWidth": { "value": 624, "use": "Largest width of a page with one column, with its margins." }
       },
       "constraints": [
         "A page of the main window scrolls in OSPage and not in a ScrollView of its own. Under a modal, a ScrollView loses its scroll bar and the page jumps."
@@ -136,7 +137,7 @@
       "name": "Text Field, Search & Text Area",
       "category": "Components",
       "swiftName": "OSTextField / OSSearchField / OSTextArea",
-      "description": "Flat surface with a hairline. Search is a pill.",
+      "description": "Flat surface with a hairline. Search is a pill. The text area has a mono form for JSON.",
       "states": [
         "Default",
         "Focused (1.5pt blue line)",
@@ -144,8 +145,16 @@
         "Error",
         "Disabled"
       ],
+      "variants": [
+        "text",
+        "code (mono, macOS does not change the quotes)"
+      ],
+      "geometry": {
+        "textAreaInset": { "value": 5, "use": "Space that macOS puts before the text in a text area. The prompt has the same." }
+      },
       "constraints": [
         "The label is mandatory.",
+        "The cursor and the selection are the blue of the focus, and not the accent color of macOS.",
         "Success and error have a text, not only a color."
       ]
     },
@@ -154,7 +163,7 @@
       "name": "Select, Segments, Toggle & Slider",
       "category": "Components",
       "swiftName": "OSSelect / OSSegments / OSToggle / OSSlider",
-      "description": "One choice from a list, one from two to four options, on or off, and a value in a range.",
+      "description": "One choice from a list, one from two to five options, on or off, and a value in a range.",
       "states": [
         "Default",
         "Selected or on",
@@ -168,7 +177,22 @@
       },
       "constraints": [
         "A selected segment and a toggle that is on are dark ink, not blue.",
-        "The active part of a slider is blue."
+        "The active part of a slider is blue. A slider with steps shows no marks. Put its value in words next to it.",
+        "The options of a select can be in groups with a title."
+      ]
+    },
+    {
+      "id": "app-icon",
+      "name": "App Icon",
+      "category": "Identity",
+      "swiftName": "OSAppIcon",
+      "description": "Icon of another app on this Mac. macOS gives the picture. Without an app it is a symbol, for example the globe for a web site.",
+      "geometry": {
+        "appIconSize": { "value": 28, "use": "Icon of another app in a row." }
+      },
+      "constraints": [
+        "It is hidden from VoiceOver. The name of the app is next to it.",
+        "Never put the logo of another company in an app or in this system."
       ]
     },
     {
@@ -234,7 +258,8 @@
       "swiftName": "osFloating() / osDialog() / osModal()",
       "description": "Raised surface with the one shadow of the system: popover, menu panel, Ask Bubble. The modal adds a scrim, and the dialog is a modal with a question and two buttons.",
       "geometry": {
-        "dialogWidth": { "value": 400, "use": "Width of a dialog." }
+        "dialogWidth": { "value": 400, "use": "Width of a dialog." },
+        "modalWideWidth": { "value": 640, "use": "Width of a wide modal, for a list to choose from." }
       },
       "constraints": [
         "Follows light and dark.",
@@ -452,7 +477,7 @@
       "id": "list",
       "name": "List & Rows",
       "category": "Components",
-      "swiftName": "OSList / OSRow / OSLinkRow / OSRowActions",
+      "swiftName": "OSList / OSRow / OSLinkRow / OSRowActions / OSDisclosure",
       "description": "Rows with a line between them on one surface: vocabulary, models, recent dictations.",
       "states": [
         "Default",
@@ -465,7 +490,8 @@
       ],
       "constraints": [
         "Actions in OSRowActions show while the pointer or the keyboard is in the row. VoiceOver always finds them.",
-        "Only one kind of selection in a list: the blue wash with a check."
+        "Only one kind of selection in a list: the blue wash with a check.",
+        "OSDisclosure is a row that opens. Its trailing part is text or badges, and no control: the full row is one button."
       ]
     },
     {

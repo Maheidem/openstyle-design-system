@@ -170,3 +170,57 @@ private struct PhaseOne: View {
     try draw(page.frame(width: 1200, height: 480), dark: dark, name: "page")
     try draw(page.osDialog("Delete this dictation?", isPresented: .constant(true), message: "You cannot get it back.", confirm: "Delete", cancel: "Cancel", destructive: true) {}.frame(width: 1200, height: 480), dark: dark, name: "page-dialog")
 }
+
+/// The components of Settings, Tone, Models and Onboarding.
+@MainActor @Test(arguments: [false, true]) func settingsGallery(dark: Bool) throws {
+    let json = "{\n  \"temperature\": 0.2,\n  \"top_p\": 0.9\n}"
+    let finder = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.finder")
+    let page = OSPage {
+        VStack(alignment: .leading, spacing: OSSpace.space5) {
+            OSSegments("Tone", selection: .constant(0), options: [(0, "Cleanup"), (1, "Personal"), (2, "Work"), (3, "Email"), (4, "Everything else")])
+            OSList {
+                OSDisclosure("Cleanup", note: "Gemma 4 E2B", isOpen: .constant(true)) { OSBadge("Precise") } content: {
+                    VStack(alignment: .leading, spacing: OSSpace.space3) {
+                        OSSelect("Model", selection: .constant("a"), groups: [("On this Mac", [("a", "Gemma 4 E2B")]), ("Cloud", [("b", "Claude")])])
+                        OSTextArea("Values", text: .constant(json), code: true).frame(height: 90)
+                        OSTextArea("Values", text: .constant("{ temperature }"), code: true, state: .error("This is not valid JSON.")).frame(height: 90)
+                    }
+                }
+                OSDisclosure("Summary", note: "The same model as the cleanup", isOpen: .constant(false)) { OSBadge("Automatic") } content: {}
+            }
+            OSTextArea("Prompt", text: .constant(""), prompt: "Tell how the text must read").frame(height: 60)
+            OSSlider("Keep ready", value: .constant(20), in: 0 ... 61, step: 1).frame(width: 300)
+            HStack(spacing: OSSpace.space2) {
+                OSAppIcon(finder); Text("Finder").osText(.label, OSColor.Neutral.foreground)
+                OSAppIcon(nil, fallback: .web); Text("mail.example.com").osText(.label, OSColor.Neutral.foreground)
+            }
+        }
+    }
+    try draw(page.frame(width: 840, height: 760), dark: dark, name: "settings")
+    let models = page.osModal(isPresented: .constant(true), size: .wide) {
+        VStack(alignment: .leading, spacing: OSSpace.space4) {
+            Text("Voice model").osText(.sectionTitle, OSColor.Neutral.foreground)
+            OSSearchField("Search models", text: .constant(""), clearLabel: "Clear")
+            ScrollView {
+                OSList {
+                    ForEach(0 ..< 14) { i in
+                        OSRow("Model \(i)", note: "1.2 GB · 25 languages", selected: i == 0) { if i == 1 { OSProgress("Download", value: 0.4) } } trailing: { if i > 1 { OSButton("Download", size: .sm) {} } }
+                    }
+                }
+            }
+        }
+    }
+    try draw(models.frame(width: 840, height: 560), dark: dark, name: "modal-wide")
+    let step = OSPage(width: .narrow) {
+        VStack(alignment: .leading, spacing: OSSpace.space5) {
+            OSSteps(step: 2, of: 5, text: "Step 2 of 5 · Permissions")
+            OSPageHeader("Let Openstyle hear you", subtitle: "macOS asks one time for each permission.")
+            OSList {
+                OSRow("Microphone", note: "To hear your voice.", symbol: .mic) { EmptyView() } trailing: { OSStatus("Allowed", tone: .success) }
+                OSRow("Accessibility", note: "To paste into other apps.", symbol: .accessibility) { EmptyView() } trailing: { OSButton("Allow", kind: .primary, size: .sm) {} }
+            }
+            HStack { OSButton("Back") {}; Spacer(); OSButton("Continue", kind: .primary) {}.disabled(true) }
+        }
+    }
+    try draw(step.frame(width: 1000, height: 460), dark: dark, name: "onboarding")
+}

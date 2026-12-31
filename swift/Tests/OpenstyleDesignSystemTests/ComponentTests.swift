@@ -398,3 +398,90 @@ private final class KeyWindow: NSWindow { override var canBecomeKey: Bool { true
     #expect(fields.first { $0.stringValue == "below" }?.isEnabled == false)
     #expect(fields.first { $0.stringValue == "above" }?.isEnabled == true)
 }
+
+// MARK: Fields
+
+private struct FocusedField<Field: View>: View {
+    @FocusState private var focused: Bool
+    let field: Field
+    var body: some View { field.focused($focused).onAppear { focused = true }.frame(width: 300, height: 100) }
+}
+
+/// The text view of AppKit that has the focus in a field.
+@MainActor private func editor(of field: some View, in window: KeyWindow) throws -> NSTextView {
+    window.isReleasedWhenClosed = false
+    window.contentView = NSHostingView(rootView: FocusedField(field: field))
+    window.makeKeyAndOrderFront(nil)
+    RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.6))
+    return try #require(window.firstResponder as? NSTextView)
+}
+
+@MainActor @Test(arguments: ["text", "secure", "search", "area", "code"]) func theCursorAndTheSelectionAreBlue(_ kind: String) throws {
+    let text = Binding.constant("abc")
+    let field: AnyView = switch kind {
+    case "text": AnyView(OSTextField("a", text: text))
+    case "secure": AnyView(OSTextField("a", text: text, secure: true))
+    case "search": AnyView(OSSearchField("a", text: text, clearLabel: "b"))
+    default: AnyView(OSTextArea("a", text: text, code: kind == "code"))
+    }
+    let window = KeyWindow(contentRect: NSRect(x: 0, y: 0, width: 300, height: 100), styleMask: .titled, backing: .buffered, defer: false)
+    defer { window.orderOut(nil) }
+    let editor = try editor(of: field, in: window)
+    for name in [NSAppearance.Name.aqua, .darkAqua] {
+        var cursor: NSColor?, selection: NSColor?
+        NSAppearance(named: name)!.performAsCurrentDrawingAppearance {
+            cursor = editor.insertionPointColor.usingColorSpace(.sRGB)
+            selection = (editor.selectedTextAttributes[.backgroundColor] as? NSColor)?.usingColorSpace(.sRGB)
+        }
+        for color in [cursor, selection] {
+            let color = try #require(color)
+            #expect(color.blueComponent > color.redComponent + 0.1, "\(kind) \(name.rawValue) \(color)")
+        }
+    }
+    if kind == "code" { #expect(!editor.isAutomaticQuoteSubstitutionEnabled && !editor.isAutomaticDashSubstitutionEnabled) }
+}
+
+@Test func aSliderWithStepsGivesOnlyWholeSteps() {
+    #expect(OSSlider.snap(7.4, in: 0 ... 61, step: 1) == 7)
+    #expect(OSSlider.snap(7.6, in: 0 ... 61, step: 1) == 8)
+    #expect(OSSlider.snap(9.9, in: 0 ... 10, step: 4) == 8)
+    #expect(OSSlider.snap(10, in: 1 ... 10, step: 4) == 9)
+    #expect(OSSlider.snap(7.4, in: 0 ... 61, step: nil) == 7.4)
+}
+
+/// The menu of macOS opens on the screen for a moment, so this runs only where nobody works.
+@MainActor @Test(.enabled(if: ProcessInfo.processInfo.environment["CI"] != nil)) func aSelectShowsTheTitlesOfItsGroups() throws {
+    let select = OSSelect("Model", selection: .constant("b"), groups: [("On this Mac", [("a", "Alpha"), ("b", "Beta")]), ("Cloud", [("c", "Gamma")])])
+    let host = NSHostingView(rootView: select.frame(width: 300, height: 60))
+    let window = KeyWindow(contentRect: NSRect(x: 0, y: 0, width: 300, height: 60), styleMask: .titled, backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    window.contentView = host
+    window.makeKeyAndOrderFront(nil)
+    defer { window.orderOut(nil) }
+    RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.3))
+    var titles: [String] = [], on: [String] = []
+    let token = NotificationCenter.default.addObserver(forName: NSMenu.didBeginTrackingNotification, object: nil, queue: nil) { note in
+        nonisolated(unsafe) let menu = note.object as? NSMenu
+        MainActor.assumeIsolated {
+            titles = menu?.items.map(\.title) ?? []
+            on = menu?.items.filter { $0.state == .on }.map(\.title) ?? []
+        }
+    }
+    defer { NotificationCenter.default.removeObserver(token) }
+    nonisolated(unsafe) var opened: NSMenu?
+    let keep = NotificationCenter.default.addObserver(forName: NSMenu.didBeginTrackingNotification, object: nil, queue: nil) { opened = $0.object as? NSMenu }
+    defer { NotificationCenter.default.removeObserver(keep) }
+    // A menu holds the main thread until it closes, so a timer of its own mode closes it.
+    let close = Timer(timeInterval: 0.2, repeats: true) { _ in MainActor.assumeIsolated { opened?.cancelTrackingWithoutAnimation() } }
+    RunLoop.main.add(close, forMode: .common)
+    RunLoop.main.add(close, forMode: .eventTracking)
+    defer { close.invalidate() }
+    let center = host.convert(NSPoint(x: 150, y: 30), to: nil)
+    for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+        let event = try #require(NSEvent.mouseEvent(with: type, location: center, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1))
+        window.sendEvent(event)
+    }
+    RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.5))
+    #expect(titles.filter { !$0.isEmpty } == ["On this Mac", "Alpha", "Beta", "Cloud", "Gamma"])
+    #expect(on == ["Beta"])
+}

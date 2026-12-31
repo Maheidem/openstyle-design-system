@@ -45,9 +45,16 @@ public extension View {
     }
 
     /// Content over the window, for example a form. It replaces the sheet of the system. Give it a button that closes it.
-    func osModal(isPresented: Binding<Bool>, @ViewBuilder panel: @escaping () -> some View) -> some View {
-        modifier(Modal(shown: isPresented, width: OSGeometry.dialogWidth, panel: panel))
+    func osModal(isPresented: Binding<Bool>, size: OSModalSize = .regular, @ViewBuilder panel: @escaping () -> some View) -> some View {
+        modifier(Modal(shown: isPresented, width: size == .wide ? OSGeometry.modalWideWidth : OSGeometry.dialogWidth, panel: panel))
     }
+}
+
+public enum OSModalSize: Sendable {
+    /// A question or a short form.
+    case regular
+    /// A list to choose from, for example the models. Put its rows in a ScrollView.
+    case wide
 }
 
 private struct Modal<Panel: View>: ViewModifier {
@@ -70,6 +77,8 @@ private struct Modal<Panel: View>: ViewModifier {
                             .modifier(FloatingSurface(radius: OSRadius.lg))
                             .accessibilityElement(children: .contain)
                             .accessibilityAddTraits(.isModal)
+                            // A long list in the panel scrolls: the panel never touches the edge of the window.
+                            .padding(OSSpace.space8)
                     }
                     .onExitCommand { shown = false }
                     .osTransition()

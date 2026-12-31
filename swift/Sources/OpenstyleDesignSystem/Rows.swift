@@ -136,6 +136,46 @@ public struct OSLinkRow: View {
     }
 }
 
+/// A row of OSList that opens to show more, for example the values of one task. `trailing` shows its state: text or badges, and no control.
+public struct OSDisclosure<Trailing: View, Content: View>: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var hover = false
+    let title: String
+    let note: String?
+    @Binding var open: Bool
+    let trailing: Trailing
+    let content: Content
+
+    public init(_ title: String, note: String? = nil, isOpen: Binding<Bool>, @ViewBuilder trailing: () -> Trailing = { EmptyView() }, @ViewBuilder content: () -> Content) {
+        (self.title, self.note, _open, self.trailing, self.content) = (title, note, isOpen, trailing(), content())
+    }
+
+    public var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button { open.toggle() } label: {
+                OSRow(title, note: note) { EmptyView() } trailing: {
+                    trailing
+                    OSIcon(open ? .chevronDown : .chevronRight).foregroundStyle(OSColor.Neutral.mutedForeground)
+                }
+                .background(hover ? AnyShapeStyle(OSColor.Neutral.secondary) : AnyShapeStyle(.clear))
+            }
+            .buttonStyle(.plain)
+            .modifier(FocusRing(radius: OSRadius.md))
+            .onHover { hover = $0 }
+            // macOS says if it is open, in the language of the person.
+            .accessibilityRepresentation { DisclosureGroup([title, note].compactMap(\.self).joined(separator: ", "), isExpanded: $open) {} }
+            if open {
+                Rectangle().fill(OSColor.Neutral.border).frame(height: OSSize.hairline)
+                content
+                    .padding(OSSpace.space4)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(OSColor.Neutral.background)
+            }
+        }
+        .animation(OSMotion.fast.animation(reduceMotion: reduceMotion), value: open)
+    }
+}
+
 /// One setting: its name and note at the left, its control at the right. `stacked` puts a wide control below.
 public struct OSSettingRow<Control: View>: View {
     let title: String
