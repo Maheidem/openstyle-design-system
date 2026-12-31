@@ -499,30 +499,40 @@ private struct FocusedField<Field: View>: View {
 
 private let capsuleTexts = OSMeetingCapsule.Texts(recording: "Recording", paused: "Paused", stopping: "Saving", pause: "Pause", resume: "Resume", stop: "Stop")
 
-/// How many pixels of a view are coral.
-@MainActor private func coral(_ view: some View) throws -> Int {
+/// How many pixels of a view are coral, and how many are solid. It waits until the view is on the screen: a view that nobody sees has no coral too.
+@MainActor private func coral(_ view: some View) async throws -> (coral: Int, solid: Int) {
     let host = NSHostingView(rootView: view)
-    host.frame = NSRect(origin: .zero, size: host.fittingSize)
-    let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
+    let size = host.fittingSize
+    let window = NSWindow(contentRect: CGRect(x: -3000, y: -3000, width: size.width, height: size.height), styleMask: .borderless, backing: .buffered, defer: false)
     window.isReleasedWhenClosed = false
     window.contentView = host
-    RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.8))
-    let image = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
-    host.cacheDisplay(in: host.bounds, to: image)
-    var found = 0
-    for x in 0 ..< image.pixelsWide { for y in 0 ..< image.pixelsHigh {
-        guard let c = image.colorAt(x: x, y: y)?.usingColorSpace(.sRGB), c.alphaComponent > 0.9 else { continue }
-        // Coral has almost the same green and blue. Amber has much less blue than green.
-        if c.redComponent > 0.75, c.greenComponent < 0.62, abs(c.greenComponent - c.blueComponent) < 0.12 { found += 1 }
-    } }
+    window.orderFrontRegardless()
+    defer { window.orderOut(nil) }
+    var found = (coral: 0, solid: 0)
+    for _ in 0 ..< 60 {
+        // Not a run loop: it would hold the main queue, and SwiftUI can need it to show the view.
+        try await Task.sleep(for: .seconds(0.25))
+        let image = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+        host.cacheDisplay(in: host.bounds, to: image)
+        found = (0, 0)
+        for x in 0 ..< image.pixelsWide { for y in 0 ..< image.pixelsHigh {
+            guard let c = image.colorAt(x: x, y: y)?.usingColorSpace(.sRGB), c.alphaComponent > 0.9 else { continue }
+            found.solid += 1
+            // Coral has almost the same green and blue. Amber has much less blue than green.
+            if c.redComponent > 0.75, c.greenComponent < 0.62, abs(c.greenComponent - c.blueComponent) < 0.12 { found.coral += 1 }
+        } }
+        if found.solid * 2 > image.pixelsWide * image.pixelsHigh { break }
+    }
     return found
 }
 
-@MainActor @Test func theMeetingCapsuleIsCoralOnlyWhileItRecords() throws {
+@MainActor @Test func theMeetingCapsuleIsCoralOnlyWhileItRecords() async throws {
     func capsule(_ phase: OSMeetingPhase) -> some View { OSMeetingCapsule(phase: phase, seconds: 65, texts: capsuleTexts, onPause: {}, onResume: {}, onStop: {}, onEnd: {}) }
-    #expect(try coral(capsule(.recording)) > 20)
-    #expect(try coral(capsule(.paused)) == 0)
-    #expect(try coral(capsule(.stopping)) == 0)
+    for (phase, live) in [(OSMeetingPhase.recording, true), (.paused, false), (.stopping, false)] {
+        let found = try await coral(capsule(phase))
+        #expect(found.solid > 1000, "\(phase) is on the screen: \(found)")
+        #expect(live ? found.coral > 20 : found.coral == 0, "\(phase): \(found)")
+    }
 }
 
 @MainActor @Test func theMeetingCapsuleOffersWhatItCanDo() {
