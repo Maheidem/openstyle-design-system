@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 public enum OSFieldState: Equatable, Sendable {
@@ -12,6 +13,42 @@ public enum OSFieldState: Equatable, Sendable {
         case .error: OSColor.Feedback.destructive
         }
     }
+
+    /// The words below the field.
+    @MainActor @ViewBuilder var note: some View {
+        switch self {
+        case .normal: EmptyView()
+        case let .success(note): Text(note).osText(.caption, OSColor.Feedback.success)
+        case let .error(note): Text(note).osText(.caption, OSColor.Feedback.destructive)
+        }
+    }
+}
+
+/// Changes the text view of AppKit when it gets the focus in this field, for what SwiftUI has no modifier for.
+private struct FocusedEditor: NSViewRepresentable {
+    let change: @MainActor (NSTextView) -> Void
+
+    final class Probe: NSView {
+        var change: (@MainActor (NSTextView) -> Void)?
+        private var watch: NSKeyValueObservation?
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            watch = window?.observe(\.firstResponder, options: [.initial, .new]) { [weak self] _, _ in
+                // SwiftUI sets its own values first.
+                RunLoop.main.perform(inModes: [.common]) { MainActor.assumeIsolated { self?.apply() } }
+            }
+        }
+
+        /// The editor is inside this field, and not in another one of the window.
+        private func apply() {
+            guard let editor = window?.firstResponder as? NSTextView, convert(bounds, to: nil).intersects(editor.convert(editor.visibleRect, to: nil)) else { return }
+            change?(editor)
+        }
+    }
+
+    func makeNSView(context: Context) -> Probe { Probe() }
+    func updateNSView(_ view: Probe, context: Context) { view.change = change }
 }
 
 private struct FieldFrame: ViewModifier {
@@ -19,11 +56,15 @@ private struct FieldFrame: ViewModifier {
     @FocusState private var focused: Bool
     let radius: CGFloat
     let line: OSColorToken
+    var editor: (@MainActor (NSTextView) -> Void)?
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .circular)
         content
             .focused($focused)
+            // The cursor and the selection are the blue of the focus, and not the accent color of macOS.
+            .tint(OSColor.Focus.ring.color)
+            .background { if let editor { FocusedEditor(change: editor) } }
             .background(OSColor.Neutral.surface, in: shape)
             .overlay { shape.strokeBorder(focused ? OSColor.Focus.ring : line, lineWidth: focused ? OSSize.focusRing : OSSize.hairline) }
             .opacity(enabled ? 1 : OSGeometry.disabledOpacity)
@@ -52,14 +93,16 @@ public struct OSTextField: View {
             .osText(.body, OSColor.Neutral.foreground)
             .padding(.horizontal, OSSpace.space3)
             .frame(height: OSSize.controlMd)
-            .modifier(FieldFrame(radius: theme.field, line: state.line))
+            .modifier(FieldFrame(radius: theme.field, line: state.line, editor: secure ? Self.blue : nil))
             .accessibilityLabel(label)
-            switch state {
-            case .normal: EmptyView()
-            case let .success(note): Text(note).osText(.caption, OSColor.Feedback.success)
-            case let .error(note): Text(note).osText(.caption, OSColor.Feedback.destructive)
-            }
+            state.note
         }
+    }
+
+    /// A secure field does not read the tint.
+    @MainActor private static func blue(_ editor: NSTextView) {
+        editor.insertionPointColor = OSColor.Focus.ring.nsColor
+        editor.selectedTextAttributes = [.backgroundColor: OSColor.Focus.border.nsColor]
     }
 }
 
@@ -87,21 +130,45 @@ public struct OSSearchField: View {
     }
 }
 
-/// Several lines of text.
+/// Several lines of text. `code` is for JSON and similar text: mono, and macOS does not change the quotes and the dashes.
 public struct OSTextArea: View {
     @Environment(\.osTheme) private var theme
-    let label: String
+    let label, prompt: String
     @Binding var text: String
+    let code: Bool
+    let state: OSFieldState
 
-    public init(_ label: String, text: Binding<String>) { (self.label, _text) = (label, text) }
+    public init(_ label: String, text: Binding<String>, prompt: String = "", code: Bool = false, state: OSFieldState = .normal) {
+        (self.label, _text, self.prompt, self.code, self.state) = (label, text, prompt, code, state)
+    }
 
     public var body: some View {
-        TextEditor(text: $text)
-            .scrollContentBackground(.hidden)
-            .osText(.body, OSColor.Neutral.foreground)
-            .padding(OSSpace.space2)
-            .modifier(FieldFrame(radius: theme.field, line: OSColor.Neutral.border))
-            .accessibilityLabel(label)
+        VStack(alignment: .leading, spacing: OSSpace.space1) {
+            TextEditor(text: $text)
+                .scrollContentBackground(.hidden)
+                .osText(code ? .monoLabel : .body, OSColor.Neutral.foreground)
+                .overlay(alignment: .topLeading) {
+                    if text.isEmpty {
+                        Text(prompt).osText(code ? .monoLabel : .body, OSColor.Neutral.mutedForeground)
+                            .padding(.leading, OSGeometry.textAreaInset)
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
+                    }
+                }
+                .padding(OSSpace.space2)
+                .modifier(FieldFrame(radius: theme.field, line: state.line, editor: code ? Self.plain : nil))
+                .accessibilityLabel(label)
+                .accessibilityHint(prompt)
+            state.note
+        }
+    }
+
+    @MainActor private static func plain(_ editor: NSTextView) {
+        editor.isAutomaticQuoteSubstitutionEnabled = false
+        editor.isAutomaticDashSubstitutionEnabled = false
+        editor.isAutomaticTextReplacementEnabled = false
+        editor.isAutomaticSpellingCorrectionEnabled = false
+        editor.isContinuousSpellCheckingEnabled = false
     }
 }
 
@@ -109,20 +176,29 @@ public struct OSTextArea: View {
 public struct OSSelect<Value: Hashable>: View {
     @Environment(\.osTheme) private var theme
     let label: String
-    let options: [(value: Value, title: String)]
+    let groups: [(title: String, options: [(value: Value, title: String)])]
     @Binding var selection: Value
 
     public init(_ label: String, selection: Binding<Value>, options: [(value: Value, title: String)]) {
-        (self.label, _selection, self.options) = (label, selection, options)
+        self.init(label, selection: selection, groups: [("", options)])
     }
+
+    /// Options below a title, for example the models of each source. A group with an empty title has none.
+    public init(_ label: String, selection: Binding<Value>, groups: [(title: String, options: [(value: Value, title: String)])]) {
+        (self.label, _selection, self.groups) = (label, selection, groups)
+    }
+
+    private var options: [(value: Value, title: String)] { groups.flatMap(\.options) }
 
     public var body: some View {
         Menu {
-            Picker(label, selection: $selection) {
-                ForEach(options, id: \.value) { Text($0.title).tag($0.value) }
+            ForEach(groups.indices, id: \.self) { i in
+                Picker(groups[i].title, selection: $selection) {
+                    ForEach(groups[i].options, id: \.value) { Text($0.title).tag($0.value) }
+                }
+                .pickerStyle(.inline)
+                .labelsVisibility(groups[i].title.isEmpty ? .hidden : .visible)
             }
-            .pickerStyle(.inline)
-            .labelsHidden()
         } label: {
             HStack(spacing: OSSpace.space2) {
                 Text(options.first { $0.value == selection }?.title ?? "")
@@ -139,7 +215,7 @@ public struct OSSelect<Value: Hashable>: View {
     }
 }
 
-/// One choice from two to four short options. The selected one is dark ink, not blue.
+/// One choice from two to five short options. The selected one is dark ink, not blue.
 public struct OSSegments<Value: Hashable>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let label: String
@@ -227,14 +303,26 @@ private struct SwitchStyle: ToggleStyle {
 public struct OSSlider: View {
     let label: String
     let range: ClosedRange<Double>
+    let step: Double?
     @Binding var value: Double
 
-    public init(_ label: String, value: Binding<Double>, in range: ClosedRange<Double>) { (self.label, _value, self.range) = (label, value, range) }
+    /// `step` gives only whole steps, for example minutes. The slider shows no marks for them.
+    public init(_ label: String, value: Binding<Double>, in range: ClosedRange<Double>, step: Double? = nil) {
+        (self.label, _value, self.range, self.step) = (label, value, range, step)
+    }
+
+    nonisolated static func snap(_ value: Double, in range: ClosedRange<Double>, step: Double?) -> Double {
+        guard let step, step > 0 else { return value }
+        return min(range.lowerBound + ((value - range.lowerBound) / step).rounded() * step, range.upperBound)
+    }
 
     public var body: some View {
-        Slider(value: $value, in: range) { Text(label) }
+        Slider(value: Binding { value } set: { value = Self.snap($0, in: range, step: step) }, in: range) { Text(label) }
             .labelsHidden()
             .tint(OSColor.Focus.ring.color)
+            .accessibilityRepresentation {
+                if let step { Slider(value: $value, in: range, step: step) { Text(label) } } else { Slider(value: $value, in: range) { Text(label) } }
+            }
     }
 }
 

@@ -5,6 +5,8 @@ import CoreGraphics
 enum OSGeometry {
     /// Page: Largest width of a page, with its margins.
     static let pageWidth: CGFloat = 1060
+    /// Page: Largest width of a page with one column, with its margins.
+    static let pageNarrowWidth: CGFloat = 624
     /// Button: Between the icon and the title.
     static let iconGap: CGFloat = 6
     /// Button: Fill of the primary and secondary button under the pointer.
@@ -13,12 +15,16 @@ enum OSGeometry {
     static let pressedOpacity: CGFloat = 0.7
     /// Button: Any control that is disabled.
     static let disabledOpacity: CGFloat = 0.5
+    /// Text Field, Search & Text Area: Space that macOS puts before the text in a text area. The prompt has the same.
+    static let textAreaInset: CGFloat = 5
     /// Select, Segments, Toggle & Slider: Between the track of the segments and the selected one.
     static let trackInset: CGFloat = 3
     /// Select, Segments, Toggle & Slider: Track of the switch.
     static let switchWidth: CGFloat = 32
     /// Select, Segments, Toggle & Slider: Track of the switch.
     static let switchHeight: CGFloat = 18
+    /// App Icon: Icon of another app in a row.
+    static let appIconSize: CGFloat = 28
     /// Badge: Badge, and the caps of OSKeys.
     static let badgeHeight: CGFloat = 20
     /// Badge: Coral dot of the live badge.
@@ -27,6 +33,8 @@ enum OSGeometry {
     static let dash: CGFloat = 4
     /// Floating Layer & Dialog: Width of a dialog.
     static let dialogWidth: CGFloat = 400
+    /// Floating Layer & Dialog: Width of a wide modal, for a list to choose from.
+    static let modalWideWidth: CGFloat = 640
     /// Voice Pill & Meeting Capsule: Between two bars. With the bar it makes a step of 6pt.
     static let voiceBarGap: CGFloat = 3.5
     /// Voice Pill & Meeting Capsule: A bar at full level.
