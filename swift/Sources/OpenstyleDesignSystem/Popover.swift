@@ -29,13 +29,29 @@ private final class PanelView: NSHostingView<AnyView> {
     /// Room around the panel for its shadow.
     static let margin = OSSpace.space6
 
-    private var panel: FloatingPanel?
+    // Unsafe only for deinit, which has no actor. All other code is on the main actor.
+    private nonisolated(unsafe) var panel: FloatingPanel?
+    private nonisolated(unsafe) var monitors: [Any] = []
     private var host: PanelView?
-    private var monitors: [Any] = []
-    private var anchor: () -> (rect: CGRect, screen: CGRect)? = { nil }
+    private var anchor: (() -> (rect: CGRect, screen: CGRect)?)?
     private var centered = false
     private var size = CGSize.zero
-    private(set) var onClose: () -> Void = {}
+    private var onClose: (() -> Void)?
+
+    deinit {
+        monitors.forEach(NSEvent.removeMonitor)
+        // A window must go away on the main thread, also when the last reference goes away on another one.
+        let panel = panel
+        if Thread.isMainThread { MainActor.assumeIsolated { Self.remove(panel) } } else { DispatchQueue.main.async { Self.remove(panel) } }
+    }
+
+    private static func remove(_ panel: FloatingPanel?) {
+        guard let panel else { return }
+        panel.parent?.removeChildWindow(panel)
+        panel.orderOut(nil)
+        panel.contentView = nil
+        panel.onEscape = {}
+    }
 
     var isOpen: Bool { panel != nil }
 
@@ -80,21 +96,20 @@ private final class PanelView: NSHostingView<AnyView> {
     func close() {
         monitors.forEach(NSEvent.removeMonitor)
         monitors = []
-        if let panel {
-            panel.parent?.removeChildWindow(panel)
-            panel.orderOut(nil)
-        }
-        (panel, host) = (nil, nil)
+        Self.remove(panel)
+        // The closures and the view hold the state of the screen.
+        (panel, host, anchor, onClose) = (nil, nil, nil, nil)
     }
 
     private func dismiss() {
         guard isOpen else { return }
+        let closed = onClose
         close()
-        onClose()
+        closed?()
     }
 
     private func isOnAnchor(_ event: NSEvent) -> Bool {
-        guard let window = event.window, let rect = anchor()?.rect else { return false }
+        guard let window = event.window, let rect = anchor?()?.rect else { return false }
         return rect.contains(window.convertPoint(toScreen: event.locationInWindow))
     }
 
@@ -107,7 +122,7 @@ private final class PanelView: NSHostingView<AnyView> {
     }
 
     private func place() {
-        guard let panel, let anchor = anchor() else { return }
+        guard let panel, let anchor = anchor?() else { return }
         let inner = CGRect(origin: .zero, size: size).insetBy(dx: Self.margin, dy: Self.margin)
         panel.setFrame(PanelPlace.frame(size: inner.size, anchor: anchor.rect, screen: anchor.screen, centered: centered).insetBy(dx: -Self.margin, dy: -Self.margin), display: true)
     }

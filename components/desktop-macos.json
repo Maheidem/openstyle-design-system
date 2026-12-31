@@ -540,7 +540,8 @@
       "swiftName": "OSFilePanel",
       "description": "The open and save panels of macOS.",
       "constraints": [
-        "The system draws them, so they have no style. It is the one system dialog that is permitted."
+        "The system draws them, so they have no style. It is the one system dialog that is permitted.",
+        "A bad extension is an error and the panel does not open, because without a filter it accepts each file."
       ]
     },
     {

@@ -92,13 +92,15 @@ public struct OSHotkeyRecorder: View {
     private(set) var recording = false
     private(set) var draft = HotkeyDraft()
     private(set) var problem: Problem?
-    @ObservationIgnored private var monitor: Any?
-    @ObservationIgnored private var resign: (any NSObjectProtocol)?
-    @ObservationIgnored private var isTaken: (OSHotkey) -> Bool = { _ in false }
-    @ObservationIgnored private var save: (OSHotkey) -> Void = { _ in }
+    // Unsafe only for deinit, which has no actor. All other code is on the main actor.
+    @ObservationIgnored private nonisolated(unsafe) var monitor: Any?
+    @ObservationIgnored private nonisolated(unsafe) var resign: (any NSObjectProtocol)?
+    @ObservationIgnored private var isTaken: ((OSHotkey) -> Bool)?
+    @ObservationIgnored private var save: ((OSHotkey) -> Void)?
 
     init() {}
     init(draft: HotkeyDraft) { (self.draft, recording) = (draft, true) }
+    deinit { removeMonitors() }
 
     func start(isTaken: @escaping (OSHotkey) -> Bool, save: @escaping (OSHotkey) -> Void) {
         stop()
@@ -114,9 +116,15 @@ public struct OSHotkeyRecorder: View {
     }
 
     func stop() {
+        removeMonitors()
+        // The closures hold the state of the screen.
+        (monitor, resign, isTaken, save) = (nil, nil, nil, nil)
+        (draft, recording) = (HotkeyDraft(), false)
+    }
+
+    private nonisolated func removeMonitors() {
         if let monitor { NSEvent.removeMonitor(monitor) }
         if let resign { NotificationCenter.default.removeObserver(resign) }
-        (monitor, resign, draft, recording) = (nil, nil, HotkeyDraft(), false)
     }
 
     func take(_ event: NSEvent) {
@@ -141,7 +149,7 @@ public struct OSHotkeyRecorder: View {
         switch draft.release() {
         case .nothing: return
         case .needsModifier: problem = .needsModifier
-        case let .saved(hotkey): if isTaken(hotkey) { problem = .taken } else { save(hotkey) }
+        case let .saved(hotkey): if isTaken?(hotkey) == true { problem = .taken } else { save?(hotkey) }
         }
         stop()
     }

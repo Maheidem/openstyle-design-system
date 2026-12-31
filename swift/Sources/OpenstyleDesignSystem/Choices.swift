@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// One choice from a few that need an explanation, for example a tone or a model source. The selected card is blue.
 public struct OSChoiceCard<Content: View>: View {
@@ -236,14 +237,16 @@ public struct OSCalendar: View {
 
 /// The file panels of macOS. The system draws them, so they have no style of the design system.
 @MainActor public enum OSFilePanel {
-    /// The files that the user chose. Empty after a cancel.
-    public static func open(message: String, extensions: [String] = [], several: Bool = false, folders: Bool = false) async -> [URL] {
-        let panel = NSOpenPanel()
-        panel.message = message
-        panel.canChooseFiles = !folders
-        panel.canChooseDirectories = folders
-        panel.allowsMultipleSelection = several
-        panel.allowedContentTypes = extensions.compactMap { .init(filenameExtension: $0) }
+    /// A mistake in the call. The panel does not open, because without a filter it would accept each file.
+    public enum Refused: Error, Equatable {
+        /// Not the name of an extension. Write "wav", not ".wav".
+        case badExtension(String)
+        case extensionsWithFolders
+    }
+
+    /// The files or the folders that the user chose. Empty after a cancel. An empty `extensions` accepts each file.
+    public static func open(message: String, extensions: [String] = [], several: Bool = false, folders: Bool = false) async throws -> [URL] {
+        let panel = try openPanel(message: message, extensions: extensions, several: several, folders: folders)
         return await panel.begin() == .OK ? panel.urls : []
     }
 
@@ -253,5 +256,25 @@ public struct OSCalendar: View {
         panel.message = message
         panel.nameFieldStringValue = name
         return await panel.begin() == .OK ? panel.url : nil
+    }
+
+    static func types(_ extensions: [String]) throws -> [UTType] {
+        try extensions.map { name in
+            guard !name.isEmpty, name.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber) }), let type = UTType(filenameExtension: name) else { throw Refused.badExtension(name) }
+            return type
+        }
+    }
+
+    static func openPanel(message: String, extensions: [String], several: Bool, folders: Bool) throws -> NSOpenPanel {
+        guard !folders || extensions.isEmpty else { throw Refused.extensionsWithFolders }
+        let types = try types(extensions)
+        let panel = NSOpenPanel()
+        panel.message = message
+        panel.allowsMultipleSelection = several
+        if !types.isEmpty { panel.allowedContentTypes = types }
+        // After the types: on macOS 27 a change of the types sets these two back.
+        panel.canChooseFiles = !folders
+        panel.canChooseDirectories = folders
+        return panel
     }
 }

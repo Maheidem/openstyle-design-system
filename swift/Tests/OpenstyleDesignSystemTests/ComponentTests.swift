@@ -52,7 +52,96 @@ func hotkeyTextGoesInAndOut(_ text: String) {
     #expect(escape.saved == nil && escape.capture.problem == nil && !escape.capture.recording)
 }
 
+/// Stands for the view model of a screen.
+private final class Screen { var calls = 0 }
+
+@MainActor @Test func recorderKeepsNothingAfterStop() {
+    let capture = HotkeyCapture()
+    weak var weakScreen: Screen?
+    do {
+        let screen = Screen()
+        weakScreen = screen
+        capture.start(isTaken: { _ in screen.calls += 1; return false }, save: { _ in screen.calls += 1 })
+        #expect(weakScreen != nil)
+    }
+    #expect(weakScreen != nil, "the recorder holds it while it records")
+    capture.stop()
+    #expect(weakScreen == nil)
+}
+
+@MainActor @Test func recorderGoesAwayWhileItRecords() {
+    weak var weakCapture: HotkeyCapture?
+    weak var weakScreen: Screen?
+    autoreleasepool {
+        let screen = Screen(), capture = HotkeyCapture()
+        (weakCapture, weakScreen) = (capture, screen)
+        capture.start(isTaken: { _ in false }, save: { _ in screen.calls += 1 })
+    }
+    #expect(weakCapture == nil && weakScreen == nil)
+}
+
 // MARK: Panels
+
+@MainActor private func openPanel(_ controller: PanelController, on window: NSWindow, holding screen: Screen) {
+    let anchor = (rect: CGRect(x: -3000, y: -3000, width: 80, height: 32), screen: CGRect(x: -4000, y: -4000, width: 2000, height: 2000))
+    let content = AnyView(Text("a").onTapGesture { screen.calls += 1 })
+    controller.open(content, takesKeyboard: false, centered: false, parent: window, owner: window, anchor: { screen.calls += 1; return anchor }, onClose: { screen.calls += 1 })
+}
+
+@MainActor private func farWindow() -> NSWindow {
+    let window = NSWindow(contentRect: CGRect(x: -3000, y: -3000, width: 100, height: 100), styleMask: .borderless, backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    return window
+}
+
+/// AppKit and SwiftUI let go of a view a moment later.
+@MainActor private func waitUntil(_ done: () -> Bool) {
+    for _ in 0 ..< 40 where !done() { autoreleasepool { RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05)) } }
+}
+
+@MainActor @Test func panelKeepsNothingAfterClose() {
+    let controller = PanelController(), window = farWindow()
+    weak var weakScreen: Screen?
+    autoreleasepool {
+        let screen = Screen()
+        weakScreen = screen
+        openPanel(controller, on: window, holding: screen)
+    }
+    #expect(weakScreen != nil, "the panel holds it while it is open")
+    autoreleasepool { controller.close() }
+    waitUntil { weakScreen == nil }
+    #expect(weakScreen == nil && !controller.isOpen)
+}
+
+@MainActor @Test func panelGoesAwayWithItsOwner() {
+    let window = farWindow()
+    weak var weakController: PanelController?
+    weak var weakScreen: Screen?
+    autoreleasepool {
+        let controller = PanelController(), screen = Screen()
+        (weakController, weakScreen) = (controller, screen)
+        openPanel(controller, on: window, holding: screen)
+        #expect(window.childWindows?.count == 1)
+    }
+    waitUntil { weakController == nil && weakScreen == nil }
+    #expect(weakController == nil && weakScreen == nil)
+    #expect(window.childWindows?.isEmpty != false)
+}
+
+@MainActor @Test func filePanelChoosesFilesOrFolders() throws {
+    let folders = try OSFilePanel.openPanel(message: "", extensions: [], several: false, folders: true)
+    #expect(folders.canChooseDirectories && !folders.canChooseFiles)
+    let files = try OSFilePanel.openPanel(message: "", extensions: ["wav", "m4a"], several: true, folders: false)
+    #expect(files.canChooseFiles && !files.canChooseDirectories && files.allowsMultipleSelection)
+    #expect(files.allowedContentTypes.count == 2)
+}
+
+@MainActor @Test func filePanelRefusesInsteadOfAcceptingEachFile() {
+    for bad in ["", ".wav", "a/b", "wav "] {
+        #expect(throws: OSFilePanel.Refused.badExtension(bad)) { try OSFilePanel.openPanel(message: "", extensions: ["m4a", bad], several: false, folders: false) }
+    }
+    #expect(throws: OSFilePanel.Refused.extensionsWithFolders) { try OSFilePanel.openPanel(message: "", extensions: ["wav"], several: false, folders: true) }
+}
 
 @Test func panelStaysInTheScreen() {
     let screen = CGRect(x: 0, y: 0, width: 1000, height: 800)
