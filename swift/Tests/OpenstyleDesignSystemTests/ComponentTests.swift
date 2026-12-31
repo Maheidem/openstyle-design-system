@@ -542,10 +542,13 @@ private let capsuleTexts = OSMeetingCapsule.Texts(recording: "Recording", paused
     #expect(ends == 1)
 }
 
-@Test func aFolderKeepsItsColorInTheDatabase() {
+@Test func theOlderFolderColorsAreOnlyForTheScreen() {
+    // A color that the person chooses comes back.
     for color in OSFolderColor.allCases { #expect(OSFolderColor(saved: color.savedName) == color) }
-    // Each name that the database permits has a color.
-    for name in ["red", "orange", "amber", "green", "teal", "blue", "violet", "pink"] { #expect(OSFolderColor(saved: name) != nil, "\(name)") }
+    let shown: [String: OSFolderColor] = ["red": .plum, "orange": .ochre, "amber": .sand, "green": .sage, "teal": .sage, "blue": .slate, "violet": .plum, "pink": .sand]
+    for (name, color) in shown { #expect(OSFolderColor(saved: name) == color, "\(name)") }
+    // Three older names do not come back. For that reason a rename must not write savedName.
+    #expect(shown.filter { $0.value.savedName != $0.key }.keys.sorted() == ["pink", "red", "teal"])
     #expect(OSFolderColor(saved: "coral") == nil)
 }
 
@@ -577,6 +580,10 @@ private let capsuleTexts = OSMeetingCapsule.Texts(recording: "Recording", paused
 
 @MainActor @Test func thePlayerSurvivesNoAudioAndBadTimes() {
     let texts = OSAudioPlayer.Texts(play: "Play", pause: "Pause", position: "Position", speed: "Speed")
+    let bad = [Double.nan, .infinity, -.infinity, -1]
+    for value in bad { #expect(player(value, 60).position == 0 && player(5, value).duration == 0 && player(5, value).position == 0, "\(value)") }
+    // It draws them: before, Int(NaN) stopped the app.
+    for value in bad { #expect(voiceOverButtons(player(value, value)).contains("Play"), "\(value)") }
     func player(_ position: Double, _ duration: Double) -> OSAudioPlayer { OSAudioPlayer(playing: false, position: position, duration: duration, rate: .constant(1), texts: texts, onToggle: {}, onSeek: { _ in }) }
     #expect(player(90, 60).position == 60)
     #expect(player(-1, 60).position == 0)
@@ -589,4 +596,43 @@ private let capsuleTexts = OSMeetingCapsule.Texts(recording: "Recording", paused
     let paragraph = try #require(attributes[.paragraphStyle] as? NSParagraphStyle)
     #expect(paragraph.minimumLineHeight == 26 && paragraph.maximumLineHeight == 26)
     #expect((attributes[.font] as? NSFont)?.pointSize == 16.5)
+}
+
+@Test func aDragSeeksOnceAtItsEnd() {
+    var scrub = Scrub()
+    scrub.begin()
+    #expect(scrub.move(to: 10, duration: 60) == nil && scrub.move(to: 20, duration: 60) == nil)
+    #expect(scrub.place == 20)
+    #expect(scrub.end(duration: 60) == 20)
+    #expect(scrub == Scrub())
+    // A click that moves nothing.
+    scrub.begin()
+    #expect(scrub.end(duration: 60) == nil)
+    // A key or VoiceOver has no drag.
+    #expect(scrub.move(to: 30, duration: 60) == 30)
+}
+
+@Test func aSeekIsAlwaysInsideTheAudio() {
+    // The audio becomes shorter during the drag.
+    var scrub = Scrub()
+    scrub.begin()
+    _ = scrub.move(to: 50, duration: 60)
+    scrub.resize(to: 30)
+    #expect(scrub.place == 30)
+    #expect(scrub.end(duration: 30) == 30)
+    // It becomes shorter, and the person ends the drag before the view knows it.
+    scrub.begin()
+    _ = scrub.move(to: 50, duration: 60)
+    #expect(scrub.end(duration: 30) == 30)
+    // It is gone.
+    scrub.begin()
+    _ = scrub.move(to: 50, duration: 60)
+    scrub.resize(to: 0)
+    #expect(scrub.place == nil && scrub.end(duration: 0) == nil)
+    #expect(scrub.move(to: 5, duration: 0) == nil)
+    for value in [Double.nan, .infinity, -.infinity, -1] { #expect(scrub.move(to: value, duration: 60) == 0, "\(value)") }
+}
+
+@Test func aPartOfNothingIsZero() {
+    #expect(Double.nan.inUnit == 0 && Double.infinity.inUnit == 1 && (-Double.infinity).inUnit == 0 && 0.4.inUnit == 0.4)
 }

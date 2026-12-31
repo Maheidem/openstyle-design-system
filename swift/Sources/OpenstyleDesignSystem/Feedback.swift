@@ -30,6 +30,11 @@ public enum OSTone: Sendable {
     }
 }
 
+extension Double {
+    /// From 0 to 1. Zero parts of zero are NaN, and count as 0.
+    nonisolated var inUnit: Double { isNaN ? 0 : min(max(self, 0), 1) }
+}
+
 struct BadgeShape: ViewModifier {
     @Environment(\.osTheme) private var theme
     let ink, fill: OSColorToken
@@ -76,7 +81,7 @@ public struct OSJobBadge: View {
     /// `progress` is from 0 to 1. Leave it out when the end is not known.
     public init(_ text: String, progress: Double? = nil, waits: Bool = false) { (self.text, self.progress, self.waits) = (text, progress, waits) }
 
-    private var percent: String? { waits ? nil : progress.map { min(max($0, 0), 1).formatted(.percent.precision(.fractionLength(0))) } }
+    private var percent: String? { waits ? nil : progress.map { $0.inUnit.formatted(.percent.precision(.fractionLength(0))) } }
 
     public var body: some View {
         HStack(spacing: OSSpace.space1) {
@@ -167,7 +172,7 @@ public struct OSProgress: View {
     let label: String
     let value: Double
 
-    public init(_ label: String, value: Double) { (self.label, self.value) = (label, min(max(value, 0), 1)) }
+    public init(_ label: String, value: Double) { (self.label, self.value) = (label, value.inUnit) }
 
     public var body: some View {
         Capsule(style: .circular).fill(OSColor.Neutral.secondary)

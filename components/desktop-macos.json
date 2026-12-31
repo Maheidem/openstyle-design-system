@@ -249,7 +249,7 @@
       "constraints": [
         "The five colors of color.folder are only for the icon or the dot. The name is always next to it. Never use them for text, a state or a fill.",
         "One blue selection in the tree: the folder or the meeting.",
-        "The database keeps the older color names. Read them with OSFolderColor(saved:) and write savedName."
+        "The database has eight older color names. OSFolderColor(saved:) chooses the color to show, and two names can show the same one. Write savedName only when the user chooses a color. A rename or a move keeps the name in the database."
       ]
     },
     {
@@ -281,7 +281,7 @@
       },
       "constraints": [
         "Blue, and never coral: nothing is live.",
-        "The sound moves when the user ends the drag, and not during it."
+        "The sound moves when the user ends the drag, and not during it. The place is always inside the audio, also when the audio became shorter."
       ]
     },
     {

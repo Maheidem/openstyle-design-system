@@ -1,6 +1,9 @@
 import SwiftUI
 
 /// The five colors of a folder. They mean nothing: the name is always next to them.
+///
+/// The database of Openstyle has eight older names. `init(saved:)` only chooses the color to show, so two older names can show the same color.
+/// It is not a way to read and write back: keep the name that the database has, and write `savedName` only when the person chooses a color.
 public enum OSFolderColor: String, CaseIterable, Sendable {
     case slate, sage, ochre, plum, sand
 
@@ -17,7 +20,7 @@ public enum OSFolderColor: String, CaseIterable, Sendable {
     /// A folder without a color is neutral.
     static func ink(_ color: OSFolderColor?) -> OSColorToken { color.map(\.token) ?? OSColor.Neutral.mutedForeground }
 
-    /// Reads the color of a folder in the database of Openstyle, which has eight older names. Nil for a name that it does not have.
+    /// The color to show for a name in the database: "green" and "teal" are both sage. Nil for a name that the database does not have.
     public init?(saved name: String) {
         switch name {
         case "blue": self = .slate
@@ -29,7 +32,8 @@ public enum OSFolderColor: String, CaseIterable, Sendable {
         }
     }
 
-    /// The name for the database. An older app reads it as the same color.
+    /// The name to write after the person chose this color. An older app shows the same color.
+    /// Never write it when only the name or the place of the folder changed: "teal" would become "green".
     public var savedName: String {
         switch self {
         case .slate: "blue"

@@ -115,7 +115,7 @@ public struct OSLevelMeter: View {
     let symbol: OSSymbol
     let level: Double
 
-    public init(_ label: String, symbol: OSSymbol, level: Double) { (self.label, self.symbol, self.level) = (label, symbol, min(max(level, 0), 1)) }
+    public init(_ label: String, symbol: OSSymbol, level: Double) { (self.label, self.symbol, self.level) = (label, symbol, level.inUnit) }
 
     public var body: some View {
         HStack(spacing: OSSpace.space2) {
