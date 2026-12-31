@@ -499,30 +499,40 @@ private struct FocusedField<Field: View>: View {
 
 private let capsuleTexts = OSMeetingCapsule.Texts(recording: "Recording", paused: "Paused", stopping: "Saving", pause: "Pause", resume: "Resume", stop: "Stop")
 
-/// How many pixels of a view are coral.
-@MainActor private func coral(_ view: some View) throws -> Int {
+/// How many pixels of a view are coral, and how many are solid. It waits until the view is on the screen: a view that nobody sees has no coral too.
+@MainActor private func coral(_ view: some View) async throws -> (coral: Int, solid: Int) {
     let host = NSHostingView(rootView: view)
-    host.frame = NSRect(origin: .zero, size: host.fittingSize)
-    let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
+    let size = host.fittingSize
+    let window = NSWindow(contentRect: CGRect(x: -3000, y: -3000, width: size.width, height: size.height), styleMask: .borderless, backing: .buffered, defer: false)
     window.isReleasedWhenClosed = false
     window.contentView = host
-    RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.8))
-    let image = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
-    host.cacheDisplay(in: host.bounds, to: image)
-    var found = 0
-    for x in 0 ..< image.pixelsWide { for y in 0 ..< image.pixelsHigh {
-        guard let c = image.colorAt(x: x, y: y)?.usingColorSpace(.sRGB), c.alphaComponent > 0.9 else { continue }
-        // Coral has almost the same green and blue. Amber has much less blue than green.
-        if c.redComponent > 0.75, c.greenComponent < 0.62, abs(c.greenComponent - c.blueComponent) < 0.12 { found += 1 }
-    } }
+    window.orderFrontRegardless()
+    defer { window.orderOut(nil) }
+    var found = (coral: 0, solid: 0)
+    for _ in 0 ..< 60 {
+        // Not a run loop: it would hold the main queue, and SwiftUI can need it to show the view.
+        try await Task.sleep(for: .seconds(0.25))
+        let image = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+        host.cacheDisplay(in: host.bounds, to: image)
+        found = (0, 0)
+        for x in 0 ..< image.pixelsWide { for y in 0 ..< image.pixelsHigh {
+            guard let c = image.colorAt(x: x, y: y)?.usingColorSpace(.sRGB), c.alphaComponent > 0.9 else { continue }
+            found.solid += 1
+            // Coral has almost the same green and blue. Amber has much less blue than green.
+            if c.redComponent > 0.75, c.greenComponent < 0.62, abs(c.greenComponent - c.blueComponent) < 0.12 { found.coral += 1 }
+        } }
+        if found.solid * 2 > image.pixelsWide * image.pixelsHigh { break }
+    }
     return found
 }
 
-@MainActor @Test func theMeetingCapsuleIsCoralOnlyWhileItRecords() throws {
+@MainActor @Test func theMeetingCapsuleIsCoralOnlyWhileItRecords() async throws {
     func capsule(_ phase: OSMeetingPhase) -> some View { OSMeetingCapsule(phase: phase, seconds: 65, texts: capsuleTexts, onPause: {}, onResume: {}, onStop: {}, onEnd: {}) }
-    #expect(try coral(capsule(.recording)) > 20)
-    #expect(try coral(capsule(.paused)) == 0)
-    #expect(try coral(capsule(.stopping)) == 0)
+    for (phase, live) in [(OSMeetingPhase.recording, true), (.paused, false), (.stopping, false)] {
+        let found = try await coral(capsule(phase))
+        #expect(found.solid > 1000, "\(phase) is on the screen: \(found)")
+        #expect(live ? found.coral > 20 : found.coral == 0, "\(phase): \(found)")
+    }
 }
 
 @MainActor @Test func theMeetingCapsuleOffersWhatItCanDo() {
@@ -635,4 +645,154 @@ private let capsuleTexts = OSMeetingCapsule.Texts(recording: "Recording", paused
 
 @Test func aPartOfNothingIsZero() {
     #expect(Double.nan.inUnit == 0 && Double.infinity.inUnit == 1 && (-Double.infinity).inUnit == 0 && 0.4.inUnit == 0.4)
+}
+
+// MARK: Ask
+
+private let cites = [OSCite(id: "S1", title: "Weekly plan", kind: "Transcript", time: "12:34"), OSCite(id: "s2", title: "Review", kind: "Summary"), OSCite(id: "S3", title: "Old", kind: "Transcript", time: "01:00", removed: true)]
+private func plain(_ block: AnswerMarkdown.Block) -> String { String(block.text.characters).replacingOccurrences(of: "\u{00A0}", with: " ").replacingOccurrences(of: "\u{2009}", with: "") }
+private func links(_ block: AnswerMarkdown.Block) -> [String] { block.text.runs.compactMap { $0.link?.absoluteString } }
+
+@Test func anAnswerHasItsBlocks() {
+    let source = "# Plan\nFirst **bold** text.\n\n- one\n- two\n  - inside\n\n3. third\n4. fourth\n\n> said so\n\n```json\n{ \"a\": 1 }\n```\n\n---\n\n| A | B |\n|---|---|\n| 1 | **2** x |\n| 3 | 4 |"
+    let blocks = AnswerMarkdown.blocks(source, cites: [])
+    #expect(blocks.map(\.id) == Array(0 ..< blocks.count))
+    #expect(blocks[0].kind == .heading(1) && plain(blocks[0]) == "Plan")
+    #expect(plain(blocks[1]) == "First bold text.")
+    #expect(blocks[2 ... 6].map(plain) == ["one", "two", "inside", "third", "fourth"])
+    #expect(blocks[2 ... 6].map(\.marker) == ["•", "•", "•", "3.", "4."])
+    #expect(blocks[2 ... 6].map(\.depth) == [1, 1, 2, 1, 1])
+    #expect(blocks[7].quoted && plain(blocks[7]) == "said so")
+    #expect(blocks[8].kind == .code && plain(blocks[8]) == "{ \"a\": 1 }")
+    #expect(blocks[9].kind == .rule)
+    guard case let .table(rows) = blocks[10].kind else { Issue.record("no table"); return }
+    #expect(rows.map { $0.map { String($0.characters) } } == [["A", "B"], ["1", "2 x"], ["3", "4"]])
+}
+
+@Test func aMarkOpensItsSourceAndAnInventedOneGoesAway() {
+    let block = AnswerMarkdown.blocks("It moves to Friday [S1], as agreed [s2]. Maybe [S9]. Gone [S3].", cites: cites)[0]
+    #expect(plain(block) == "It moves to Friday 12:34 , as agreed Summary . Maybe. Gone 01:00 .")
+    #expect(links(block) == ["openstyle-cite:S1", "openstyle-cite:S2"])
+    #expect(AnswerMarkdown.cite(URL(string: "openstyle-cite:S1")!, in: cites)?.title == "Weekly plan")
+    #expect(AnswerMarkdown.cite(URL(string: "openstyle-cite:S9")!, in: cites) == nil)
+    // Code shows what is there.
+    #expect(plain(AnswerMarkdown.blocks("Use `a[S1]` here", cites: cites)[0]) == "Use a[S1] here")
+    #expect(plain(AnswerMarkdown.blocks("```\na[S1]\n```", cites: cites)[0]) == "a[S1]")
+}
+
+@Test func theTextOfAModelOpensOnlyThePagesOfTheWeb() {
+    for bad in ["file:///etc/passwd", "javascript:alert(1)", "openstyle-cite:S1", "x-apple.systempreferences:a", "smb://host/a"] {
+        #expect(links(AnswerMarkdown.blocks("[click](\(bad))", cites: cites)[0]).isEmpty, "\(bad)")
+    }
+    #expect(links(AnswerMarkdown.blocks("[click](https://example.com)", cites: [])[0]) == ["https://example.com"])
+    // No picture is loaded, because its address could carry text out of this Mac.
+    let picture = AnswerMarkdown.blocks("a ![b](https://example.com/x.png?q=secret) c", cites: [])
+    #expect(picture.allSatisfy { $0.text.runs.allSatisfy { $0.imageURL == nil } })
+}
+
+@Test func anAnswerThatArrivesHidesAHalfMark() {
+    for (half, seen) in [("Friday [", "Friday"), ("Friday [S", "Friday"), ("Friday [S1", "Friday"), ("Friday [S1]", "Friday 12:34 "), ("Friday [a", "Friday [a")] {
+        #expect(plain(AnswerMarkdown.blocks(half, cites: cites, streaming: true)[0]).trimmingCharacters(in: .whitespaces) == seen.trimmingCharacters(in: .whitespaces), "\(half)")
+    }
+    #expect(AnswerMarkdown.blocks("", cites: []).isEmpty)
+    // Each beginning of an answer is a valid page.
+    let full = "# T\n**b** [S1]\n\n| a | b |\n|--|--|\n| 1 | 2 |\n\n```\ncode\n```\n- x"
+    for end in full.indices { _ = AnswerMarkdown.blocks(String(full[..<end]), cites: cites, streaming: true) }
+}
+
+@Test func aQuestionIsNeverEmptyOrCut() {
+    #expect(OSComposer<EmptyView>.question("  why?\n", limit: 10) == "why?")
+    #expect(OSComposer<EmptyView>.question(" \n ", limit: 10) == nil)
+    #expect(OSComposer<EmptyView>.question("12345678901", limit: 10) == nil)
+}
+
+@MainActor @Test func returnSendsAndShiftReturnDoesNot() async throws {
+    var sent: [String] = []
+    let texts = OSComposer<EmptyView>.Texts(label: "Question", prompt: "Ask", send: "Send", stop: "Stop")
+    let window = KeyWindow(contentRect: NSRect(x: 0, y: 0, width: 400, height: 160), styleMask: .titled, backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    window.contentView = NSHostingView(rootView: OSComposer(text: .constant("why?"), limit: 100, busy: false, texts: texts, onSend: { sent.append($0) }, onStop: {}).frame(width: 400, height: 160))
+    window.makeKeyAndOrderFront(nil)
+    defer { window.orderOut(nil) }
+    try await Task.sleep(for: .seconds(0.6))
+    #expect(window.firstResponder is NSTextView, "it takes the focus")
+    func press(_ flags: NSEvent.ModifierFlags) throws {
+        let event = try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags, timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil, characters: "\r", charactersIgnoringModifiers: "\r", isARepeat: false, keyCode: 36))
+        window.sendEvent(event)
+    }
+    try press(.shift)
+    #expect(sent.isEmpty)
+    try press([])
+    #expect(sent == ["why?"])
+}
+
+@MainActor @Test func theAskBubbleKeepsItsTop() {
+    let free = CGRect(x: 0, y: 0, width: 1000, height: 800)
+    let anchor = OSAskBubble.anchor(in: free)
+    let small = PanelPlace.frame(size: CGSize(width: 560, height: 120), anchor: anchor, screen: free, centered: true)
+    let large = PanelPlace.frame(size: CGSize(width: 560, height: 500), anchor: anchor, screen: free, centered: true)
+    #expect(small.maxY == large.maxY && small.midX == 500)
+    #expect(abs(small.maxY - 668) < 0.01)
+}
+
+// MARK: Search
+
+@Test func aSearchMarksTheStartOfWordsWithoutCaseAndAccents() {
+    func found(_ query: String, _ text: String) -> [String] { Highlight.ranges(of: query, in: text).map { String(text[$0]) } }
+    #expect(found("reuniao março", "A Reunião de MARÇO e a reunião") == ["Reunião", "MARÇO", "reunião"])
+    #expect(found("art", "party art artist") == ["art", "art"])
+    #expect(found("plan planning", "planning") == ["planning"])
+    #expect(found("a ?", "a b") == [])
+    #expect(found("(.*", "(.*") == [])
+    #expect(String(Highlight.marked("One two", query: "two").characters) == "One two")
+}
+
+@Test func anExcerptStartsNearTheFirstWord() {
+    let text = String(repeating: "lorem ipsum ", count: 30) + "the budget is ready"
+    let excerpt = Highlight.excerpt(text, query: "budget")
+    #expect(excerpt.hasPrefix("…") && excerpt.hasSuffix("the budget is ready") && excerpt.count < 70)
+    #expect(Highlight.excerpt("the  budget\nis ready", query: "budget") == "the budget is ready")
+    #expect(Highlight.excerpt(text, query: "zebra") == text)
+}
+
+// MARK: People and overview
+
+@Test func initialsOfAName() {
+    #expect(["Ana Maria Souza", "søren", "", " x "].map(OSAvatar.initials) == ["AS", "SØ", "?", "X"])
+}
+
+@Test func aMergeNeedsAChoiceAndTwoPeople() {
+    let a = OSPerson(id: "a", name: "Ana"), b = OSPerson(id: "b", name: "Anna")
+    typealias Form = OSMergeForm<EmptyView>
+    #expect(Form.pair(a, b, keep: nil) == nil && Form.pair(a, b, keep: "c") == nil && Form.pair(a, a, keep: "a") == nil)
+    #expect(Form.pair(a, b, keep: "b")?.keep == b && Form.pair(a, b, keep: "b")?.gone == a)
+}
+
+@Test func aFlowStartsANewLine() {
+    let box = CGSize(width: 40, height: 10)
+    let three = OSFlow.arrange([box, box, box], width: 100)
+    #expect(three.frames.map(\.origin) == [CGPoint(x: 0, y: 0), CGPoint(x: 48, y: 0), CGPoint(x: 0, y: 18)])
+    #expect(three.size == CGSize(width: 88, height: 28))
+    #expect(OSFlow.arrange([CGSize(width: 300, height: 10)], width: 100).frames[0].width == 100)
+    #expect(OSFlow.arrange([], width: 100).size == .zero)
+}
+
+@Test func aDropTakesOnlyTheRightFiles() throws {
+    let files = FileManager.default, dir = files.temporaryDirectory.appending(path: "openstyle-drop-\(UUID().uuidString)")
+    try files.createDirectory(at: dir.appending(path: "folder.mp3"), withIntermediateDirectories: true)
+    defer { try? files.removeItem(at: dir) }
+    for name in ["one.MP3", "two.txt", "three.wav"] { try Data([1]).write(to: dir.appending(path: name)) }
+    for (link, target) in [("good.mp3", "one.MP3"), ("broken.mp3", "gone.mp3"), ("to-folder.mp3", "folder.mp3"), ("to-text.mp3", "two.txt"), ("loop.mp3", "loop.mp3")] {
+        try files.createSymbolicLink(at: dir.appending(path: link), withDestinationURL: dir.appending(path: target))
+    }
+    func names(_ dropped: [String], several: Bool = true, _ kinds: [String] = ["mp3", ".wav"]) -> [String] {
+        DroppedFiles.accepted(dropped.map { URL(fileURLWithPath: dir.appending(path: $0).path) }, extensions: kinds, several: several).map(\.lastPathComponent)
+    }
+    #expect(names(["one.MP3", "two.txt", "three.wav"]) == ["one.MP3", "three.wav"])
+    #expect(names(["two.txt", "one.MP3", "three.wav"], several: false) == ["one.MP3"])
+    #expect(names(["one.MP3"], []) == [])
+    #expect(names(["folder.mp3", "missing.mp3"]) == [])
+    #expect(names(["good.mp3"]) == ["good.mp3"])
+    #expect(names(["broken.mp3", "to-folder.mp3", "to-text.mp3", "loop.mp3"]) == [])
+    #expect(DroppedFiles.accepted([URL(string: "https://example.com/x.mp3")!], extensions: ["mp3"], several: true).isEmpty)
 }

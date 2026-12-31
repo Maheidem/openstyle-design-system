@@ -338,6 +338,159 @@
       ]
     },
     {
+      "id": "ask",
+      "name": "Question & Answer",
+      "category": "Components",
+      "swiftName": "OSQuestion / OSAnswer / OSAnswerText / OSProposalCard",
+      "description": "A conversation: the question in dark ink at the right, and the answer open on the page with the marks of its sources.",
+      "states": [
+        "Working (with words)",
+        "Complete",
+        "Proposal: waiting, decided or failed"
+      ],
+      "geometry": {
+        "questionWidth": { "value": 480, "use": "Largest width of a question." },
+        "quoteLine": { "value": 2, "use": "Line at the left of a quote." }
+      },
+      "constraints": [
+        "The answer has no card and no bubble.",
+        "OSAnswerText is the only way to show the text of a model. It shows only marks that are in the list of sources, it loads no picture, and it opens only web pages and emails.",
+        "A mark opens the place in the meeting.",
+        "Nothing that the answer proposes changes before the user agrees."
+      ]
+    },
+    {
+      "id": "sources",
+      "name": "Source & Quote",
+      "category": "Components",
+      "swiftName": "OSCite / OSSourceCard / OSQuote",
+      "description": "The place that proves a sentence: the meeting, the time, the exact words, and the way to it.",
+      "constraints": [
+        "The quote has the exact words of the meeting.",
+        "A source whose meeting was deleted says so and does not open."
+      ]
+    },
+    {
+      "id": "composer",
+      "name": "Composer",
+      "category": "Components",
+      "swiftName": "OSComposer",
+      "description": "The field for a question, with where to look and the send button. It grows with the text.",
+      "states": [
+        "Default",
+        "Focused",
+        "Busy (stop)",
+        "Too long"
+      ],
+      "geometry": {
+        "composerHeight": { "value": 160, "use": "Largest height of the text. Then it scrolls." }
+      },
+      "constraints": [
+        "Return sends, and Shift-Return makes a new line. Return does not send while the user writes a word in Japanese or Chinese.",
+        "A text that is too long stays in the field, with a red count. It is never cut."
+      ]
+    },
+    {
+      "id": "thread-row",
+      "name": "Conversation Row",
+      "category": "Navigation",
+      "swiftName": "OSThreadRow",
+      "description": "One conversation in the list at the left, with its menu on hover.",
+      "constraints": [
+        "Rename puts OSNameField in the place of the row. Delete asks first."
+      ]
+    },
+    {
+      "id": "ask-bubble",
+      "name": "Ask Bubble",
+      "category": "Overlays",
+      "swiftName": "OSAskBubble / OSAskBubbleContent",
+      "description": "Panel of 560pt for one question from any app, on the raised surface.",
+      "geometry": {
+        "bubbleWidth": { "value": 560, "use": "Width of the panel." },
+        "bubbleTop": { "value": 0.16, "use": "Part of the screen above the panel." },
+        "bubbleAnswerHeight": { "value": 320, "use": "Largest height of the answer. Then it scrolls." }
+      },
+      "constraints": [
+        "It follows light and dark. Only the Voice Pill and the Meeting Capsule are always dark.",
+        "It takes the keyboard and does not bring the app to the front.",
+        "Escape, a click outside or another window with the focus closes it."
+      ]
+    },
+    {
+      "id": "search-hit",
+      "name": "Search Result",
+      "category": "Components",
+      "swiftName": "OSSearchHit",
+      "description": "One result: the meeting, where it is, and the words around the place, in a row of OSList.",
+      "geometry": {
+        "excerptLead": { "value": 40, "use": "Characters before the first word that was found." }
+      },
+      "constraints": [
+        "The words that were found are dark ink on the blue wash. Case and accents do not count.",
+        "A search by meaning can have no words to mark."
+      ]
+    },
+    {
+      "id": "people",
+      "name": "People",
+      "category": "Components",
+      "swiftName": "OSPersonRow / OSPersonHeader / OSPerson / OSAvatar / OSVoiceStrengthMark / OSVoiceStrength",
+      "description": "The list and the profile of the people in the meetings.",
+      "geometry": {
+        "avatarLarge": { "value": 48, "use": "First letters in the head of a profile." }
+      },
+      "constraints": [
+        "The first letters are neutral. The colors of the speakers belong to one meeting.",
+        "The strength of a voice is three bars and words, not a color."
+      ]
+    },
+    {
+      "id": "merge",
+      "name": "Merge Two People",
+      "category": "Overlays",
+      "swiftName": "OSMergeForm",
+      "description": "Makes one person from two, in a modal.",
+      "constraints": [
+        "The user chooses the name that stays. No name is chosen at the start.",
+        "The text says what goes together and that it cannot be undone. Return does not confirm."
+      ]
+    },
+    {
+      "id": "overview",
+      "name": "Overview",
+      "category": "Components",
+      "swiftName": "OSSection / OSStanding / OSItemRow / OSItemSource / OSFlow",
+      "description": "Where a folder or a person stands: sections, sentences of a model, and items with the way back to their meetings.",
+      "states": [
+        "Open",
+        "Done",
+        "Busy"
+      ],
+      "constraints": [
+        "An item that a model wrote has its sources.",
+        "Done is a check and a line through the text, not only a color.",
+        "A text of a model says when it was written, and if newer meetings are not in it."
+      ]
+    },
+    {
+      "id": "drop-zone",
+      "name": "Drop Zone",
+      "category": "Components",
+      "swiftName": "OSDropZone / osFileDrop()",
+      "description": "The place where files fall: a dashed line at rest, and a blue line on the blue wash while files are over it. osFileDrop() gives the same to a list.",
+      "states": [
+        "Default",
+        "Files over it",
+        "Busy",
+        "Problem"
+      ],
+      "constraints": [
+        "It always has a button that opens OSFilePanel.",
+        "It takes only the named kinds of files, and no folder. It says when a file is not good."
+      ]
+    },
+    {
       "id": "chip",
       "name": "Filter Chip",
       "category": "Components",

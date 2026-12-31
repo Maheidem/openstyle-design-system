@@ -37,7 +37,7 @@ extension EnvironmentValues {
 }
 
 /// Makes the actions of a row visible only while the pointer or the keyboard is in it.
-private struct ActiveRow: ViewModifier {
+struct ActiveRow: ViewModifier {
     @State private var hover = false
     @State private var focus = false
 

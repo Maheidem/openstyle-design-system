@@ -41,6 +41,22 @@ enum OSGeometry {
     static let timeColumn: CGFloat = 72
     /// Model Inspector: Largest height of a prompt or an answer. Then it scrolls.
     static let codeBlockHeight: CGFloat = 224
+    /// Question & Answer: Largest width of a question.
+    static let questionWidth: CGFloat = 480
+    /// Question & Answer: Line at the left of a quote.
+    static let quoteLine: CGFloat = 2
+    /// Composer: Largest height of the text. Then it scrolls.
+    static let composerHeight: CGFloat = 160
+    /// Ask Bubble: Width of the panel.
+    static let bubbleWidth: CGFloat = 560
+    /// Ask Bubble: Part of the screen above the panel.
+    static let bubbleTop: CGFloat = 0.16
+    /// Ask Bubble: Largest height of the answer. Then it scrolls.
+    static let bubbleAnswerHeight: CGFloat = 320
+    /// Search Result: Characters before the first word that was found.
+    static let excerptLead: CGFloat = 40
+    /// People: First letters in the head of a profile.
+    static let avatarLarge: CGFloat = 48
     /// Badge: Badge, and the caps of OSKeys.
     static let badgeHeight: CGFloat = 20
     /// Badge: Coral dot of the live badge.

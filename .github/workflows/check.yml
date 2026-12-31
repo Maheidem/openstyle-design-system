@@ -30,6 +30,8 @@ jobs:
         env:
           OS_GALLERY: ${{ github.workspace }}/gallery
       - name: Pictures of all components, light and dark
+        # Also after a test that failed: the pictures show why.
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
           name: gallery
