@@ -22,6 +22,13 @@ public struct OSTextStyle: Equatable, Sendable {
     /// The font for AppKit. Mono fonts have tabular digits.
     public var nsFont: NSFont { font(italic: false) }
 
+    /// For text that AppKit draws, for example a long transcript in an NSTextView: the font, the line height and the ink together.
+    public func attributes(_ ink: OSColorToken) -> [NSAttributedString.Key: Any] {
+        let paragraph = NSMutableParagraphStyle()
+        (paragraph.minimumLineHeight, paragraph.maximumLineHeight) = (lineHeight, lineHeight)
+        return [.font: nsFont, .kern: tracking, .foregroundColor: ink.nsColor, .paragraphStyle: paragraph]
+    }
+
     func font(italic: Bool) -> NSFont {
         OSFonts.register()
         let base = CTFontDescriptorCreateWithNameAndSize((italic && family == .body ? "Urbanist-Italic" : family.name) as CFString, size)

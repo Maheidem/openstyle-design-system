@@ -25,6 +25,22 @@ enum OSGeometry {
     static let switchHeight: CGFloat = 18
     /// App Icon: Icon of another app in a row.
     static let appIconSize: CGFloat = 28
+    /// Meeting Capsule & Captions: Width of the captions.
+    static let captionsWidth: CGFloat = 320
+    /// Level Meter: Name of the source, so that two meters start at the same place.
+    static let meterLabelWidth: CGFloat = 72
+    /// Folder Tree: Dot of a folder next to its name.
+    static let folderDotSize: CGFloat = 8
+    /// Audio Player: Step of the speeds: 1, 1.25, 1.5 and 2.
+    static let rateStep: CGFloat = 0.25
+    /// Audio Player: Play or pause next to the time of a turn.
+    static let timeIconSize: CGFloat = 10
+    /// Transcript & Speaker Badge: Column of the speaker. A longer name is cut.
+    static let speakerColumn: CGFloat = 140
+    /// Transcript & Speaker Badge: Column of the time.
+    static let timeColumn: CGFloat = 72
+    /// Model Inspector: Largest height of a prompt or an answer. Then it scrolls.
+    static let codeBlockHeight: CGFloat = 224
     /// Badge: Badge, and the caps of OSKeys.
     static let badgeHeight: CGFloat = 20
     /// Badge: Coral dot of the live badge.

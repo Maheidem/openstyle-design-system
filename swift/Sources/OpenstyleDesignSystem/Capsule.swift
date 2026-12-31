@@ -18,19 +18,20 @@ public struct OSCapsule<Content: View>: View {
     }
 }
 
-/// Button in OSCapsule: a small icon in the capsule ink. Stop is coral.
+/// Button in OSCapsule: a small icon in the capsule ink. Stop is coral while the microphone is open, and never when `live` is false.
 public struct OSCapsuleButton: View {
     @State private var hover = false
     let label: String
     let symbol: OSSymbol
+    let live: Bool
     let action: () -> Void
 
-    public init(_ label: String, symbol: OSSymbol, action: @escaping () -> Void) { (self.label, self.symbol, self.action) = (label, symbol, action) }
+    public init(_ label: String, symbol: OSSymbol, live: Bool = true, action: @escaping () -> Void) { (self.label, self.symbol, self.live, self.action) = (label, symbol, live, action) }
 
     public var body: some View {
         Button(action: action) {
             OSIcon(symbol, size: OSSize.iconSm)
-                .foregroundStyle(symbol == .stop ? OSColor.Live.brandCoral : OSColor.Overlay.ink)
+                .foregroundStyle(symbol == .stop && live ? OSColor.Live.brandCoral : OSColor.Overlay.ink)
                 .frame(width: OSSize.controlXs, height: OSSize.controlXs)
                 .background(hover ? AnyShapeStyle(OSColor.Overlay.border) : AnyShapeStyle(.clear), in: .circle)
                 .contentShape(.circle)

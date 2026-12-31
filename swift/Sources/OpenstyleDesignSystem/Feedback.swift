@@ -30,7 +30,12 @@ public enum OSTone: Sendable {
     }
 }
 
-private struct BadgeShape: ViewModifier {
+extension Double {
+    /// From 0 to 1. Zero parts of zero are NaN, and count as 0.
+    nonisolated var inUnit: Double { isNaN ? 0 : min(max(self, 0), 1) }
+}
+
+struct BadgeShape: ViewModifier {
     @Environment(\.osTheme) private var theme
     let ink, fill: OSColorToken
     let line: OSColorToken?
@@ -65,6 +70,29 @@ public struct OSActiveBadge: View {
     public init(_ text: String) { self.text = text }
 
     public var body: some View { Text(text).modifier(BadgeShape(ink: OSColor.Focus.ink, fill: OSColor.Focus.wash, line: OSColor.Focus.border)) }
+}
+
+/// A job of the app that runs, for example a transcription. Blue with its percent, and neutral with a clock while it waits. Never coral: only a recording is live.
+public struct OSJobBadge: View {
+    let text: String
+    let progress: Double?
+    let waits: Bool
+
+    /// `progress` is from 0 to 1. Leave it out when the end is not known.
+    public init(_ text: String, progress: Double? = nil, waits: Bool = false) { (self.text, self.progress, self.waits) = (text, progress, waits) }
+
+    private var percent: String? { waits ? nil : progress.map { $0.inUnit.formatted(.percent.precision(.fractionLength(0))) } }
+
+    public var body: some View {
+        HStack(spacing: OSSpace.space1) {
+            if waits { OSIcon(.clock) } else { OSSpinner(ink: OSColor.Focus.ink) }
+            Text(text)
+            if let percent { Text(percent) }
+        }
+        .modifier(BadgeShape(ink: waits ? OSColor.Neutral.foreground : OSColor.Focus.ink, fill: waits ? OSColor.Neutral.secondary : OSColor.Focus.wash, line: waits ? nil : OSColor.Focus.border))
+        .fixedSize()
+        .accessibilityElement(children: .combine)
+    }
 }
 
 /// A recording is live now. Coral.
@@ -144,7 +172,7 @@ public struct OSProgress: View {
     let label: String
     let value: Double
 
-    public init(_ label: String, value: Double) { (self.label, self.value) = (label, min(max(value, 0), 1)) }
+    public init(_ label: String, value: Double) { (self.label, self.value) = (label, value.inUnit) }
 
     public var body: some View {
         Capsule(style: .circular).fill(OSColor.Neutral.secondary)
