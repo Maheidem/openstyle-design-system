@@ -5,21 +5,26 @@
     "platform": "macos-swiftui",
     "framework": "SwiftUI + AppKit, package OpenstyleDesignSystem, macOS 15",
     "note": "Each component is in the Swift package of this repo. A screen uses these and never the raw SwiftUI or AppKit control. When the native app replaces Electron, this contract becomes the desktop contract.",
-    "geometryNote": "Closed list of the measurements, in points or seconds, that belong to one component and are not tokens, approved by openstyle-designsystem-keeper. Each one is generated as OSGeometry.<name>. A number in the code of the package fails npm run check desktop-macos. The custom vectors are drawings and not measurements: the points of the mark (Mark.swift), the height and phase of the five bars of the equalizer, the arc and speed of the spinner, and the check of the Voice Pill."
+    "geometryNote": "Closed list of the measurements, in points or seconds, that belong to one component and are not tokens, approved by openstyle-designsystem-keeper. Each one is generated as OSGeometry.<name>. A number in the code of the package fails npm run check desktop-macos. The custom vectors are drawings and not measurements: the points of the mark and of its menu bar image (Mark.swift), the height and phase of the five bars of the equalizer, the arc and speed of the spinner, and the check of the Voice Pill."
   },
   "components": [
     {
       "id": "brand-mark",
       "name": "Mark",
       "category": "Identity",
-      "swiftName": "OSMark",
+      "swiftName": "OSMark / menuBarImage()",
       "description": "Five bars with the coral peak on an ink tile. In dark the tile is a surface with a hairline.",
       "sizes": [
         "24pt (default)",
-        "36pt (onboarding)"
+        "36pt (onboarding)",
+        "18pt (menu bar, five bars without the tile)"
       ],
       "constraints": [
-        "Never change the geometry, and never use a symbol in its place."
+        "Never change the geometry, and never use a symbol in its place.",
+        "The menu bar uses only OSMark.menuBarImage(_:). It is a template, except in .recording.",
+        ".recording is coral and only for an open microphone. A paused recording is .idle.",
+        "When more than one state is true: recording, then busy, then update.",
+        "The image has no words. The app gives the status item a tooltip and an accessibility label for each state."
       ]
     },
     {

@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 /// Five bars with the coral peak, on an ink tile. In dark the tile is a surface with a hairline.
@@ -27,6 +28,64 @@ public struct OSMark: View {
         .background(dark ? OSColor.Neutral.surface : OSColor.Neutral.foreground, in: tile)
         .overlay { if dark { tile.strokeBorder(OSColor.Neutral.border, lineWidth: OSSize.hairline) } }
         .accessibilityHidden(true)
+    }
+}
+
+public extension OSMark {
+    /// What the icon of the menu bar tells. When more than one is true, the first in this order wins: recording, busy, update.
+    enum MenuBarState: CaseIterable, Sendable {
+        /// Nothing runs, or the recording is paused: the microphone is closed.
+        case idle
+        /// The microphone records now. The only state with a color.
+        case recording
+        /// A job runs, for example a transcription or a download.
+        case busy
+        /// An update waits for a restart.
+        case update
+    }
+
+    /// The mark for `NSStatusItem.button.image`: five bars without the tile, 18 x 18.
+    /// It is a template, so macOS gives it the ink of the menu bar. Only `.recording` is not, because it is coral.
+    /// The image has no words: give the button a tooltip and an accessibility label for each state.
+    static func menuBarImage(_ state: MenuBarState = .idle) -> NSImage {
+        let image = NSImage(size: NSSize(width: 18, height: 18), flipped: true) { _ in
+            // macOS reads only the shape of a template, not its color.
+            (state == .recording ? OSColor.Live.brandCoral : OSColor.Neutral.foreground).nsColor.set()
+            switch state {
+            case .idle, .recording:
+                MenuBarMark.bars(width: 2, gap: 1, heights: [6, 10, 14, 10, 6])
+            case .busy:
+                MenuBarMark.bars(width: 1, gap: 1, heights: [3, 6, 8, 6, 3])
+                let ring = NSBezierPath(ovalIn: NSRect(x: 0.75, y: 0.75, width: 16.5, height: 16.5))
+                ring.lineWidth = 1.5
+                ring.stroke()
+            case .update:
+                // The dot has a gap of 1 around it, so that it does not melt into the bars.
+                NSGraphicsContext.saveGraphicsState()
+                let clip = NSBezierPath(rect: NSRect(x: 0, y: 0, width: 18, height: 18))
+                clip.appendOval(in: NSRect(x: 11, y: -1, width: 8, height: 8))
+                clip.windingRule = .evenOdd
+                clip.addClip()
+                MenuBarMark.bars(width: 2, gap: 1, heights: [6, 10, 14, 10, 6])
+                NSGraphicsContext.restoreGraphicsState()
+                NSBezierPath(ovalIn: NSRect(x: 12, y: 0, width: 6, height: 6)).fill()
+            }
+            return true
+        }
+        image.isTemplate = state != .recording
+        return image
+    }
+}
+
+/// The bars of the mark at the size of the menu bar. They are on whole points, so that they are sharp on a 1x display.
+private enum MenuBarMark {
+    static func bars(width: CGFloat, gap: CGFloat, heights: [CGFloat]) {
+        let count = CGFloat(heights.count)
+        var x = (18 - count * width - (count - 1) * gap) / 2
+        for height in heights {
+            NSBezierPath(roundedRect: NSRect(x: x, y: (18 - height) / 2, width: width, height: height), xRadius: width / 2, yRadius: width / 2).fill()
+            x += width + gap
+        }
     }
 }
 
