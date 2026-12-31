@@ -65,7 +65,7 @@
       "extensions": [".swift"],
       "exclude": ["Generated/"],
       "multiline": true,
-      "pattern": "\\bNSColor\\s*(?:\\.init)?\\s*\\(|\\bCGColor\\s*(?:\\.init)?\\s*\\(|(?<![\\w.])(?:SwiftUI\\.)?(?:Color)\\s*(?:\\.init)?\\s*\\(|\\bColor\\.(?!clear\\b|self\\b)[a-z]\\w*|\\bNSColor\\.(?!clear\\b|self\\b)[a-z]\\w*|\\.(?:foregroundStyle|foregroundColor|tint|fill|stroke|strokeBorder|background|backgroundStyle|border|listRowBackground|underline|strikethrough)\\(\\s*\\.(?!clear\\b)[a-z]\\w*|\\.(?:foregroundStyle|foregroundColor|tint|fill|stroke|strokeBorder|background|backgroundStyle|border|listRowBackground|underline|strikethrough)\\([^\\n]*(?:\\?|\\s:)\\s*\\.(?!clear\\b)[a-z]\\w*|\\bColor\\??\\s*=\\s*\\.(?!clear\\b)[a-z]\\w*|\\bcolors:\\s*\\[\\s*\\.|#colorLiteral|\\bHierarchicalShapeStyle\\b|\\btypealias\\s+\\w+\\s*=\\s*(?:SwiftUI\\.|AppKit\\.)?(?:NS)?Color\\b",
+      "pattern": "\\bNSColor\\s*(?:\\.init)?\\s*\\(|\\bCGColor\\s*(?:\\.init)?\\s*\\(|(?<![\\w.])(?:SwiftUI\\.)?(?:Color)\\s*(?:\\.init)?\\s*\\(|\\bColor\\.(?!clear\\b|self\\b)[a-z]\\w*|\\bNSColor\\.(?!clear\\b|self\\b)[a-z]\\w*|\\.(?:foregroundStyle|foregroundColor|tint|fill|stroke|strokeBorder|background|backgroundStyle|border|listRowBackground|underline|strikethrough)\\(\\s*\\.(?!clear\\b)[a-z]\\w*|\\.(?:foregroundStyle|foregroundColor|tint|fill|stroke|strokeBorder|background|backgroundStyle|border|listRowBackground|underline|strikethrough)\\([^\\n]*(?:\\?|\\s:)\\s*\\.(?!clear\\b)[a-z]\\w*|\\bAnyShapeStyle\\(\\s*\\.(?!clear\\b)[a-z]\\w*|\\bAnyShapeStyle\\([^\\n]*(?:\\?|\\s:)\\s*\\.(?!clear\\b)[a-z]\\w*|\\b(?:(?:NS|CG)?Color|ShapeStyle|AnyShapeStyle)(?:\\]|\\?)?\\s*(?:=|\\{(?:\\s*return\\b)?)\\s*\\[?\\s*\\.(?!clear\\b)[a-z]\\w*|\\bcolors:\\s*\\[\\s*\\.|#colorLiteral|\\bHierarchicalShapeStyle\\b|\\btypealias\\s+\\w+\\s*=\\s*(?:SwiftUI\\.|AppKit\\.)?(?:NS)?Color\\b",
       "fix": "Use a token: OSColor.<group>.<name>, or .nsColor of it in AppKit.",
       "max": 0
     },
@@ -75,7 +75,7 @@
       "extensions": [".swift"],
       "exclude": ["Generated/"],
       "multiline": true,
-      "pattern": "\\.font\\(|\\\\\\.font\\b|\\bFont\\.(?!TextStyle\\b)|\\bFont\\s*\\(|\\bNSFont\\s*[.(]|\\bCTFontCreate|\\.(?:fontWeight|fontDesign|fontWidth|bold|italic|tracking|kerning|lineSpacing|monospaced|monospacedDigit)\\(",
+      "pattern": "\\.font\\(|\\\\\\.font\\b|\\bFont\\.(?!TextStyle\\b)|\\bFont\\s*\\(|\\b(?:(?:NS)?Font)(?:\\]|\\?)?\\s*(?:=|\\{(?:\\s*return\\b)?)\\s*\\[?\\s*\\.(?!clear\\b)[a-z]\\w*|\\bNSFont\\s*[.(]|\\bCTFontCreate|\\.(?:fontWeight|fontDesign|fontWidth|bold|italic|tracking|kerning|lineSpacing|monospaced|monospacedDigit)\\(",
       "fix": "Use .osText(<style>), or OSTextStyle.<style>.nsFont in AppKit.",
       "max": 0
     },
@@ -95,7 +95,7 @@
       "extensions": [".swift"],
       "exclude": ["Generated/"],
       "multiline": true,
-      "pattern": "\\b(?:spacing|minLength|interitemSpacing|lineSpacing|horizontalSpacing|verticalSpacing)\\s*(?::|=(?!=))(?!\\s*(?:OSSpace\\.\\w+|0)\\s*[,)\\]}\\n;])|\\.(?:padding|safeAreaPadding|contentMargins|scenePadding)\\((?!\\s*\\)|\\s*(?:(?:\\.\\w+|\\[[^\\]]*\\])\\s*(?:,\\s*)?)?(?:(?:OSSpace\\.\\w+|0)\\s*)?\\))|\\b(?:NS)?(?:Directional)?EdgeInsets\\s*(?:\\.init)?\\s*\\(",
+      "pattern": "\\b(?:spacing|minLength|interitemSpacing|lineSpacing|horizontalSpacing|verticalSpacing)\\s*(?::|=(?!=))(?!\\s*(?:OSSpace\\.\\w+|0)\\s*[,)\\]}\\n;])|\\.(?:padding|safeAreaPadding|contentMargins|scenePadding)\\((?!\\s*\\)|\\s*(?:(?:\\.\\w+|\\[[^\\]]*\\])\\s*(?:,\\s*)?)?(?:(?:OSSpace\\.\\w+|0)\\s*)?\\))|\\b(?:NS)?(?:Directional)?EdgeInsets\\s*(?:\\.init)?\\s*\\(|\\b(?:(?:NS)?(?:Directional)?EdgeInsets)(?:\\]|\\?)?\\s*(?:=|\\{(?:\\s*return\\b)?)\\s*\\[?\\s*\\.(?!clear\\b)[a-z]\\w*",
       "fix": "Write OSSpace.<name> at the call. A variable, a sum or a number does not pass.",
       "max": 0
     },
@@ -105,7 +105,7 @@
       "extensions": [".swift"],
       "exclude": ["Generated/"],
       "multiline": true,
-      "pattern": "\\bsystemName:|\\bsystemImage:|\\bsystemSymbolName:|(?<![\\w.])(?:SwiftUI\\.)?(?:Image|AsyncImage)\\s*(?:\\.init)?\\s*\\(|\\bNSImage\\s*(?:\\.init)?\\s*\\(|\\bLabel\\([^\\n]*\\bimage:|\\btypealias\\s+\\w+\\s*=\\s*(?:SwiftUI\\.|AppKit\\.)?(?:NS)?Image\\b",
+      "pattern": "\\bsystemName:|\\bsystemImage:|\\bsystemSymbolName:|(?<![\\w.])(?:SwiftUI\\.)?(?:Image|AsyncImage)\\s*(?:\\.init)?\\s*\\(|\\bNSImage\\s*(?:\\.init)?\\s*\\(|\\bLabel\\([^\\n]*\\bimage:|\\b(?:(?:NS)?Image)(?:\\]|\\?)?\\s*(?:=|\\{(?:\\s*return\\b)?)\\s*\\[?\\s*\\.(?!clear\\b)[a-z]\\w*|\\btypealias\\s+\\w+\\s*=\\s*(?:SwiftUI\\.|AppKit\\.)?(?:NS)?Image\\b",
       "fix": "Use OSIcon with an OSSymbol. A new icon goes in icons/desktop-macos.json first.",
       "max": 0
     },
@@ -115,7 +115,7 @@
       "extensions": [".swift"],
       "exclude": ["Generated/"],
       "multiline": true,
-      "pattern": "(?<![\\w.])(?:SwiftUI\\.)?(?:Button|Toggle|TextField|SecureField|TextEditor|Picker|Slider|Stepper|ProgressView|Gauge|Menu|Link|ShareLink|DatePicker|ColorPicker|Form|List|GroupBox|DisclosureGroup|OutlineGroup|ControlGroup|TabView|NavigationSplitView|NavigationStack|Table|LabeledContent)\\s*(?:<[^>\\n]*>)?\\s*(?:\\.init)?\\s*[({]|\\btypealias\\s+\\w+\\s*=\\s*(?:SwiftUI\\.)?(?:Button|Toggle|TextField|SecureField|TextEditor|Picker|Slider|Stepper|ProgressView|Gauge|Menu|Link|ShareLink|DatePicker|ColorPicker|Form|List|GroupBox|DisclosureGroup|OutlineGroup|ControlGroup|TabView|NavigationSplitView|NavigationStack|Table|LabeledContent)\\b|\\bNS(?:Button|Switch|PopUpButton|ComboBox|Slider|Stepper|ProgressIndicator|LevelIndicator|SegmentedControl|SearchField|SecureTextField|TextField|Box|DatePicker|ColorWell|TabView)\\b",
+      "pattern": "(?<![\\w.])(?:SwiftUI\\.)?(?:Button|Toggle|TextField|SecureField|TextEditor|Picker|Slider|Stepper|ProgressView|Gauge|Menu|Link|ShareLink|DatePicker|ColorPicker|Form|List|GroupBox|DisclosureGroup|OutlineGroup|ControlGroup|TabView|NavigationSplitView|NavigationStack|Table|LabeledContent)\\s*(?:<[^>\\n]*>)?\\s*(?:\\.init)?\\s*[({]|\\b(?:Button|Toggle|TextField|SecureField|TextEditor|Picker|Slider|Stepper|ProgressView|Gauge|Menu|Link|ShareLink|DatePicker|ColorPicker|Form|List|GroupBox|DisclosureGroup|OutlineGroup|ControlGroup|TabView|NavigationSplitView|NavigationStack|Table|LabeledContent)(?:\\]|\\?)?\\s*(?:=|\\{(?:\\s*return\\b)?)\\s*\\[?\\s*\\.(?!clear\\b)[a-z]\\w*|\\btypealias\\s+\\w+\\s*=\\s*(?:SwiftUI\\.)?(?:Button|Toggle|TextField|SecureField|TextEditor|Picker|Slider|Stepper|ProgressView|Gauge|Menu|Link|ShareLink|DatePicker|ColorPicker|Form|List|GroupBox|DisclosureGroup|OutlineGroup|ControlGroup|TabView|NavigationSplitView|NavigationStack|Table|LabeledContent)\\b|\\bNS(?:Button|Switch|PopUpButton|ComboBox|Slider|Stepper|ProgressIndicator|LevelIndicator|SegmentedControl|SearchField|SecureTextField|TextField|Box|DatePicker|ColorWell|TabView|Control|Popover|PathControl|TokenField|RuleEditor)\\b",
       "fix": "Use the OS component of the package. If none fits, ask openstyle-designsystem-keeper.",
       "max": 0
     },
@@ -130,13 +130,23 @@
       "max": 0
     },
     {
+      "id": "appkit-menu",
+      "root": "app/Sources",
+      "extensions": [".swift"],
+      "exclude": ["Generated/", "App/"],
+      "multiline": true,
+      "pattern": "\\bNSMenu(?:Item)?\\b|\\bNSStatusItem\\b|\\bNSStatusBar\\b",
+      "fix": "Only the folder app/Sources/App/ may use these, for the menu bar of macOS (DESIGN.md, section 4). In a screen use OSMenuButton.",
+      "max": 0
+    },
+    {
       "id": "native-dialog",
       "root": "app/Sources",
       "extensions": [".swift"],
       "exclude": ["Generated/"],
       "multiline": true,
-      "pattern": "\\.alert\\(|\\.confirmationDialog\\(|\\bNSAlert\\b",
-      "fix": "Use .osDialog.",
+      "pattern": "\\.(?:alert|confirmationDialog|sheet|fullScreenCover|popover|inspector|fileImporter|fileExporter)\\(|\\bNSAlert\\b|\\bbeginSheet\\b",
+      "fix": "Use .osDialog for a question and .osModal for content. If you need an anchored popover or a file panel, ask openstyle-designsystem-keeper.",
       "max": 0
     },
     {
@@ -175,9 +185,9 @@
       "id": "package-literal",
       "root": "swift/Sources/OpenstyleDesignSystem",
       "extensions": [".swift"],
-      "exclude": ["Generated/", "Mark.swift"],
+      "exclude": ["Generated/", "Mark.swift", "Values.swift"],
       "multiline": true,
-      "pattern": "\\b(?:spacing|minLength|cornerRadius|lineWidth|width|height|minWidth|minHeight|maxWidth|maxHeight|dash)\\s*:[^,\\n]*?(?<![\\w.])(?!0(?![\\d.])|1(?![\\d.]))\\d|\\.padding\\([^\\n]*?(?<![\\w.])(?!0(?![\\d.])|1(?![\\d.]))\\d|\\.opacity\\([^\\n]*?(?<![\\w.])(?!0(?![\\d.])|1(?![\\d.]))\\d",
+      "pattern": "\\b(?:spacing|minLength|cornerRadius|lineWidth|width|height|minWidth|minHeight|maxWidth|maxHeight|dash)\\s*:[^,\\n]*?(?<![\\w.])(?!0(?![\\d.]))\\d|\\.padding\\([^\\n]*?(?<![\\w.])(?!0(?![\\d.]))\\d|\\.opacity\\([^\\n]*?(?<![\\w.])0?\\.\\d|\\b(?:CGFloat|Double|Float)\\??\\s*=\\s*[^\\n;]*?(?<![\\w.])(?!0(?![\\d.]))\\d|\\b(?:CGFloat|Double|Float)\\??\\s*\\{\\s*(?:return\\s+)?-?(?<![\\w.])(?!0(?![\\d.]))\\d|\\b(?:let|var)\\s+\\w+\\s*=\\s*[^\\n;]*?(?<![\\w.])(?!0x)(?:(?:CGFloat|Double|Float)\\()?\\d*\\.\\d|\\b(?:let|var)\\s+\\w+\\s*=\\s*-?(?!0x)(?!0(?![\\d.]))\\d",
       "fix": "Use a token, or add the measurement to `geometry` in components/desktop-macos.json with its use.",
       "max": 0
     },
@@ -187,7 +197,7 @@
       "extensions": [".swift"],
       "exclude": ["Generated/", "Values.swift"],
       "multiline": true,
-      "pattern": "\\bNSColor\\s*(?:\\.init)?\\s*\\(|\\bCGColor\\s*(?:\\.init)?\\s*\\(|(?<![\\w.])(?:SwiftUI\\.)?(?:Color)\\s*(?:\\.init)?\\s*\\(|\\bColor\\.(?!clear\\b|self\\b)[a-z]\\w*|\\bNSColor\\.(?!clear\\b|self\\b)[a-z]\\w*|\\.(?:foregroundStyle|foregroundColor|tint|fill|stroke|strokeBorder|background|backgroundStyle|border|listRowBackground|underline|strikethrough)\\(\\s*\\.(?!clear\\b)[a-z]\\w*|\\.(?:foregroundStyle|foregroundColor|tint|fill|stroke|strokeBorder|background|backgroundStyle|border|listRowBackground|underline|strikethrough)\\([^\\n]*(?:\\?|\\s:)\\s*\\.(?!clear\\b)[a-z]\\w*|\\bColor\\??\\s*=\\s*\\.(?!clear\\b)[a-z]\\w*|\\bcolors:\\s*\\[\\s*\\.|#colorLiteral|\\bHierarchicalShapeStyle\\b|\\btypealias\\s+\\w+\\s*=\\s*(?:SwiftUI\\.|AppKit\\.)?(?:NS)?Color\\b",
+      "pattern": "\\bNSColor\\s*(?:\\.init)?\\s*\\(|\\bCGColor\\s*(?:\\.init)?\\s*\\(|(?<![\\w.])(?:SwiftUI\\.)?(?:Color)\\s*(?:\\.init)?\\s*\\(|\\bColor\\.(?!clear\\b|self\\b)[a-z]\\w*|\\bNSColor\\.(?!clear\\b|self\\b)[a-z]\\w*|\\.(?:foregroundStyle|foregroundColor|tint|fill|stroke|strokeBorder|background|backgroundStyle|border|listRowBackground|underline|strikethrough)\\(\\s*\\.(?!clear\\b)[a-z]\\w*|\\.(?:foregroundStyle|foregroundColor|tint|fill|stroke|strokeBorder|background|backgroundStyle|border|listRowBackground|underline|strikethrough)\\([^\\n]*(?:\\?|\\s:)\\s*\\.(?!clear\\b)[a-z]\\w*|\\bAnyShapeStyle\\(\\s*\\.(?!clear\\b)[a-z]\\w*|\\bAnyShapeStyle\\([^\\n]*(?:\\?|\\s:)\\s*\\.(?!clear\\b)[a-z]\\w*|\\b(?:(?:NS|CG)?Color|ShapeStyle|AnyShapeStyle)(?:\\]|\\?)?\\s*(?:=|\\{(?:\\s*return\\b)?)\\s*\\[?\\s*\\.(?!clear\\b)[a-z]\\w*|\\bcolors:\\s*\\[\\s*\\.|#colorLiteral|\\bHierarchicalShapeStyle\\b|\\btypealias\\s+\\w+\\s*=\\s*(?:SwiftUI\\.|AppKit\\.)?(?:NS)?Color\\b",
       "fix": "Use OSColor. Only Values.swift makes colors.",
       "max": 0
     }

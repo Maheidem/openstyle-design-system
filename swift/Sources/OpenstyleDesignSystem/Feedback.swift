@@ -93,9 +93,9 @@ public struct OSEqualizer: View {
     /// Full height, and the start of each bar in the cycle, in seconds.
     nonisolated static let bars: [(height: CGFloat, delay: Double)] = [(10, 0), (16, 0.16), (20, 0.32), (14, 0.12), (10, 0.26)]
 
-    /// Part of the full height at a time: from 0.32 to 1 and back in one cycle.
+    /// Part of the full height at a time: from the lowest scale to 1 and back in one cycle.
     nonisolated static func scale(at time: Double, delay: Double) -> CGFloat {
-        0.66 - 0.34 * cos((time - delay) / OSDuration.liveCycle * 2 * .pi)
+        OSGeometry.lowestScale + (1 - OSGeometry.lowestScale) * (1 - cos((time - delay) / OSDuration.liveCycle * 2 * .pi)) / 2
     }
 
     public var body: some View {
@@ -104,7 +104,7 @@ public struct OSEqualizer: View {
             HStack(spacing: OSGeometry.equalizerGap) {
                 ForEach(Self.bars.indices, id: \.self) { i in
                     let bar = Self.bars[i]
-                    let scale = paused ? 0.38 : reduceMotion ? 1 : Self.scale(at: timeline.date.timeIntervalSinceReferenceDate, delay: bar.delay)
+                    let scale = paused ? OSGeometry.pausedScale : reduceMotion ? 1 : Self.scale(at: timeline.date.timeIntervalSinceReferenceDate, delay: bar.delay)
                     Capsule(style: .circular).fill(paused ? OSColor.Feedback.warning : OSColor.Live.brandCoral).frame(width: OSGeometry.barWidth, height: bar.height * scale)
                 }
             }

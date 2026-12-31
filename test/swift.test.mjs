@@ -26,20 +26,22 @@ const bad = {
     "NSColor.labelColor", "NSColor(srgbRed: 1, green: 0, blue: 0, alpha: 1)", 'NSColor(name: "coral") { _ in NSColor.clear }', "CGColor(gray: 1, alpha: 1)",
     "Text(a).foregroundStyle(.secondary)", 'Text("x").foregroundStyle(.link)', "view.fill(.red)", "Text(a).foregroundStyle(\n    .red)", "x.tint(on ? .blue : OSColor.Focus.ring)", "x.tint(on ? OSColor.Focus.ring : .blue)",
     "let ink: Color = .red", "LinearGradient(colors: [.red, .blue], startPoint: .top, endPoint: .bottom)", "typealias Ink = Color",
+    "x.fill(AnyShapeStyle(.red))", "AnyShapeStyle(on ? .red : .clear)", "let c: NSColor = .init(white: 1, alpha: 1)", "var ink: Color { .red }", "let all: [Color] = [.red]",
   ],
-  "raw-font": ["Text(a).font(.title)", "Text(a).font(.system(size: 13))", 'Font.custom("Urbanist", size: 13)', "NSFont.systemFont(ofSize: 12)", "Text(a).osText(.body).fontWeight(.bold)", "x.environment(\\.font, f)", "Font(ct)"],
+  "raw-font": ["Text(a).font(.title)", "Text(a).font(.system(size: 13))", 'Font.custom("Urbanist", size: 13)', "NSFont.systemFont(ofSize: 12)", "Text(a).osText(.body).fontWeight(.bold)", "x.environment(\\.font, f)", "Font(ct)", "let f: Font = .title"],
   "raw-radius": ["RoundedRectangle(cornerRadius: 12)", "layer.cornerRadius = 8", "view.cornerRadius(6)", "let r = 12; RoundedRectangle(cornerRadius: r)", "RoundedRectangle(cornerRadius: OSRadius.md + 2)", "RoundedRectangle(cornerRadius:\n    r)", "layer.cornerRadius = r", "RoundedRectangle(cornerSize: s)"],
   "raw-spacing": [
     "VStack(spacing: 7) {", "x.padding(12)", "x.padding(.horizontal, 10)", "x.padding([.top, .leading], 4)", "stack.spacing = 9", "EdgeInsets(top: 0, leading: 5, bottom: 0, trailing: 0)",
-    "let s = 12; VStack(spacing: s) {}", "VStack(spacing: OSSpace.space1 + 2) {", "x.padding(s)", "x.padding(.top, s)", "x.padding(\n    12)", "x.padding(.top, OSSpace.space1 * 3)", "let i = EdgeInsets.init(top: a, leading: a, bottom: a, trailing: a)", "x.safeAreaPadding(9)",
+    "let s = 12; VStack(spacing: s) {}", "VStack(spacing: OSSpace.space1 + 2) {", "x.padding(s)", "x.padding(.top, s)", "x.padding(\n    12)", "x.padding(.top, OSSpace.space1 * 3)", "let i = EdgeInsets.init(top: a, leading: a, bottom: a, trailing: a)", "x.safeAreaPadding(9)", "let i: EdgeInsets = .init(top: a, leading: a, bottom: a, trailing: a)",
   ],
-  "raw-icon": ['Image(systemName: "mic")', 'Label("a", systemImage: "mic")', 'Image("logo")', 'Image(decorative: "logo")', "Image(nsImage: a)", "Image(.logo)", 'SwiftUI.Image("logo")', 'Label("a", image: "logo")', "NSImage(systemSymbolName: a, accessibilityDescription: nil)", "NSImage(named: a)"],
+  "raw-icon": ['Image(systemName: "mic")', 'Label("a", systemImage: "mic")', 'Image("logo")', 'Image(decorative: "logo")', "Image(nsImage: a)", "Image(.logo)", 'SwiftUI.Image("logo")', 'Label("a", image: "logo")', "NSImage(systemSymbolName: a, accessibilityDescription: nil)", "NSImage(named: a)", 'let icon: Image = .init("logo")', "let icon: NSImage? = .init(named: a)"],
   "raw-control": [
     'Button("Ok") {', "Toggle(isOn: $a) {", 'TextField("a", text: $b)', "Menu {", "ProgressView()", "List {", 'SwiftUI.Button("Ok") {}', "Button.init(action: a) {", "Button<Text>(action: a) {", "Button\n{", "typealias B = SwiftUI.Button",
-    "NSButton(title: a, target: nil, action: nil)", "AppKit.NSButton()", "final class B: NSButton {",
+    "NSButton(title: a, target: nil, action: nil)", "AppKit.NSButton()", "final class B: NSButton {", "NSControl(frame: .zero)", "let p = NSPopover()", "let b: Button = .init(action: a) { c }",
   ],
   "appkit-hot-path": ["let table = NSTableView()", "final class T: NSTextView {"],
-  "native-dialog": ["x.alert(isPresented: $a) {", "let a = NSAlert()"],
+  "appkit-menu": ["let m = NSMenu()", "NSMenuItem(title: a, action: nil, keyEquivalent: b)"],
+  "native-dialog": ["x.alert(isPresented: $a) {", "let a = NSAlert()", "x.sheet(isPresented: $a) {", "x.sheet(item: $a) {", "x.popover(isPresented: $a) {"],
   "raw-effect": ["x.shadow(radius: 4)", "x.background(.regularMaterial)", "let v = NSVisualEffectView()", "layer.shadowOpacity = 1"],
   "raw-motion": ["withAnimation(.easeInOut(duration: 0.2)) {", "withAnimation {", "x.animation(.spring, value: a)", "x.animation(.default, value: a)", "x.animation(.linear(duration: 1).repeatForever(), value: a)", "x.transition(.opacity)", "x.transition(.move(edge: .top))"],
   "coral-outside-recording": ["Rectangle().fill(OSColor.Live.signal)", 'NSColor(name: "coral") { _ in NSColor.clear }', "let c = OSColor.Live.self", "typealias C = OSColor"],
@@ -72,6 +74,7 @@ struct Screen: View {
         .foregroundStyle(on ? OSColor.Focus.ink : OSColor.Neutral.foreground)
         .overlay(alignment: .top) { Rectangle().fill(.clear).frame(width: 300) }
         .osTransition()
+        .osModal(isPresented: $open) { OSTextField("Nome", text: $name) }
         .animation(OSMotion.arrive.animation(reduceMotion: reduceMotion), value: on)
     }
 }
@@ -101,6 +104,11 @@ function changedPackage(t, file, from, to) {
   return checkApp(native, tokens, root, root).failures;
 }
 
+test("native: the menu bar of macOS is only for App/", (t) => {
+  assert.deepEqual(findings(t, "let m = NSMenu()", "App/AppDelegate.swift"), []);
+  assert.deepEqual(findings(t, "let p = NSPopover()", "App/AppDelegate.swift"), ["raw-control"]);
+});
+
 test("native: the contract binds each color of the package to its token", (t) => {
   assert.deepEqual(changedPackage(t, "Values.swift", "import AppKit", "import AppKit"), []);
   const count = Object.values(tokens.color).flatMap(Object.values).reduce((n, tok) => n + (tok.$extensions.openstyle.tintLight ? 2 : 1), 0);
@@ -119,6 +127,20 @@ test("package: a number or a color in the code fails", (t) => {
     ["OSGeometry.pressedOpacity", "0.7", "package-literal"],
     [".padding(.horizontal, square", ".padding(.vertical, 3).padding(.horizontal, square", "package-literal"],
     ["AnyShapeStyle(.clear)", "AnyShapeStyle(Color.red)", "package-color"],
+    ["AnyShapeStyle(.clear)", "AnyShapeStyle(.red)", "package-color"],
+    ...[
+      "let gap: CGFloat = 2; VStack(spacing: gap) {}",
+      "let radius: CGFloat = 12; RoundedRectangle(cornerRadius: radius)",
+      "let opacity: Double = 0.7; Rectangle().opacity(opacity)",
+      "let w: CGFloat = 32; Capsule().frame(width: w)",
+      "let w = 32; Capsule().frame(width: CGFloat(w))",
+      "let w = on ? 0.5 : a",
+      "let line: CGFloat = 1",
+      "var gap: CGFloat { 2 }",
+      "func gap() -> CGFloat {\n    return 2\n}",
+      "init(gap: CGFloat = 2) {}",
+      "HStack(spacing: 1) {}",
+    ].map((line) => ["import SwiftUI", `import SwiftUI\n${line}`, "package-literal"]),
   ]) assert.deepEqual(changedPackage(t, "Buttons.swift", from, to).map((f) => f.split(":")[0]), [id], to);
   assert.match(renderGeometry(readJson(native.contract.components)), /static let switchWidth: CGFloat = 32/);
 });

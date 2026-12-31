@@ -39,16 +39,22 @@ public extension View {
 
     /// Question over the window. `destructive` uses the outline style, never a red fill.
     func osDialog(_ title: String, isPresented: Binding<Bool>, message: String, confirm: String, cancel: String, destructive: Bool = false, action: @escaping () -> Void) -> some View {
-        modifier(Dialog(shown: isPresented, title: title, message: message, confirm: confirm, cancel: cancel, destructive: destructive, action: action))
+        osModal(isPresented: isPresented) {
+            Question(shown: isPresented, title: title, message: message, confirm: confirm, cancel: cancel, destructive: destructive, action: action)
+        }
+    }
+
+    /// Content over the window, for example a form. It replaces the sheet of the system. Give it a button that closes it.
+    func osModal(isPresented: Binding<Bool>, @ViewBuilder panel: @escaping () -> some View) -> some View {
+        modifier(Modal(shown: isPresented, width: OSGeometry.dialogWidth, panel: panel))
     }
 }
 
-private struct Dialog: ViewModifier {
+private struct Modal<Panel: View>: ViewModifier {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Binding var shown: Bool
-    let title, message, confirm, cancel: String
-    let destructive: Bool
-    let action: () -> Void
+    let width: CGFloat
+    let panel: () -> Panel
 
     func body(content: Content) -> some View {
         content
@@ -58,28 +64,40 @@ private struct Dialog: ViewModifier {
                 if shown {
                     ZStack {
                         Rectangle().fill(OSColor.Material.scrim).ignoresSafeArea()
-                        VStack(alignment: .leading, spacing: OSSpace.space3) {
-                            Text(title).osText(.sectionTitle, OSColor.Neutral.foreground).accessibilityAddTraits(.isHeader)
-                            Text(message).osText(.body, OSColor.Neutral.mutedForeground).fixedSize(horizontal: false, vertical: true)
-                            HStack(spacing: OSSpace.space2) {
-                                Spacer(minLength: 0)
-                                OSButton(cancel) { shown = false }.keyboardShortcut(.cancelAction)
-                                // Return does not delete: a destructive answer needs a click.
-                                OSButton(confirm, kind: destructive ? .destructive : .primary) { shown = false; action() }
-                                    .keyboardShortcut(destructive ? nil : .defaultAction)
-                            }
-                            .padding(.top, OSSpace.space2)
-                        }
-                        .padding(OSSpace.space6)
-                        .frame(width: OSGeometry.dialogWidth)
-                        .modifier(FloatingSurface(radius: OSRadius.lg))
-                        .accessibilityElement(children: .contain)
-                        .accessibilityAddTraits(.isModal)
+                        panel()
+                            .padding(OSSpace.space6)
+                            .frame(width: width)
+                            .modifier(FloatingSurface(radius: OSRadius.lg))
+                            .accessibilityElement(children: .contain)
+                            .accessibilityAddTraits(.isModal)
                     }
+                    .onExitCommand { shown = false }
                     .osTransition()
                 }
             }
             .animation((shown ? OSMotion.arrive : .leave).animation(reduceMotion: reduceMotion), value: shown)
+    }
+}
+
+private struct Question: View {
+    @Binding var shown: Bool
+    let title, message, confirm, cancel: String
+    let destructive: Bool
+    let action: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: OSSpace.space3) {
+            Text(title).osText(.sectionTitle, OSColor.Neutral.foreground).accessibilityAddTraits(.isHeader)
+            Text(message).osText(.body, OSColor.Neutral.mutedForeground).fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: OSSpace.space2) {
+                Spacer(minLength: 0)
+                OSButton(cancel) { shown = false }.keyboardShortcut(.cancelAction)
+                // Return does not delete: a destructive answer needs a click.
+                OSButton(confirm, kind: destructive ? .destructive : .primary) { shown = false; action() }
+                    .keyboardShortcut(destructive ? nil : .defaultAction)
+            }
+            .padding(.top, OSSpace.space2)
+        }
     }
 }
 

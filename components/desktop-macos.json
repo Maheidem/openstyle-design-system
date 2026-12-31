@@ -5,7 +5,7 @@
     "platform": "macos-swiftui",
     "framework": "SwiftUI + AppKit, package OpenstyleDesignSystem, macOS 15",
     "note": "Each component is in the Swift package of this repo. A screen uses these and never the raw SwiftUI or AppKit control. When the native app replaces Electron, this contract becomes the desktop contract.",
-    "geometryNote": "Closed list of the measurements that belong to one component and are not tokens, approved by openstyle-designsystem-keeper. Each one is generated as OSGeometry.<name>. A number in the code of the package fails npm run check desktop-macos. The points of the two vectors, the mark (Mark.swift) and the five phases of the equalizer, are drawings and not measurements."
+    "geometryNote": "Closed list of the measurements that belong to one component and are not tokens, approved by openstyle-designsystem-keeper. Each one is generated as OSGeometry.<name>. A number in the code of the package fails npm run check desktop-macos. The three custom vectors are drawings and not measurements: the points of the mark (Mark.swift), the height and phase of the five bars of the equalizer, and the arc and speed of the spinner."
   },
   "components": [
     {
@@ -213,14 +213,15 @@
       "id": "floating",
       "name": "Floating Layer & Dialog",
       "category": "Overlays",
-      "swiftName": "osFloating() / osDialog()",
-      "description": "Raised surface with the one shadow of the system: popover, menu panel, Ask Bubble. The dialog adds a scrim and two buttons.",
+      "swiftName": "osFloating() / osDialog() / osModal()",
+      "description": "Raised surface with the one shadow of the system: popover, menu panel, Ask Bubble. The modal adds a scrim, and the dialog is a modal with a question and two buttons.",
       "geometry": {
         "dialogWidth": { "value": 400, "use": "Width of a dialog." }
       },
       "constraints": [
         "Follows light and dark.",
-        "In a destructive dialog, Return does not confirm."
+        "In a destructive dialog, Return does not confirm.",
+        "Escape closes a modal. Never use a sheet, an alert or a popover of the system."
       ]
     },
     {
@@ -257,6 +258,8 @@
       "geometry": {
         "barWidth": { "value": 2.5, "use": "Bar of the equalizer and of the Voice Pill, and the height of a silent bar." },
         "equalizerGap": { "value": 2.5, "use": "Between two bars of the equalizer." },
+        "lowestScale": { "value": 0.32, "use": "The lowest point of a moving bar, as part of its height." },
+        "pausedScale": { "value": 0.38, "use": "A bar while the recording is paused, as part of its height." },
         "equalizerHeight": { "value": 20, "use": "The highest bar." }
       },
       "constraints": [

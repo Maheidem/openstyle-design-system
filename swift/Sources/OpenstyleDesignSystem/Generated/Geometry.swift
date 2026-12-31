@@ -33,6 +33,10 @@ enum OSGeometry {
     static let barWidth: CGFloat = 2.5
     /// Equalizer & Timer: Between two bars of the equalizer.
     static let equalizerGap: CGFloat = 2.5
+    /// Equalizer & Timer: The lowest point of a moving bar, as part of its height.
+    static let lowestScale: CGFloat = 0.32
+    /// Equalizer & Timer: A bar while the recording is paused, as part of its height.
+    static let pausedScale: CGFloat = 0.38
     /// Equalizer & Timer: The highest bar.
     static let equalizerHeight: CGFloat = 20
     /// Progress & Spinner: Progress bar.

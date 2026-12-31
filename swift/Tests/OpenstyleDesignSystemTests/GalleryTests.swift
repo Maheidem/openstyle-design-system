@@ -111,4 +111,13 @@ private struct Gallery: View {
     let dialog = Color.clear.frame(width: 560, height: 320).background(OSColor.Neutral.background)
         .osDialog("Excluir permanentemente?", isPresented: .constant(true), message: "Esta ação remove o áudio e a transcrição deste Mac e não pode ser desfeita.", confirm: "Excluir", cancel: "Cancelar", destructive: true) {}
     try draw(dialog, dark: dark, name: "dialog")
+    let modal = Color.clear.frame(width: 560, height: 320).background(OSColor.Neutral.background)
+        .osModal(isPresented: .constant(true)) {
+            VStack(alignment: .leading, spacing: OSSpace.space4) {
+                Text("Nova pasta").osText(.sectionTitle, OSColor.Neutral.foreground)
+                OSTextField("Nome", text: .constant(""), prompt: "Nome da pasta")
+                HStack { Spacer(); OSButton("Cancelar") {}; OSButton("Criar", kind: .primary) {} }
+            }
+        }
+    try draw(modal, dark: dark, name: "modal")
 }
