@@ -26,6 +26,9 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Validate and test
+        run: npm run validate && npm test
+
       - name: Build Living UI Kit
         run: node scripts/build.mjs
 

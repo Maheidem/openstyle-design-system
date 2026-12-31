@@ -1,0 +1,88 @@
+{
+  "meta": {
+    "name": "Turnstyle Component Manifest",
+    "version": "1.0.0",
+    "platform": "macos-swiftui",
+    "framework": "SwiftUI + AppKit",
+    "note": "Describes the components in Turnstyle's Kit.swift and Mark.swift. Turnstyle is a native Mac app: it shares color, meaning and titles with the family, and keeps the system font and Mac control sizes."
+  },
+  "components": [
+    {
+      "id": "mark",
+      "name": "Mark",
+      "category": "Identity",
+      "swiftName": "Mark / AnsweringMark",
+      "description": "Speech bubble with one square corner and the model inside it as a coral leaf. It shows what the model does.",
+      "states": ["asleep (empty leaf)", "loading (leaf fills and empties)", "ready (coral leaf)", "thinking (three dots)", "answering (leaf leaves the bubble)", "off (dotted bubble)"],
+      "constraints": [
+        "Each place that shows the mark also says the state in words.",
+        "The mark does not move with Reduce Motion.",
+        "Never use the 5-bar Openstyle waveform mark in Turnstyle, or this mark in Openstyle."
+      ]
+    },
+    {
+      "id": "button",
+      "name": "Button",
+      "category": "Components",
+      "swiftName": "Pill",
+      "description": "Text button. The primary style is dark ink, as in all apps of the family.",
+      "styles": ["default (thin ink fill)", "primary (dark ink)", "on (selected fill)", "quiet (no fill)"],
+      "sizes": ["24pt (groups and rows, 7pt radius)", "28pt (bars, 14pt radius)"],
+      "states": ["Default", "Pressed (opacity 0.7)", "Disabled (opacity 0.45)"],
+      "constraints": ["A button is never coral or blue.", "Use at most one primary button in a group."]
+    },
+    {
+      "id": "icon-button",
+      "name": "Icon Button",
+      "category": "Components",
+      "swiftName": "Icon",
+      "description": "Button with only an SF Symbol.",
+      "sizes": ["28pt (14pt symbol)", "smaller sizes (12pt symbol)"],
+      "states": ["Default", "Hover", "On"],
+      "constraints": ["A name is mandatory. It is the VoiceOver label and the help text."]
+    },
+    {
+      "id": "segments",
+      "name": "Segmented Control",
+      "category": "Components",
+      "swiftName": "Segments",
+      "description": "One choice from a short list, on a thin ink track.",
+      "states": ["Default", "Selected"],
+      "constraints": ["The selected segment has the isSelected accessibility trait.", "Selection uses a raised neutral fill, not a color."]
+    },
+    {
+      "id": "notice",
+      "name": "Notice",
+      "category": "Feedback",
+      "swiftName": "Note",
+      "description": "A problem, its text and its buttons on a feedback tint. 10pt radius.",
+      "variants": ["warning", "error"],
+      "constraints": ["Always pair the color with the icon and words.", "Error uses color.feedback.destructive, never coral."]
+    },
+    {
+      "id": "card",
+      "name": "Card",
+      "category": "Components",
+      "swiftName": "card()",
+      "description": "Flat group with a thin ink fill and a hairline.",
+      "constraints": ["A card at rest has no shadow."]
+    },
+    {
+      "id": "popup-menu",
+      "name": "Popup & Menu",
+      "category": "Overlays",
+      "swiftName": "popup() / MenuRow / MenuTitle / MenuNote / MenuLine",
+      "description": "Floating panel and its rows. Only floating layers have a shadow.",
+      "states": ["Default", "Hover", "On (checkmark)", "Destructive (feedback ink)"],
+      "constraints": ["A menu row is 28pt high at minimum, 42pt with a second line."]
+    },
+    {
+      "id": "status",
+      "name": "Status Dot & Spinner",
+      "category": "Feedback",
+      "swiftName": "Dot / Spinner",
+      "description": "8pt dot for a server that is on or off, and a neutral spinner.",
+      "constraints": ["Both are hidden from VoiceOver, so words next to them must give the state.", "The spinner is neutral and does not turn with Reduce Motion."]
+    }
+  ]
+}

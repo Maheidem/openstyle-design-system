@@ -1,21 +1,19 @@
 #!/usr/bin/env node
 /**
  * Deterministic compiler:
- *   tokens/tokens.json + components/mobile.json + icons/mobile.json + fonts/*
- *   -> dist/index.html + dist/fonts/* + dist/data/*
+ *   tokens/ + components/ + icons/ + consumers/ + fonts/
+ *   -> dist/index.html + dist/fonts/ + dist/data/ + dist/targets/web/tokens.css
  * Zero external dependencies. Cross-agent / tool-agnostic Living UI Kit.
  */
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { consumerIds, contrastRatio, readJson, repoRoot } from "./lib.mjs";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const repoRoot = path.resolve(__dirname, "..");
 const distDir = path.join(repoRoot, "dist");
 
 const tokens = JSON.parse(fs.readFileSync(path.join(repoRoot, "tokens/tokens.json"), "utf8"));
 const icons = JSON.parse(fs.readFileSync(path.join(repoRoot, "icons/mobile.json"), "utf8"));
-const components = JSON.parse(fs.readFileSync(path.join(repoRoot, "components/mobile.json"), "utf8"));
+const consumers = consumerIds().map((id) => ({ id, ...readJson(`consumers/${id}.json`) }));
 
 const esc = (s) =>
   String(s)
@@ -61,7 +59,8 @@ const ICON_SVG = {
 };
 
 function icon(id, size = 18, cls = "") {
-  const body = ICON_SVG[id] || ICON_SVG.info;
+  const body = ICON_SVG[id];
+  if (!body) return `<span class="mono-cell" title="No preview drawn yet">—</span>`;
   return `<svg class="ic ${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
 }
 
@@ -120,7 +119,9 @@ const colorGroupMeta = [
   { key: "live", title: "Coral Fence — Live Recording Signal ONLY", badge: "4 TOKENS · STRICT", note: "Restricted exclusively to brand peak, pulsing ● dot, 5-bar equalizer, live waveform tip, ■ stop icon, and compact AO VIVO badge. Full-width red buttons are banned." },
   { key: "focus", title: "Blue Fence — Active Focus, Progress & Selection ONLY", badge: "4 TOKENS · SINGLE FOCUS", note: "Used for active playback highlight, waveform focus, 1.5dp inline edit ring, active model pill, and multi-select. Never show two competing blue focuses at once." },
   { key: "feedback", title: "Semantic Feedback — Success, Warning, Destructive & Favorite", badge: "4 TOKENS", note: "Paired with icons and helper copy; never rely on color alone." },
+  { key: "speaker", title: "Speakers — Diarization Accents", badge: "4 TOKENS", note: "Speaker dot and label only. They never compete with the Coral or Blue fence." },
 ];
+const colorCount = colorGroupMeta.reduce((n, g) => n + Object.keys(tokens.color[g.key]).length, 0);
 
 const colorGroupsHtml = colorGroupMeta
   .map((g) => {
@@ -129,7 +130,7 @@ const colorGroupsHtml = colorGroupMeta
       .map(([name, tok]) => {
         const lightVal = tok.$value;
         const darkVal = tok.$extensions?.openstyle?.dark || lightVal;
-        const isDarkChip = ["#1D2129", "#19181A", "#4E5563", "#C5352C", "#E4574D", "#2563EB", "#1D4ED8", "#15803D", "#B45309", "#DC2626", "#D97706"].includes(lightVal);
+        const isDarkChip = (contrastRatio(lightVal, "#FFFFFF") ?? 0) > 3;
         const darkBg = darkVal.startsWith("rgba") ? `linear-gradient(${darkVal}, ${darkVal}), #1F2126` : darkVal;
         const darkText = darkVal.startsWith("rgba") || ["#17181B", "#1F2126", "#2A2D33", "#3E434E"].includes(darkVal) ? "#E8E9EB" : "#17181B";
         return `
@@ -286,6 +287,44 @@ const inputMatrixRows = inputStates
           </div>
         </td>
       </tr>`;
+  })
+  .join("\n");
+
+// Written contract of each app: components with their rules, then icons
+const contractsHtml = consumers
+  .map((app) => {
+    const { components, meta } = readJson(app.contract.components);
+    const iconSet = readJson(app.contract.icons);
+    const cards = components
+      .map((comp) => {
+        const list = (label, items) => (items?.length ? `<p class="desc-cell"><strong>${label}:</strong> ${items.map((i) => esc(i.label ?? i)).join(" · ")}</p>` : "");
+        return `
+          <div class="info-card" id="${app.id}-${esc(comp.id)}">
+            <div class="sub-head"><h3>${esc(comp.name)}</h3><span class="count-pill neutral">${esc(comp.category)}</span></div>
+            <p class="mono-cell">${esc(comp.reactName ?? comp.composeName ?? comp.swiftName)}</p>
+            <p class="desc-cell">${esc(comp.description)}</p>
+            ${list("Styles", comp.styles)}${list("Variants", comp.variants)}${list("Sizes", comp.sizes)}${list("States", comp.states)}
+            <ul class="desc-cell" style="padding-left:18px;margin-top:8px;">${comp.constraints.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+          </div>`;
+      })
+      .join("\n");
+    const iconRows = iconSet.categories
+      .flatMap((cat) => cat.icons)
+      .map((ic) => `<tr><td class="mono-cell">${esc(ic.id)}</td><td class="mono-cell">${esc(ic.lucide ?? ic.compose ?? ic.sfSymbol)}</td><td class="mono-cell">${esc(ic.size)}</td><td class="desc-cell">${esc(ic.usage)}</td></tr>`)
+      .join("\n");
+    return `
+    <section class="ds-section" id="app-${app.id}">
+      <div class="section-banner">
+        <h2>${esc(app.app)}: contract</h2>
+        <span class="count-pill">${components.length} COMPONENTS</span>
+      </div>
+      <div class="board">
+        <p class="board-lead">${esc(meta.note)}</p>
+        <div class="two-col">${cards}</div>
+        <div class="sub-head" style="margin-top:24px;"><h3>Icons</h3><span class="count-pill neutral">${esc(iconSet.meta.pack)}</span></div>
+        <div class="table-scroll"><table class="spec-table"><thead><tr><th>Id</th><th>Symbol</th><th>Size</th><th>Usage</th></tr></thead><tbody>${iconRows}</tbody></table></div>
+      </div>
+    </section>`;
   })
   .join("\n");
 
@@ -823,6 +862,7 @@ const html = `<!doctype html>
       <a class="mobile-pill" href="#badge-chip">Badge &amp; Chip</a>
       <a class="mobile-pill" href="#card">Cards</a>
       <a class="mobile-pill" href="#progress">Progress</a>
+      ${consumers.map((app) => `<a class="mobile-pill" href="#app-${app.id}">${esc(app.app)}</a>`).join("\n      ")}
     </nav>
   </header>
 
@@ -846,7 +886,7 @@ const html = `<!doctype html>
       <ul class="nav-list">
         <li><a href="#about">About Fonts &amp; Icons</a></li>
         <li><a href="#typography">Typography <span class="nav-tag">${Object.keys(tokens.typography.scale).length}</span></a></li>
-        <li><a href="#colors">Colors <span class="nav-tag">21</span></a></li>
+        <li><a href="#colors">Colors <span class="nav-tag">${colorCount}</span></a></li>
         <li><a href="#spacing">Spacing &amp; Radii</a></li>
         <li><a href="#icons">Icons <span class="nav-tag">${iconsTotal}</span></a></li>
       </ul>
@@ -871,11 +911,17 @@ const html = `<!doctype html>
       </ul>
     </div>
 
+    <div>
+      <div class="nav-group-label">Contracts by App</div>
+      <ul class="nav-list">
+        ${consumers.map((app) => `<li><a href="#app-${app.id}">${esc(app.app)}</a></li>`).join("\n        ")}
+      </ul>
+    </div>
+
     <div class="sidebar-foot">
       Machine Contracts:<br/>
-      <a href="./data/tokens.json">tokens.json (DTCG)</a><br/>
-      <a href="./data/components.mobile.json">components.mobile.json</a><br/>
-      <a href="./data/icons.mobile.json">icons.mobile.json</a>
+      <a href="./data/tokens.json">tokens.json (DTCG)</a>
+      ${consumers.map((app) => `<br/><a href="./data/components.${app.id}.json">components.${app.id}.json</a><br/><a href="./data/icons.${app.id}.json">icons.${app.id}.json</a>`).join("")}
     </div>
   </aside>
 
@@ -888,7 +934,7 @@ const html = `<!doctype html>
       <div class="hero-pills">
         <span class="count-pill">W3C DTCG ${esc(tokens.meta.dtcgVersion)}</span>
         <span class="count-pill neutral">SHARED FOUNDATIONS</span>
-        <span class="count-pill neutral">MOBILE v1.0 · DESKTOP NEXT</span>
+        <span class="count-pill neutral">DESKTOP · MOBILE · TURNSTYLE</span>
       </div>
     </header>
 
@@ -955,7 +1001,7 @@ const html = `<!doctype html>
     <section class="ds-section" id="colors">
       <div class="section-banner">
         <h2>Colors</h2>
-        <span class="count-pill">21 TOKENS · LIGHT &amp; DARK</span>
+        <span class="count-pill">${colorCount} TOKENS · LIGHT &amp; DARK</span>
       </div>
       <div class="board">
         <p class="board-lead">Organized by strict semantic fences. Use the <strong>LIGHT / DARK</strong> toggle to preview the entire UI Kit in both themes.</p>
@@ -1261,6 +1307,7 @@ const html = `<!doctype html>
         </div>
       </div>
     </section>
+    ${contractsHtml}
   </main>
 
   <script>
@@ -1287,13 +1334,9 @@ for (const f of fs.readdirSync(path.join(repoRoot, "fonts"))) {
   fs.copyFileSync(path.join(repoRoot, "fonts", f), path.join(distDir, "fonts", f));
 }
 fs.copyFileSync(path.join(repoRoot, "tokens/tokens.json"), path.join(distDir, "data/tokens.json"));
-fs.copyFileSync(path.join(repoRoot, "components/mobile.json"), path.join(distDir, "data/components.mobile.json"));
-fs.copyFileSync(path.join(repoRoot, "icons/mobile.json"), path.join(distDir, "data/icons.mobile.json"));
-if (fs.existsSync(path.join(repoRoot, "components/desktop.json"))) {
-  fs.copyFileSync(path.join(repoRoot, "components/desktop.json"), path.join(distDir, "data/components.desktop.json"));
-}
-if (fs.existsSync(path.join(repoRoot, "icons/desktop.json"))) {
-  fs.copyFileSync(path.join(repoRoot, "icons/desktop.json"), path.join(distDir, "data/icons.desktop.json"));
+for (const app of consumers) {
+  fs.copyFileSync(path.join(repoRoot, app.contract.components), path.join(distDir, `data/components.${app.id}.json`));
+  fs.copyFileSync(path.join(repoRoot, app.contract.icons), path.join(distDir, `data/icons.${app.id}.json`));
 }
 
 // Emit platform target: CSS Custom Properties for Openstyle Desktop / Web

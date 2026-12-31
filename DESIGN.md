@@ -6,18 +6,21 @@ tokens: tokens/tokens.json
 components:
   mobile: components/mobile.json
   desktop: components/desktop.json
+  turnstyle: components/turnstyle.json
 icons:
   mobile: icons/mobile.json
   desktop: icons/desktop.json
+  turnstyle: icons/turnstyle.json
 platforms:
   - android-compose
   - electron-web
+  - macos-swiftui
   - html-uikit
 ---
 
 # DESIGN.md — Openstyle Design System
 
-> Cross-agent design contract for the **Openstyle** product family (Openstyle Desktop, Openstyle Mobile, and future products).
+> Cross-agent design contract for the **Openstyle** product family (Openstyle Desktop, Openstyle Mobile and Turnstyle).
 > Compatible with Antigravity/Gemini, Claude Code, Pi, and Codex.
 
 ## 1. Philosophy ("Editorial Calm, Zero Panic")
@@ -44,3 +47,17 @@ platforms:
 5. Static/dead background recording indicators with no live motion or ticking timer.
 6. Rendering `#tag` UI chips or card pills before a proper Folders/Collections model exists.
 7. Hardcoding raw hex colors or un-tokenized `TextStyle`s in screen code outside theme files.
+
+## 4. What Each App May Change
+
+The tokens, the fences and the anti-patterns apply to all apps. Mobile sizes (`dp`, `48 dp` targets, dock, top bar) apply only to Openstyle Mobile.
+
+| | Openstyle Desktop | Openstyle Mobile | Turnstyle |
+|---|---|---|---|
+| Titles | Space Grotesk | Space Grotesk | Space Grotesk |
+| Other text | Urbanist, JetBrains Mono | Urbanist, JetBrains Mono | System font of macOS |
+| Icons | Lucide | Material Outlined | SF Symbols |
+| Mark | 5-bar waveform, coral peak | 5-bar waveform, coral peak | Speech bubble, coral leaf |
+| Coral means | Live recording | Live recording | The model, in the mark |
+
+A difference that is not in this table or in a contract is a deviation. The open ones are in [`docs/STATUS.md`](docs/STATUS.md).

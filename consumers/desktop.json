@@ -1,0 +1,94 @@
+{
+  "app": "Openstyle Desktop",
+  "platform": "electron-web",
+  "path": "../openstyle",
+  "contract": {
+    "components": "components/desktop.json",
+    "icons": "icons/desktop.json"
+  },
+  "palette": {
+    "format": "css",
+    "files": ["apps/electron/src/renderer/src/tokens.generated.css", "apps/electron/src/renderer/src/globals.css"],
+    "bindings": {
+      "background": "color.neutral.background",
+      "foreground": "color.neutral.foreground",
+      "card": "color.neutral.surface",
+      "popover": "color.neutral.surface",
+      "primary": "color.neutral.foreground",
+      "primary-foreground": "color.neutral.primaryForeground",
+      "secondary": "color.neutral.secondary",
+      "muted": "color.neutral.secondary",
+      "muted-foreground": "color.neutral.mutedForeground",
+      "border": "color.neutral.border",
+      "input": "color.neutral.border",
+      "ring": "color.focus.ring",
+      "accent-passive-tint": "color.focus.wash",
+      "accent-passive-ink": "color.focus.ink",
+      "live": "color.live.signal",
+      "live-tint": "color.live.tint",
+      "destructive": "color.feedback.destructive"
+    },
+    "knownDrift": {
+      "muted-foreground": "Released app (main) predates the system. Fixed on branch feat/design-system-v1.",
+      "border": "Released app (main) predates the system. Fixed on branch feat/design-system-v1.",
+      "input": "Released app (main) predates the system. Fixed on branch feat/design-system-v1.",
+      "live": "Released app (main) uses the brand coral as the signal. Fixed on branch feat/design-system-v1.",
+      "live-tint": "Dark value only. Released app (main) predates the system. Fixed on branch feat/design-system-v1."
+    }
+  },
+  "rules": [
+    {
+      "id": "raw-tailwind-color",
+      "root": "apps/electron/src/renderer/src",
+      "extensions": [".ts", ".tsx"],
+      "pattern": "\\b(?:bg|text|border|ring|fill|stroke)-(?:red|rose|pink|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|slate|gray|zinc|neutral|stone)-\\d{2,3}(?:/\\d+)?\\b",
+      "fix": "Use a semantic token class or var(--os-*).",
+      "max": 53
+    },
+    {
+      "id": "raw-hex-color",
+      "root": "apps/electron/src/renderer/src",
+      "extensions": [".ts", ".tsx"],
+      "pattern": "[\"'`][^\"'`]*#[0-9A-Fa-f]{6}\\b",
+      "fix": "Use a semantic CSS token.",
+      "max": 21
+    },
+    {
+      "id": "coral-progress",
+      "root": "apps/electron/src/renderer/src",
+      "extensions": [".ts", ".tsx"],
+      "pattern": "progress-indicator",
+      "near": {
+        "pattern": "var\\(--live\\)",
+        "lines": 2
+      },
+      "fix": "Progress uses the Blue Fence (bg-ring).",
+      "max": 2
+    },
+    {
+      "id": "hand-rolled-control",
+      "root": "apps/electron/src/renderer/src",
+      "extensions": [".ts", ".tsx"],
+      "exclude": ["components/ui/"],
+      "pattern": "<(?:select|textarea)\\b",
+      "fix": "Use components/ui/select or components/ui/textarea.",
+      "max": 2
+    },
+    {
+      "id": "native-confirm",
+      "root": "apps/electron/src/renderer/src",
+      "extensions": [".ts", ".tsx"],
+      "pattern": "\\bconfirm\\s*\\(",
+      "fix": "Use components/ui/alert-dialog.",
+      "max": 1
+    },
+    {
+      "id": "legacy-font",
+      "root": "apps/electron/src/renderer/src",
+      "extensions": [".ts", ".tsx"],
+      "pattern": "Instrument Serif|DM Sans",
+      "fix": "Use Space Grotesk, Urbanist and JetBrains Mono.",
+      "max": 0
+    }
+  ]
+}

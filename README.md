@@ -1,24 +1,39 @@
 # Openstyle Design System
 
-> Shared, tool-agnostic, agent-friendly Design System & Living UI Kit for the **Openstyle** product family (**Openstyle Desktop**, **Openstyle Mobile**, and future apps).
+The one canonical design system of **Openstyle Desktop**, **Openstyle Mobile** and **Turnstyle**.
 
-**Live Interactive UI Kit:** https://maheidem.github.io/openstyle-design-system/
+**Live UI Kit:** https://maheidem.github.io/openstyle-design-system/
 
-## Structure
+## What is where
 
-- `tokens/tokens.json` — Canonical design tokens in **W3C DTCG `2025.10`** format (`$value`, `$type`, `$description`), shared across platforms (Light & Dark).
-- `components/mobile.json` — Component manifest & state matrices for **Openstyle Mobile** (Android Jetpack Compose). *(Desktop manifest `components/desktop.json` planned next.)*
-- `icons/mobile.json` — Curated Material Outlined icon registry and standard size scale.
-- `fonts/` — Bundled variable fonts (**Space Grotesk**, **Urbanist**, **JetBrains Mono**).
-- `DESIGN.md` — Cross-agent design contract (Antigravity/Gemini, Claude Code, Pi, Codex).
-- `scripts/build.mjs` — Zero-dependency compiler that generates `dist/index.html` and copies assets for GitHub Pages.
+| Path | Content |
+|---|---|
+| `DESIGN.md` | The rules: philosophy, color fences, anti-patterns, what each app may change |
+| `tokens/tokens.json` | Color (light and dark), type, spacing, radius. W3C DTCG `2025.10` |
+| `components/<app>.json` | Components of each app, with states and constraints |
+| `icons/<app>.json` | Approved icons of each app |
+| `consumers/<app>.json` | Where the app is, which of its colors is which token, and the rules that its code must pass |
+| `fonts/` | Space Grotesk, Urbanist, JetBrains Mono |
+| `docs/STATUS.md` | Adoption of each app, known deviations, open decisions |
+| `AGENTS.md` | How to change the system and how to review an app |
 
-## Build locally
+`dist/` is generated. The apps keep a copy of the tokens (`design-system.tokens.json`); that copy is never the source.
+
+## Commands
+
+Node 22 or later. There are no dependencies to install.
 
 ```bash
-node scripts/build.mjs
-open dist/index.html
+npm run validate          # tokens, contrast, contracts and bindings of this repo
+npm test                  # tests of the checker
+npm run check             # the code of the three apps against the system
+npm run check desktop -- --path ../openstyle-ds-adoption   # one app at another path
+npm run build             # dist/index.html and dist/targets/web/tokens.css
 ```
+
+`check` reads the app folders next to this one and never writes to them. It fails on a new deviation. It lists the known ones.
+
+A push to `main` runs `validate` and the tests, then publishes the UI Kit.
 
 ## License
 

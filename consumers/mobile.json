@@ -1,0 +1,91 @@
+{
+  "app": "Openstyle Mobile",
+  "platform": "android-compose",
+  "path": "../openstyle-mobile",
+  "contract": {
+    "components": "components/mobile.json",
+    "icons": "icons/mobile.json"
+  },
+  "palette": {
+    "format": "kotlin",
+    "files": ["app/src/main/java/com/openstyle/mobile/ui/theme/Color.kt"],
+    "bindings": {
+      "background": "color.neutral.background",
+      "foreground": "color.neutral.foreground",
+      "card": "color.neutral.surface",
+      "primary": "color.neutral.foreground",
+      "primaryForeground": "color.neutral.primaryForeground",
+      "secondary": "color.neutral.secondary",
+      "muted": "color.neutral.secondary",
+      "mutedForeground": "color.neutral.mutedForeground",
+      "border": "color.neutral.border",
+      "input": "color.neutral.border",
+      "ring": "color.focus.ring",
+      "accentPassiveBg": "color.focus.wash",
+      "accentPassiveInk": "color.focus.ink",
+      "accentPassiveBorder": "color.focus.border",
+      "brandCoral": "color.live.brandCoral",
+      "live": "color.live.signal",
+      "liveTint": "color.live.tint",
+      "liveBorder": "color.live.border",
+      "destructive": "color.feedback.destructive",
+      "starAccent": "color.feedback.starAccent",
+      "darkCapsuleBg": "color.neutral.darkCapsuleBg",
+      "darkCapsuleInk": "color.neutral.darkCapsuleInk",
+      "speaker1": "color.speaker.speaker1",
+      "speaker2": "color.speaker.speaker2",
+      "speaker3": "color.speaker.speaker3",
+      "speaker4": "color.speaker.speaker4"
+    },
+    "knownDrift": {},
+    "local": {
+      "liveForeground": "Ink on a solid coral fill. The Coral Fence bans that fill, so it has no token."
+    }
+  },
+  "rules": [
+    {
+      "id": "raw-hex-color",
+      "root": "app/src/main/java/com/openstyle/mobile/ui/screens",
+      "extensions": [".kt"],
+      "pattern": "\\bColor\\(0x[0-9A-Fa-f]+",
+      "fix": "Use OpenstyleTheme.colors.*.",
+      "max": 0
+    },
+    {
+      "id": "coral-button",
+      "root": "app/src/main/java/com/openstyle/mobile/ui/screens",
+      "extensions": [".kt"],
+      "pattern": "\\bEditorialButtonStyle\\.LIVE\\b",
+      "fix": "Use EditorialButtonStyle.PRIMARY with a coral dot or square icon.",
+      "max": 0
+    },
+    {
+      "id": "biblioteca-back-label",
+      "root": "app/src/main/java/com/openstyle/mobile/ui/screens",
+      "extensions": [".kt"],
+      "pattern": "\"BIBLIOTECA\"",
+      "fix": "Use the 48dp Back icon with a contentDescription.",
+      "max": 0
+    },
+    {
+      "id": "wrong-star-icon",
+      "root": "app/src/main/java/com/openstyle/mobile/ui",
+      "extensions": [".kt"],
+      "pattern": "\\bIcons\\.Outlined\\.StarBorder\\b",
+      "fix": "Use Icons.Rounded.StarOutline.",
+      "max": 0
+    },
+    {
+      "id": "animate-to-transparent",
+      "root": "app/src/main/java/com/openstyle/mobile/ui",
+      "extensions": [".kt"],
+      "pattern": "animateColorAsState",
+      "near": {
+        "pattern": "Color\\.Transparent",
+        "lines": 6
+      },
+      "fix": "Animate the alpha: color.copy(alpha = a).",
+      "max": 0
+    }
+  ]
+}

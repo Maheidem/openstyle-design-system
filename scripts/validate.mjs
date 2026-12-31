@@ -3,37 +3,18 @@
  * Deterministic Design System Validator (cross-agent / zero dependencies):
  *  1. Validates W3C DTCG 2025.10 schema ($type, $value, $description) on tokens/tokens.json
  *  2. Computes WCAG 2.1 contrast ratios for all canonical Light & Dark pairs
- *  3. Validates integrity of components/mobile.json and icons/mobile.json
+ *  3. Validates the component and icon contract of each app in consumers/
+ *  4. Validates that each color binding in consumers/ points to a color token
  */
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const repoRoot = path.resolve(__dirname, "..");
+import { consumerIds, contrastRatio, readJson, tokenAt } from "./lib.mjs";
 
 const errors = [];
-const warnings = [];
 
 function fail(code, msg, fix) {
   errors.push(`[${code}] ${msg}${fix ? `\n    Fix: ${fix}` : ""}`);
 }
 
-const tokensPath = path.join(repoRoot, "tokens/tokens.json");
-const componentsPath = path.join(repoRoot, "components/mobile.json");
-const desktopComponentsPath = path.join(repoRoot, "components/desktop.json");
-const iconsPath = path.join(repoRoot, "icons/mobile.json");
-const desktopIconsPath = path.join(repoRoot, "icons/desktop.json");
-
-const tokens = JSON.parse(fs.readFileSync(tokensPath, "utf8"));
-const components = JSON.parse(fs.readFileSync(componentsPath, "utf8"));
-const desktopComponents = fs.existsSync(desktopComponentsPath)
-  ? JSON.parse(fs.readFileSync(desktopComponentsPath, "utf8"))
-  : null;
-const icons = JSON.parse(fs.readFileSync(iconsPath, "utf8"));
-const desktopIcons = fs.existsSync(desktopIconsPath)
-  ? JSON.parse(fs.readFileSync(desktopIconsPath, "utf8"))
-  : null;
+const tokens = readJson("tokens/tokens.json");
 
 // 1. Recursive W3C DTCG leaf validator
 let leafCount = 0;
@@ -73,30 +54,6 @@ if (leafCount < 20) {
 }
 
 // 2. WCAG 2.1 Contrast Ratio verification (Light & Dark)
-function hexToRgb(hex) {
-  const m = /^#([0-9A-Fa-f]{6})$/.exec(hex);
-  if (!m) return null;
-  const n = parseInt(m[1], 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-}
-function relLuminance([r, g, b]) {
-  const toLinear = (c) => {
-    const s = c / 255;
-    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
-  };
-  return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
-}
-function contrastRatio(hex1, hex2) {
-  const rgb1 = hexToRgb(hex1);
-  const rgb2 = hexToRgb(hex2);
-  if (!rgb1 || !rgb2) return null;
-  const l1 = relLuminance(rgb1);
-  const l2 = relLuminance(rgb2);
-  const lighter = Math.max(l1, l2);
-  const darker = Math.min(l1, l2);
-  return (lighter + 0.05) / (darker + 0.05);
-}
-
 const c = tokens.color;
 const getMode = (tok, mode) => (mode === "light" ? tok.$value : tok.$extensions.openstyle.dark);
 
@@ -112,6 +69,8 @@ const contrastChecks = [
   { name: "live.signal on surface", fg: c.live.signal, bg: c.neutral.surface, min: 4.5 },
   { name: "feedback.destructive on surface", fg: c.feedback.destructive, bg: c.neutral.surface, min: 4.5 },
   { name: "feedback.success on surface", fg: c.feedback.success, bg: c.neutral.surface, min: 4.5 },
+  { name: "feedback.warning on surface", fg: c.feedback.warning, bg: c.neutral.surface, min: 4.5 },
+  ...Object.entries(c.speaker).map(([name, fg]) => ({ name: `${name} on surface`, fg, bg: c.neutral.surface, min: 4.5 })),
 ];
 
 for (const mode of ["light", "dark"]) {
@@ -131,60 +90,45 @@ for (const mode of ["light", "dark"]) {
   }
 }
 
-// 3. Component & Icon manifest integrity
-const compIds = new Set();
-for (const comp of components.components || []) {
-  if (!comp.id || !comp.name || !comp.composeName || !Array.isArray(comp.constraints) || comp.constraints.length === 0) {
-    fail("COMP-001", `Component '${comp.id || comp.name}' is missing required fields (id, name, composeName, constraints).`);
+// 3. Component and icon contracts, and 4. color bindings, of each app
+const nativeField = {
+  "electron-web": { component: "reactName", icon: "lucide" },
+  "android-compose": { component: "composeName", icon: "compose" },
+  "macos-swiftui": { component: "swiftName", icon: "sfSymbol" },
+};
+const counts = [];
+for (const id of consumerIds()) {
+  const consumer = readJson(`consumers/${id}.json`);
+  const native = nativeField[consumer.platform];
+  if (!native) {
+    fail("APP-001", `consumers/${id}.json has the unknown platform '${consumer.platform}'.`, `Use one of: ${Object.keys(nativeField).join(", ")}.`);
+    continue;
   }
-  if (compIds.has(comp.id)) {
-    fail("COMP-002", `Duplicate component id '${comp.id}' in components/mobile.json.`);
+  const seen = new Set();
+  const once = (kind, file, key) => {
+    if (seen.has(`${kind}:${key}`)) fail("APP-003", `Duplicate ${kind} id '${key}' in ${file}.`);
+    seen.add(`${kind}:${key}`);
+  };
+  const { components } = readJson(consumer.contract.components);
+  for (const comp of components) {
+    if (!comp.id || !comp.name || !comp.description || !comp[native.component] || !comp.constraints?.length) {
+      fail("COMP-001", `Component '${comp.id || comp.name}' in ${consumer.contract.components} needs id, name, description, ${native.component} and constraints.`);
+    }
+    once("component", consumer.contract.components, comp.id);
   }
-  compIds.add(comp.id);
-}
-if (compIds.size < 6) {
-  fail("COMP-003", `Expected >= 6 components in components/mobile.json, found ${compIds.size}.`);
-}
-
-const iconIds = new Set();
-for (const cat of icons.categories || []) {
-  for (const ic of cat.icons || []) {
-    if (!ic.id || !ic.compose || !ic.size) {
-      fail("ICON-001", `Icon entry in '${cat.name}' is missing id, compose, or size.`);
+  const icons = readJson(consumer.contract.icons).categories.flatMap((cat) => cat.icons);
+  for (const ic of icons) {
+    if (!ic.id || !ic[native.icon] || !ic.size || !ic.usage) {
+      fail("ICON-001", `Icon '${ic.id}' in ${consumer.contract.icons} needs id, ${native.icon}, size and usage.`);
     }
-    if (iconIds.has(ic.id)) {
-      fail("ICON-002", `Duplicate icon id '${ic.id}' in icons/mobile.json.`);
-    }
-    iconIds.add(ic.id);
+    once("icon", consumer.contract.icons, ic.id);
   }
-}
-
-const desktopCompIds = new Set();
-if (desktopComponents) {
-  for (const comp of desktopComponents.components || []) {
-    if (!comp.id || !comp.name || !comp.reactName || !Array.isArray(comp.constraints) || comp.constraints.length === 0) {
-      fail("DCOMP-001", `Desktop component '${comp.id || comp.name}' is missing required fields (id, name, reactName, constraints).`);
-    }
-    if (desktopCompIds.has(comp.id)) {
-      fail("DCOMP-002", `Duplicate desktop component id '${comp.id}' in components/desktop.json.`);
-    }
-    desktopCompIds.add(comp.id);
-  }
-}
-
-const desktopIconIds = new Set();
-if (desktopIcons) {
-  for (const cat of desktopIcons.categories || []) {
-    for (const ic of cat.icons || []) {
-      if (!ic.id || !ic.lucide || !ic.size) {
-        fail("DICON-001", `Desktop icon entry in '${cat.name}' is missing id, lucide, or size.`);
-      }
-      if (desktopIconIds.has(ic.id)) {
-        fail("DICON-002", `Duplicate desktop icon id '${ic.id}' in icons/desktop.json.`);
-      }
-      desktopIconIds.add(ic.id);
+  for (const [name, ref] of Object.entries(consumer.palette.bindings)) {
+    if (tokenAt(tokens, ref)?.$type !== "color") {
+      fail("BIND-001", `consumers/${id}.json binds '${name}' to '${ref}', which is not a color token.`);
     }
   }
+  counts.push(`${id} ${components.length} components + ${icons.length} icons`);
 }
 
 if (errors.length > 0) {
@@ -194,8 +138,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `✓ Openstyle Design System valid: ${leafCount} DTCG tokens, ${contrastChecks.length * 2} WCAG Light/Dark contrast checks passed, ${compIds.size} mobile + ${desktopCompIds.size} desktop components, ${iconIds.size} mobile + ${desktopIconIds.size} desktop icons.`,
+  `✓ Openstyle Design System valid: ${leafCount} DTCG tokens, ${contrastChecks.length * 2} WCAG Light/Dark contrast checks passed, ${counts.join(", ")}.`,
 );
-if (warnings.length > 0) {
-  for (const w of warnings) console.warn(`  ! ${w}`);
-}

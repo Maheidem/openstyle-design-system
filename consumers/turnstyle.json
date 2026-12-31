@@ -1,0 +1,64 @@
+{
+  "app": "Turnstyle",
+  "platform": "macos-swiftui",
+  "path": "../local-ai-chat",
+  "contract": {
+    "components": "components/turnstyle.json",
+    "icons": "icons/turnstyle.json"
+  },
+  "palette": {
+    "format": "swift",
+    "files": ["app/Sources/App/Theme.swift"],
+    "bindings": {
+      "window": "color.neutral.surface",
+      "bar": "color.neutral.surface",
+      "side": "color.neutral.background",
+      "code": "color.neutral.background",
+      "text": "color.neutral.foreground",
+      "text2": "color.neutral.mutedForeground",
+      "accent": "color.neutral.foreground",
+      "onAccent": "color.neutral.primaryForeground",
+      "link": "color.focus.ink",
+      "focus": "color.focus.ring",
+      "coral": "color.live.brandCoral",
+      "ok": "color.feedback.success",
+      "warn": "color.feedback.warning",
+      "err": "color.feedback.destructive"
+    },
+    "knownDrift": {},
+    "local": {
+      "field": "Text field. Dark value is one step above the surface.",
+      "pop": "Floating panel. Dark value is one step above the surface.",
+      "dotOn": "Server is on. Not color.feedback.success: see docs/STATUS.md.",
+      "dotOff": "Server is off. Not color.neutral.mutedForeground: see docs/STATUS.md."
+    }
+  },
+  "rules": [
+    {
+      "id": "raw-color",
+      "root": "app/Sources",
+      "extensions": [".swift"],
+      "exclude": ["Generated/", "App/Theme.swift"],
+      "pattern": "\\bhex\\(0x|NSColor\\((?:srgb)?[rR]ed|Color\\(red|Color\\.(?:red|blue|green|orange|yellow|purple|pink|accentColor)\\b",
+      "fix": "Add the color to Theme.swift and bind it to a token.",
+      "max": 0
+    },
+    {
+      "id": "coral-progress",
+      "root": "app/Sources",
+      "extensions": [".swift"],
+      "exclude": ["App/Theme.swift", "Kit/Mark.swift", "Kit/Kit.swift"],
+      "pattern": "Color\\.coral|Theme\\.coral",
+      "fix": "Coral is only for the mark. A progress bar uses the Blue Fence (Color.focus).",
+      "max": 1
+    },
+    {
+      "id": "foreign-font",
+      "root": "app/Sources",
+      "extensions": [".swift"],
+      "pattern": "\\.custom\\(\"(?!Space Grotesk\")",
+      "fix": "Titles use Space Grotesk. All other text uses the system font.",
+      "max": 0
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+# Openstyle Design System: guide for agents
+
+This repo is the source of truth for the UI of Openstyle Desktop, Openstyle Mobile and Turnstyle. Read `DESIGN.md` for the rules and `docs/STATUS.md` for the open deviations.
+
+## Change the system
+
+1. Change it here first, then in the app. Never the other way.
+2. Edit `tokens/`, `components/<app>.json` or `icons/<app>.json`. Give each token a `$description` that says when to use it and when not.
+3. Run `npm run validate && npm test && npm run build`. Look at `dist/index.html` in light and dark.
+4. Run `npm run check`.
+5. After a push, tell the owner of each app that must sync. Openstyle Mobile: `./scripts/sync-design-system.sh`. Openstyle Desktop, after its branch merges: `pnpm ds:sync`. Turnstyle has no copy: change `app/Sources/App/Theme.swift` by hand.
+
+A change of `tokens/tokens.json` stops the commits of Openstyle Mobile until it syncs, because its pre-commit hook compares the two files. Put token changes together.
+
+## Review the UI of an app
+
+1. Run `npm run check <app>`, with `-- --path DIR` for a worktree.
+2. Compare the change with `components/<app>.json` and the fences in `DESIGN.md`. The check finds colors and banned patterns. It does not see layout, states or meaning.
+3. Look at the real screen, light and dark.
+4. Answer: approved, or a list of deviations with file, line, rule and fix.
+
+## Deviations
+
+- `knownDrift` and `max` in `consumers/<app>.json` hold the deviations that exist today. They only go down. When the check prints `↓`, lower the number.
+- To raise one, or to add a name to `palette.local`, write the reason. Marcos decides when it changes the look of an app.

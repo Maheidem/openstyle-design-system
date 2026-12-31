@@ -1,0 +1,49 @@
+{
+  "meta": {
+    "pack": "SF Symbols (Turnstyle, macOS)",
+    "sizes": { "sm": "12pt (small icon buttons)", "md": "14pt (28pt icon buttons)" },
+    "standardizationNote": "One symbol has one meaning. Copy is square.on.square, Close and Remove are xmark, a list row is removed with minus."
+  },
+  "categories": [
+    {
+      "name": "Navigation",
+      "icons": [
+        { "id": "sidebar", "sfSymbol": "sidebar.left", "size": "14pt", "usage": "Show or hide the sidebar" },
+        { "id": "search", "sfSymbol": "magnifyingglass", "size": "12pt", "usage": "Search field" },
+        { "id": "clear_search", "sfSymbol": "xmark.circle.fill", "size": "12pt", "usage": "Clear the search" },
+        { "id": "close", "sfSymbol": "xmark", "size": "12pt", "usage": "Close, or remove an attachment" },
+        { "id": "chevron_up", "sfSymbol": "chevron.up", "size": "12pt", "usage": "Move up" },
+        { "id": "chevron_down", "sfSymbol": "chevron.down", "size": "12pt", "usage": "Open a menu or a section, move down" },
+        { "id": "choose", "sfSymbol": "chevron.up.chevron.down", "size": "12pt", "usage": "Field that opens a list of choices" }
+      ]
+    },
+    {
+      "name": "Actions",
+      "icons": [
+        { "id": "new_chat", "sfSymbol": "square.and.pencil", "size": "14pt", "usage": "New chat" },
+        { "id": "add", "sfSymbol": "plus", "size": "14pt", "usage": "Attach or add" },
+        { "id": "remove", "sfSymbol": "minus", "size": "12pt", "usage": "Remove a row" },
+        { "id": "edit", "sfSymbol": "pencil", "size": "12pt", "usage": "Edit a message" },
+        { "id": "copy", "sfSymbol": "square.on.square", "size": "12pt", "usage": "Copy a message or an answer" },
+        { "id": "regenerate", "sfSymbol": "arrow.clockwise", "size": "12pt", "usage": "Regenerate or try again" },
+        { "id": "raw_text", "sfSymbol": "text.alignleft", "size": "12pt", "usage": "Show the raw text" },
+        { "id": "payload", "sfSymbol": "curlybraces", "size": "12pt", "usage": "Show the payload sent or received" },
+        { "id": "tune", "sfSymbol": "slider.horizontal.3", "size": "14pt", "usage": "Settings of a chat or a model" }
+      ]
+    },
+    {
+      "name": "Meaning",
+      "icons": [
+        { "id": "thinking", "sfSymbol": "brain", "size": "12pt", "usage": "Thinking of the model" },
+        { "id": "tool", "sfSymbol": "wrench.adjustable", "size": "12pt", "usage": "Tool call" },
+        { "id": "question", "sfSymbol": "questionmark.bubble", "size": "12pt", "usage": "Question from the model" },
+        { "id": "problem", "sfSymbol": "exclamationmark.triangle", "size": "13pt", "usage": "Warning or error, with words" },
+        { "id": "selected", "sfSymbol": "checkmark", "size": "11pt", "usage": "Item that is on" },
+        { "id": "done", "sfSymbol": "checkmark.circle", "size": "12pt", "usage": "Step that is done" },
+        { "id": "web", "sfSymbol": "globe", "size": "12pt", "usage": "Web page or web search" },
+        { "id": "link", "sfSymbol": "link", "size": "12pt", "usage": "Link" },
+        { "id": "person", "sfSymbol": "person", "size": "12pt", "usage": "The user" }
+      ]
+    }
+  ]
+}
