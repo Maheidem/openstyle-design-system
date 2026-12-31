@@ -244,7 +244,9 @@ private final class Screen { var calls = 0 }
     window.isReleasedWhenClosed = false
     window.contentView = host
     window.orderFrontRegardless()
-    try await Task.sleep(for: .seconds(1.2))
+    // Other tests use the main thread too, so on a slow machine the end comes late. Then wait more, to find a second end.
+    for _ in 0 ..< 150 where ends.isEmpty { try await Task.sleep(for: .seconds(0.1)) }
+    try await Task.sleep(for: .seconds(1))
     window.orderOut(nil)
     #expect(ends.count == 1 && ends[0] >= 0.56, "\(ends)")
 }
