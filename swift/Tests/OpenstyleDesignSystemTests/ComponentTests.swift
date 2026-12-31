@@ -351,3 +351,50 @@ private final class Screen { var calls = 0 }
         #expect(voiceOverButtons(OSVoicePill(phase: phase, texts: texts, onCancel: {}, onEnd: {})) == found, "\(phase)")
     }
 }
+
+// MARK: Page below a modal
+
+private final class KeyWindow: NSWindow { override var canBecomeKey: Bool { true } }
+
+@MainActor private func views<V: NSView>(_ type: V.Type, in view: NSView) -> [V] { ((view as? V).map { [$0] } ?? []) + view.subviews.flatMap { views(type, in: $0) } }
+
+@MainActor @Test func aModalBlocksThePageButKeepsItsScrollBar() throws {
+    var width: CGFloat = 0, pressed = 0
+    func page(_ shown: Bool) -> some View {
+        OSPage {
+            VStack {
+                OSTextField("Below", text: .constant("below"))
+                OSButton("Below") { pressed += 1 }.keyboardShortcut("j")
+                Color.clear.frame(height: 3000)
+            }
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        }
+        .osModal(isPresented: .constant(shown)) { OSTextField("Above", text: .constant("above")) }
+        .frame(width: 600, height: 400)
+    }
+    let host = NSHostingView(rootView: page(false))
+    let window = KeyWindow(contentRect: NSRect(x: 0, y: 0, width: 600, height: 400), styleMask: .titled, backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    window.contentView = host
+    window.makeKeyAndOrderFront(nil)
+    defer { window.orderOut(nil) }
+    let key = try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .command, timestamp: 0, windowNumber: window.windowNumber, context: nil, characters: "j", charactersIgnoringModifiers: "j", isARepeat: false, keyCode: 38))
+    func settle() { RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.8)) }
+
+    settle()
+    let scroll = try #require(views(NSScrollView.self, in: host).first)
+    #expect(scroll.hasVerticalScroller)
+    let before = width
+    _ = window.performKeyEquivalent(with: key)
+    #expect(pressed == 1)
+
+    host.rootView = page(true)
+    settle()
+    #expect(scroll.hasVerticalScroller)
+    #expect(width == before)
+    _ = window.performKeyEquivalent(with: key)
+    #expect(pressed == 1, "the page below is blocked")
+    let fields = views(NSTextField.self, in: host)
+    #expect(fields.first { $0.stringValue == "below" }?.isEnabled == false)
+    #expect(fields.first { $0.stringValue == "above" }?.isEnabled == true)
+}
