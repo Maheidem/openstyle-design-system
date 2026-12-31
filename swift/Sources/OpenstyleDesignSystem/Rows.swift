@@ -163,7 +163,16 @@ public struct OSDisclosure<Trailing: View, Content: View>: View {
             .modifier(FocusRing(radius: OSRadius.md))
             .onHover { hover = $0 }
             // macOS says if it is open, in the language of the person.
-            .accessibilityRepresentation { DisclosureGroup([title, note].compactMap(\.self).joined(separator: ", "), isExpanded: $open) {} }
+            .accessibilityRepresentation {
+                DisclosureGroup(isExpanded: $open) {} label: {
+                    // Inside a representation, the group of SwiftUI refuses the press of VoiceOver. The button takes it, and the group says if it is open.
+                    Button { open.toggle() } label: {
+                        Text(title)
+                        if let note { Text(note) }
+                        trailing
+                    }
+                }
+            }
             if open {
                 Rectangle().fill(OSColor.Neutral.border).frame(height: OSSize.hairline)
                 content

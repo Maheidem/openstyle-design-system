@@ -786,7 +786,7 @@
       "constraints": [
         "Actions in OSRowActions show while the pointer or the keyboard is in the row. VoiceOver always finds them.",
         "Only one kind of selection in a list: the blue wash with a check.",
-        "OSDisclosure is a row that opens. Its trailing part is text or badges, and no control: the full row is one button."
+        "OSDisclosure is a row that opens. Its trailing part is text or badges, and no control: the full row is one button. VoiceOver reads all of it, says if it is open, and opens it."
       ]
     },
     {
