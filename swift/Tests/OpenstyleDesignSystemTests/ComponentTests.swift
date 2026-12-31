@@ -275,3 +275,79 @@ private final class Screen { var calls = 0 }
     #expect([0, 1, 25, 26, 100].map { OSHeatmap.level($0, max: 100) } == [0, 1, 1, 2, 4])
     #expect(OSHeatmap.level(0, max: 0) == 0)
 }
+
+// MARK: Menu bar
+
+@MainActor private func pixels(_ state: OSMark.MenuBarState, scale: Int = 1) throws -> NSBitmapImageRep {
+    let side = 18 * scale
+    let bitmap = try #require(NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: side, pixelsHigh: side, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+    bitmap.size = NSSize(width: 18, height: 18)
+    NSGraphicsContext.saveGraphicsState()
+    defer { NSGraphicsContext.restoreGraphicsState() }
+    NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: bitmap)
+    OSMark.menuBarImage(state).draw(in: NSRect(x: 0, y: 0, width: 18, height: 18))
+    return bitmap
+}
+
+@MainActor @Test(arguments: OSMark.MenuBarState.allCases) func menuBarImageIsATemplateExceptWhenItRecords(_ state: OSMark.MenuBarState) throws {
+    let image = OSMark.menuBarImage(state)
+    #expect(image.size == NSSize(width: 18, height: 18))
+    #expect(image.isTemplate == (state != .recording))
+    // The center bar is solid in each state. Only the live state has a color.
+    let ink = try #require(pixels(state, scale: 2).colorAt(x: 18, y: 18))
+    #expect(ink.alphaComponent > 0.9)
+    #expect((ink.redComponent - ink.blueComponent > 0.3) == (state == .recording))
+}
+
+@MainActor @Test func menuBarMarkIsFiveSharpBarsWithTheHighestInTheCenter() throws {
+    #expect(OSMark.menuBarImage().isTemplate)
+    let bitmap = try pixels(.idle)
+    // On a 1x display the middle row is only full or empty pixels.
+    let row = (0 ..< 18).map { bitmap.colorAt(x: $0, y: 9)?.alphaComponent ?? 0 }
+    #expect(row.map { $0 > 0.99 ? "#" : $0 < 0.01 ? "." : "?" }.joined() == "..##.##.##.##.##..")
+    let heights = [2, 5, 8, 11, 14].map { x in (0 ..< 18).filter { (bitmap.colorAt(x: x, y: $0)?.alphaComponent ?? 0) > 0.3 }.count }
+    #expect(heights == [6, 10, 14, 10, 6])
+}
+
+@MainActor @Test func menuBarStatesHaveDifferentShapes() throws {
+    let shapes = try [OSMark.MenuBarState.idle, .busy, .update].map { state in
+        let bitmap = try pixels(state)
+        return (0 ..< 324).map { (bitmap.colorAt(x: $0 % 18, y: $0 / 18)?.alphaComponent ?? 0) > 0.5 }
+    }
+    #expect(Set(shapes).count == 3)
+}
+
+// MARK: VoiceOver
+
+/// The names of the buttons that VoiceOver finds in a view, without the pointer.
+@MainActor private func voiceOverButtons(_ view: some View) -> [String] {
+    // SwiftUI makes its elements only for an app that VoiceOver looks at.
+    NSApplication.shared.accessibilitySetValue(true, forAttribute: NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface"))
+    let host = NSHostingView(rootView: view.frame(width: 400))
+    host.frame = NSRect(origin: .zero, size: host.fittingSize)
+    let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    window.contentView = host
+    host.layoutSubtreeIfNeeded()
+    RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.3))
+    // The elements of SwiftUI have the methods, but they do not declare the protocol.
+    func names(_ element: AnyObject) -> [String] {
+        let name = Selector(("accessibilityLabel"))
+        let label = element.responds(to: name) ? element.perform(name)?.takeUnretainedValue() : nil
+        let own = element.accessibilityRole?() == .button ? [(label as? NSAttributedString)?.string ?? label as? String ?? ""] : []
+        return own + ((element.accessibilityChildren?() ?? nil) ?? []).flatMap { names($0 as AnyObject) }
+    }
+    return names(host)
+}
+
+@MainActor @Test func voiceOverFindsTheActionsOfARowWithoutThePointer() {
+    #expect(voiceOverButtons(OSRow("Termo") { EmptyView() } trailing: { OSRowActions { OSIconButton("Editar", symbol: .edit) {}; OSIconButton("Excluir", symbol: .trash) {} } }) == ["Editar", "Excluir"])
+    #expect(voiceOverButtons(OSEntryCard(time: "10:24", text: "Texto", actions: { OSCopyButton("Copiar", done: "Copiado") {} })) == ["Copiar"])
+}
+
+@MainActor @Test func voiceOverFindsTheCancelOfThePillOnlyWhileItCanCancel() {
+    let texts = OSVoicePill.Texts(listening: "Gravando", silent: "", transcribing: "Transcrevendo", delivered: "Pronto", cancel: "Cancelar", dismiss: "", retry: "")
+    for (phase, found) in [(OSVoicePillPhase.listening, ["Cancelar"]), (.transcribing, ["Cancelar"]), (.delivered, [])] {
+        #expect(voiceOverButtons(OSVoicePill(phase: phase, texts: texts, onCancel: {}, onEnd: {})) == found, "\(phase)")
+    }
+}

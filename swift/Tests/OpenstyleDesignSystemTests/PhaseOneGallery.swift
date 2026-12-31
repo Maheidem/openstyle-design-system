@@ -141,3 +141,20 @@ private struct PhaseOne: View {
 @MainActor @Test(arguments: [false, true]) func phaseOneGallery(dark: Bool) throws {
     try draw(PhaseOne(), dark: dark, name: "phase1")
 }
+
+/// The icon of the menu bar at its size and enlarged, in the ink that macOS gives to a template.
+@MainActor @Test(arguments: [false, true]) func menuBarGallery(dark: Bool) throws {
+    let view = VStack(spacing: OSSpace.space4) {
+        ForEach([CGFloat(1), 6], id: \.self) { scale in
+            HStack(spacing: OSSpace.space4) {
+                ForEach(OSMark.MenuBarState.allCases, id: \.self) { state in
+                    Image(nsImage: OSMark.menuBarImage(state)).resizable().frame(width: 18 * scale, height: 18 * scale)
+                }
+            }
+        }
+    }
+    .foregroundStyle(OSColor.Neutral.foreground)
+    .padding(OSSpace.space4)
+    .background(OSColor.Neutral.surface)
+    try draw(view, dark: dark, name: "menu-bar")
+}

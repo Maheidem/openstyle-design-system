@@ -1,6 +1,6 @@
 {
   "meta": {
-    "pack": "SF Symbols 6 + 4 custom vectors (Openstyle Desktop native, macOS 15)",
+    "pack": "SF Symbols 6 + 5 custom vectors (Openstyle Desktop native, macOS 15)",
     "sizes": { "sm": "12pt (desktop.iconSm)", "md": "14pt (desktop.iconMd)", "lg": "18pt (desktop.iconLg)" },
     "standardizationNote": "Closed catalogue. One symbol has one meaning, and a meaning that Turnstyle also has uses the same symbol. A custom vector needs a reason and the approval of openstyle-designsystem-keeper. The lucide field is the icon of the Electron app: the difference is approved."
   },
@@ -102,6 +102,7 @@
       "name": "Custom Vectors",
       "icons": [
         { "id": "brand_mark", "vector": "OSMark", "size": "24pt", "usage": "Openstyle mark: five bars with the coral peak", "lucide": "none", "reason": "It is the brand. No symbol has this shape." },
+        { "id": "menu_bar_mark", "vector": "OSMark", "size": "18pt", "usage": "Status item of the menu bar, OSMark.menuBarImage: the five bars without the tile. A ring means that a job runs, a dot that an update is ready, coral that the microphone records", "lucide": "none", "reason": "It is the brand at the size of the menu bar. The bars are on whole points, so that they are sharp on a 1x display." },
         { "id": "live_equalizer", "vector": "OSEqualizer", "size": "20pt", "usage": "Audio is recorded now", "lucide": "none", "reason": "The bars move with the live state in the coral of the fence. A symbol effect cannot do the five phases." },
         { "id": "spinner", "vector": "OSSpinner", "size": "14pt", "usage": "Work in progress with no known end", "lucide": "Loader2", "reason": "A symbol turns around the center of its text box and shakes. The ring turns around its own center." },
         { "id": "pill_check", "vector": "CheckShape", "size": "16pt", "usage": "The text of a dictation is delivered", "lucide": "none", "reason": "The line is drawn from its start to its end while the bars close. A symbol cannot do it at the times of the motion." }
