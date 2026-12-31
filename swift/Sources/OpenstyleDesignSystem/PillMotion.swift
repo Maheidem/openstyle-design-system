@@ -22,11 +22,13 @@ enum PillMotion {
 
     /// Work: one soft bump that goes from left to right, then a pause. Nil before the handover ends.
     static func sweep(_ bar: Int, _ time: Double) -> Double? {
-        let time = time - OSGeometry.pillSettle - OSGeometry.pillStill
-        guard time >= 0 else { return nil }
-        let pass = time.truncatingRemainder(dividingBy: OSGeometry.pillSweep + OSGeometry.pillSweepRest) / OSGeometry.pillSweep
+        // Double in each step: the compiler of macOS 15 does not mix it with CGFloat.
+        let sweep = Double(OSGeometry.pillSweep), rest = Double(OSGeometry.pillSweepRest)
+        let running = time - Double(OSGeometry.pillSettle) - Double(OSGeometry.pillStill)
+        guard running >= 0 else { return nil }
+        let pass = running.truncatingRemainder(dividingBy: sweep + rest) / sweep
         let distance = Double(bar) - (pass * Double(bars + 4) - 2)
-        return OSGeometry.pillSweepPeak * exp(-distance * distance / 3)
+        return Double(OSGeometry.pillSweepPeak) * exp(-distance * distance / 3)
     }
 
     /// Delivered: each bar closes in its place, in pairs, the outer pair first. The row never moves together.
