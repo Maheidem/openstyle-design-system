@@ -41,6 +41,8 @@
         { "id": "selected", "sfSymbol": "checkmark", "size": "11pt", "usage": "Item that is on" },
         { "id": "done", "sfSymbol": "checkmark.circle", "size": "12pt", "usage": "Step that is done" },
         { "id": "web", "sfSymbol": "globe", "size": "12pt", "usage": "Web page or web search" },
+        { "id": "image", "sfSymbol": "photo", "size": "12pt", "usage": "Attached image without a thumbnail" },
+        { "id": "document", "sfSymbol": "doc.text", "size": "12pt", "usage": "Attached document" },
         { "id": "link", "sfSymbol": "link", "size": "12pt", "usage": "Link" },
         { "id": "person", "sfSymbol": "person", "size": "12pt", "usage": "The user" }
       ]

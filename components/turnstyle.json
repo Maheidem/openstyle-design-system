@@ -83,6 +83,32 @@
       "swiftName": "Dot / Spinner",
       "description": "8pt dot for a server that is on or off, and a neutral spinner.",
       "constraints": ["Both are hidden from VoiceOver, so words next to them must give the state.", "The spinner is neutral and does not turn with Reduce Motion."]
+    },
+    {
+      "id": "drop-target",
+      "name": "Drop Target",
+      "category": "Overlays",
+      "swiftName": "DropZone",
+      "description": "Frame over the whole window while a file is over it: 2pt color.focus.ring line, the same color at 8% as fill, 6pt inset, and a 36pt label in the center.",
+      "sizes": ["main window (10pt radius)", "quick window (12pt radius, to follow the 16pt corner of the window)"],
+      "constraints": [
+        "Blue Fence: the drop target is the one active focus while the drag lasts. Never coral.",
+        "The label says what the drop does. Color alone is not enough.",
+        "It shows only for a file that the window can take, and clicks go through it."
+      ]
+    },
+    {
+      "id": "thumbnail",
+      "name": "Image Thumbnail",
+      "category": "Components",
+      "swiftName": "Thumb",
+      "description": "Small picture of an attached image. 10pt radius, 0.5pt line. A click opens the large picture in a popover.",
+      "sizes": ["message box (140 x 72pt at most)", "chat, one image (280 x 180pt at most)", "chat, several images (110pt high at most)", "quick window (84pt high at most)"],
+      "constraints": [
+        "Never larger than the image. Never narrower or lower than 44pt.",
+        "The file name is the VoiceOver label and the help text.",
+        "The remove button is only in the message box: 18pt ink circle, paper xmark, 24pt target."
+      ]
     }
   ]
 }
