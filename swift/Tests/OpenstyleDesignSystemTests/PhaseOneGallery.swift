@@ -298,3 +298,82 @@ private struct PhaseOne: View {
     }
     try draw(inspector.frame(width: 420).padding(OSSpace.space4).background(OSColor.Neutral.background), dark: dark, name: "meeting-inspector")
 }
+
+/// The components of Ask, search, people, folders and import.
+@MainActor @Test(arguments: [false, true]) func askGallery(dark: Bool) throws {
+    let cites = [
+        OSCite(id: "S1", title: "Weekly plan", kind: "Transcript", time: "12:34", snippet: "We move the launch to Friday, because the numbers for March are late."),
+        OSCite(id: "S2", title: "Product review", kind: "Summary", snippet: "The team agreed on the new price."),
+        OSCite(id: "S3", title: "Old meeting", kind: "Transcript", time: "01:00", removed: true),
+    ]
+    let answer = "The launch moves to **Friday** [S1], and the team agreed on the *new price* [S2].\n\n## What is still open\n\n1. The numbers for `March` [S3]\n2. The text for the page\n   - in Portuguese\n   - in English, see [the guide](https://example.com)\n\n> We move the launch to Friday.\n\n| Topic | Owner |\n|---|---|\n| Price | **Ana** |\n| Numbers | Søren |\n\n```\nlaunch = friday\n```"
+    let scope = OSSelect("Where", selection: .constant(0), options: [(0, "All meetings"), (1, "Work")])
+    func composer(_ text: String, busy: Bool = false, limit: Int = 2000) -> some View {
+        OSComposer(text: .constant(text), limit: limit, busy: busy, texts: .init(label: "Question", prompt: "Ask about your meetings", send: "Ask", stop: "Stop"), onSend: { _ in }, onStop: {}) { scope }
+    }
+    let page = HStack(alignment: .top, spacing: OSSpace.space5) {
+        VStack(spacing: OSSpace.space05) {
+            OSThreadRow("When is the launch, and who has the numbers?", selected: true, more: "Actions", action: {}) { OSMenuItem("Rename") {} }
+            OSThreadRow("Price", selected: false, more: "Actions", action: {}) { OSMenuItem("Rename") {} }
+            OSNameField("Name", name: "Decisions", save: "Save", cancel: "Cancel", onSave: { _ in }, onCancel: {})
+        }
+        .frame(width: 240)
+        VStack(alignment: .leading, spacing: OSSpace.space5) {
+            OSQuestion("When is the launch?")
+            OSAnswer("Openstyle", details: ["gemma-4-e2b", "1.2 s"]) {
+                OSAnswerText(answer, cites: cites) { _ in }
+                OSProposalCard("Rename the meeting", detail: "Weekly plan → Launch plan", symbol: .edit) { OSButton("Apply", kind: .primary, size: .xs) {}; OSButton("Dismiss", kind: .ghost, size: .xs) {} }
+                OSProposalCard("Add a tag", detail: "Weekly plan · +launch", symbol: .tag, status: "Done")
+                ForEach(cites) { OSSourceCard($0, open: "Open in the meeting", removed: "Deleted") { _ in } }
+            } actions: { OSButton("Copy", symbol: .copy, kind: .ghost, size: .xs) {}; OSButton("Ask again", symbol: .refresh, kind: .ghost, size: .xs) {} }
+            OSQuestion("And who has the numbers? I need them before the call with the client on Thursday morning.")
+            OSAnswer("Openstyle", status: "Reading 4 meetings") { OSAnswerText("Søren has them [S", cites: cites, streaming: true) { _ in } }
+            composer("", busy: true)
+            composer("This question is too long", limit: 20)
+        }
+    }
+    try draw(page.frame(width: 900).padding(OSSpace.space5).background(OSColor.Neutral.background), dark: dark, name: "ask")
+
+    let bubble = OSAskBubbleContent(scope: "In Work", close: "Close", onClose: {}) { composer("When is the launch?") } answer: {
+        OSQuestion("When is the launch?")
+        OSAnswer("Openstyle") { OSAnswerText("On **Friday** [S1]. The numbers for March are late.\n\n- Ana has the price [S2]\n- Søren has the numbers", cites: cites, compact: true) { _ in } }
+    } footer: { Text("Return asks, Escape closes").osText(.caption, OSColor.Neutral.mutedForeground); Spacer(); OSButton("Open in Ask", size: .sm) {} }
+    let small = OSAskBubbleContent(scope: "In all meetings", close: "Close", onClose: {}) { composer("") }
+    try draw(VStack(spacing: OSSpace.space8) { small; bubble }.padding(OSSpace.space8).background(OSColor.Neutral.background), dark: dark, name: "ask-bubble")
+
+    let ana = OSPerson(id: "a", name: "Ana Souza", details: ["12 meetings", "3h 20m"]), anna = OSPerson(id: "b", name: "Anna", details: ["2 meetings", "14m"])
+    let people = VStack(alignment: .leading, spacing: OSSpace.space5) {
+        OSPersonHeader(ana) { OSVoiceStrengthMark(.strong, label: "Strong") } actions: { OSIconButton("Rename", symbol: .edit) {}; OSButton("Merge", symbol: .merge, size: .sm) {} }
+        VStack(spacing: OSSpace.space05) {
+            OSPersonRow(ana, selected: true, action: {}) { OSVoiceStrengthMark(.strong, label: "Strong") }
+            OSPersonRow(OSPerson(id: "c", name: "Søren", details: ["5 meetings"]), selected: false, action: {}) { OSBadge("Me"); OSVoiceStrengthMark(.good, label: "Good") }
+            OSPersonRow(anna, selected: false, action: {}) { OSVoiceStrengthMark(.weak, label: "Weak") }
+        }
+        OSMergeForm(ana, anna, keep: .constant("a"), texts: .init(title: "Are they the same person?", note: "All meetings and voices go to one person. You cannot undo it.", merge: "Merge", cancel: "Cancel"), onMerge: { _, _ in }, onCancel: {}) { _ in OSIconButton("Play", symbol: .play, kind: .secondary, size: .md) {} }.osCard()
+    }
+    try draw(people.frame(width: 420).padding(OSSpace.space5).background(OSColor.Neutral.background), dark: dark, name: "people")
+
+    let sources = [OSItemSource(id: "1", title: "Weekly plan · 21 Dec"), OSItemSource(id: "2", title: "Product review · 19 Dec"), OSItemSource(id: "3", title: "A meeting with quite a long name")]
+    var over = OSDropZone("Drop a recording here", note: "MP3, M4A or WAV", extensions: ["mp3"], onDrop: { _ in }) { OSButton("Choose a file") {} }
+    over.over = true
+    let overview = VStack(alignment: .leading, spacing: OSSpace.space5) {
+        OSSection("Where it stands") { OSStanding(["The launch moves to Friday.", "The price is agreed, and the text for the page is still missing in Portuguese."], note: "Written on 21 Dec. 2 newer meetings are not in it.") } actions: { OSButton("Write again", symbol: .sparkles, size: .xs) {} }
+        OSSection("To do") {
+            OSList {
+                OSItemRow("Send the numbers for March to the client", details: ["Søren", "Friday"], sources: sources, done: .constant(false))
+                OSItemRow("Write the text for the page", sources: [sources[0]], done: .constant(true))
+                OSItemRow("The new price is valid from January", sources: [sources[1]], onOpen: { _ in }) { OSIconButton("Dismiss", symbol: .close, size: .xs) {} }
+            }
+        }
+        OSSection("Results") {
+            OSList {
+                OSSearchHit("Weekly plan", details: ["21 Dec", "12:34"], text: "So we said that we would look at it again after the holidays, but then the budget came and the launch moved to Friday.", query: "launch budget") {}
+                OSSearchHit("Product review", details: ["19 Dec", "Summary"], text: "The team agreed on the new price.", query: "cost") {}
+            }
+        }
+        OSDropZone("Drop a recording here", note: "MP3, M4A or WAV", extensions: ["mp3"], onDrop: { _ in }) { OSButton("Choose a file") {} }
+        over
+        OSDropZone("Reading the file", note: "interview.mp3", extensions: ["mp3"], busy: true, problem: "The last file had no sound.", onDrop: { _ in }) { OSButton("Choose a file") {} }
+    }
+    try draw(overview.frame(width: 640).padding(OSSpace.space5).background(OSColor.Neutral.background), dark: dark, name: "overview")
+}

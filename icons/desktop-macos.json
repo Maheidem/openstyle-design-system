@@ -81,6 +81,8 @@
         { "id": "terminal", "sfSymbol": "terminal", "size": "14pt", "usage": "Agent or command line", "lucide": "Terminal" },
         { "id": "key", "sfSymbol": "key", "size": "14pt", "usage": "API key", "lucide": "Key" },
         { "id": "sparkles", "sfSymbol": "sparkles", "size": "14pt", "usage": "Cleanup or summary made by a model", "lucide": "Sparkles" },
+        { "id": "send", "sfSymbol": "arrow.up", "size": "14pt", "usage": "Send a question", "lucide": "ArrowUp" },
+        { "id": "merge", "sfSymbol": "arrow.triangle.merge", "size": "14pt", "usage": "Make one person from two", "lucide": "GitMerge" },
         { "id": "star", "sfSymbol": "star", "size": "14pt", "usage": "Not a favorite", "lucide": "Star" },
         { "id": "star_on", "sfSymbol": "star.fill", "size": "14pt", "usage": "Favorite, in color.feedback.starAccent", "lucide": "Star" },
         { "id": "inbox", "sfSymbol": "tray", "size": "18pt", "usage": "Empty list", "lucide": "Inbox" },

@@ -119,6 +119,10 @@ public enum OSSymbol: String, CaseIterable, Sendable {
     case key = "key"
     /// Cleanup or summary made by a model
     case sparkles = "sparkles"
+    /// Send a question
+    case send = "arrow.up"
+    /// Make one person from two
+    case merge = "arrow.triangle.merge"
     /// Not a favorite
     case star = "star"
     /// Favorite, in color.feedback.starAccent
@@ -146,7 +150,7 @@ public enum OSSymbol: String, CaseIterable, Sendable {
 
     public var size: CGFloat {
         switch self {
-        case .home, .history, .meetings, .ask, .people, .vocabulary, .tone, .models, .settings, .help, .back, .forward, .more, .appWindow, .quit, .sidePanel, .mic, .pause, .importFile, .audioFile, .calendar, .calendarAdd, .soundOn, .soundOff, .add, .edit, .copy, .trash, .download, .refresh, .tune, .show, .hide, .keyboard, .export, .selectSeveral, .folder, .folderAdd, .inspect, .document, .language, .web, .server, .terminal, .key, .sparkles, .star, .starOn, .tutorial, .changes, .accessibility, .success, .warning, .info, .off: 14
+        case .home, .history, .meetings, .ask, .people, .vocabulary, .tone, .models, .settings, .help, .back, .forward, .more, .appWindow, .quit, .sidePanel, .mic, .pause, .importFile, .audioFile, .calendar, .calendarAdd, .soundOn, .soundOff, .add, .edit, .copy, .trash, .download, .refresh, .tune, .show, .hide, .keyboard, .export, .selectSeveral, .folder, .folderAdd, .inspect, .document, .language, .web, .server, .terminal, .key, .sparkles, .send, .merge, .star, .starOn, .tutorial, .changes, .accessibility, .success, .warning, .info, .off: 14
         case .chevronLeft, .chevronRight, .chevronDown, .chevronUp, .choose, .close, .stop, .search, .externalLink, .link, .tag, .check, .clock: 12
         case .play, .inbox: 18
         }

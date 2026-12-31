@@ -32,6 +32,7 @@ private final class PanelView: NSHostingView<AnyView> {
     // Unsafe only for deinit, which has no actor. All other code is on the main actor.
     private nonisolated(unsafe) var panel: FloatingPanel?
     private nonisolated(unsafe) var monitors: [Any] = []
+    private nonisolated(unsafe) var focus: (any NSObjectProtocol)?
     private var host: PanelView?
     private var anchor: (() -> (rect: CGRect, screen: CGRect)?)?
     private var centered = false
@@ -40,6 +41,7 @@ private final class PanelView: NSHostingView<AnyView> {
 
     deinit {
         monitors.forEach(NSEvent.removeMonitor)
+        focus.map(NotificationCenter.default.removeObserver)
         // A window must go away on the main thread, also when the last reference goes away on another one.
         let panel = panel
         if Thread.isMainThread { MainActor.assumeIsolated { Self.remove(panel) } } else { DispatchQueue.main.async { Self.remove(panel) } }
@@ -89,6 +91,10 @@ private final class PanelView: NSHostingView<AnyView> {
             return event
         }
         monitors = [outside, inside].compactMap(\.self)
+        // A panel of its own that has the keyboard, for example the Ask Bubble, goes when another window gets the keyboard.
+        if takesKeyboard, parent == nil {
+            focus = NotificationCenter.default.addObserver(forName: NSWindow.didResignKeyNotification, object: panel, queue: .main) { [weak self] _ in MainActor.assumeIsolated { self?.dismiss() } }
+        }
     }
 
     func update(_ content: AnyView) { host?.rootView = framed(content) }
@@ -96,6 +102,8 @@ private final class PanelView: NSHostingView<AnyView> {
     func close() {
         monitors.forEach(NSEvent.removeMonitor)
         monitors = []
+        focus.map(NotificationCenter.default.removeObserver)
+        focus = nil
         Self.remove(panel)
         // The closures and the view hold the state of the screen.
         (panel, host, anchor, onClose) = (nil, nil, nil, nil)
