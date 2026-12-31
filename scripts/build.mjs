@@ -146,11 +146,11 @@ const colorGroupsHtml = colorGroupMeta
         const darkVal = tok.$extensions?.openstyle?.dark || lightVal;
         const isDarkChip = (contrastRatio(lightVal, "#FFFFFF") ?? 0) > 3;
         const darkBg = darkVal.startsWith("rgba") ? `linear-gradient(${darkVal}, ${darkVal}), #1F2126` : darkVal;
-        const darkText = darkVal.startsWith("rgba") || ["#17181B", "#1F2126", "#2A2D33", "#3E434E"].includes(darkVal) ? "#E8E9EB" : "#17181B";
+        const darkText = (contrastRatio(darkVal, "#FFFFFF") ?? 21) > 5 ? "#E8E9EB" : "#17181B";
         return `
           <div class="swatch-card">
             <div class="swatch-split">
-              <div class="swatch-half" style="background:${esc(lightVal)};color:${isDarkChip ? "#FFFFFF" : "#1D2129"};"><span>LIGHT</span></div>
+              <div class="swatch-half" style="background:linear-gradient(${esc(lightVal)}, ${esc(lightVal)}), #FFFFFF;color:${isDarkChip ? "#FFFFFF" : "#1D2129"};"><span>LIGHT</span></div>
               <div class="swatch-half" style="background:${esc(darkBg)};color:${darkText};"><span>DARK</span></div>
             </div>
             <div class="swatch-body">
