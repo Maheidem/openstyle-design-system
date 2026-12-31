@@ -1,0 +1,205 @@
+{
+  "app": "Openstyle Desktop native",
+  "platform": "macos-swiftui",
+  "path": "../openstyle-native-mac/apps/mac",
+  "contract": {
+    "components": "components/desktop-macos.json",
+    "icons": "icons/desktop-macos.json"
+  },
+  "package": "OpenstyleDesignSystem",
+  "palette": {
+    "format": "swift-tokens",
+    "files": ["swift/Sources/OpenstyleDesignSystem/Generated/Tokens.swift"],
+    "bindings": {
+      "Neutral.background": "color.neutral.background",
+      "Neutral.surface": "color.neutral.surface",
+      "Neutral.surfaceRaised": "color.neutral.surfaceRaised",
+      "Neutral.foreground": "color.neutral.foreground",
+      "Neutral.primaryForeground": "color.neutral.primaryForeground",
+      "Neutral.secondary": "color.neutral.secondary",
+      "Neutral.mutedForeground": "color.neutral.mutedForeground",
+      "Neutral.border": "color.neutral.border",
+      "Neutral.darkCapsuleBg": "color.neutral.darkCapsuleBg",
+      "Neutral.darkCapsuleInk": "color.neutral.darkCapsuleInk",
+      "Live.brandCoral": "color.live.brandCoral",
+      "Live.signal": "color.live.signal",
+      "Live.tint": "color.live.tint",
+      "Live.border": "color.live.border",
+      "Focus.ring": "color.focus.ring",
+      "Focus.ink": "color.focus.ink",
+      "Focus.wash": "color.focus.wash",
+      "Focus.border": "color.focus.border",
+      "Feedback.success": "color.feedback.success",
+      "Feedback.successTint": "color.feedback.success#tint",
+      "Feedback.warning": "color.feedback.warning",
+      "Feedback.warningTint": "color.feedback.warning#tint",
+      "Feedback.destructive": "color.feedback.destructive",
+      "Feedback.destructiveTint": "color.feedback.destructive#tint",
+      "Feedback.starAccent": "color.feedback.starAccent",
+      "Speaker.speaker1": "color.speaker.speaker1",
+      "Speaker.speaker2": "color.speaker.speaker2",
+      "Speaker.speaker3": "color.speaker.speaker3",
+      "Speaker.speaker4": "color.speaker.speaker4",
+      "Folder.slate": "color.folder.slate",
+      "Folder.sage": "color.folder.sage",
+      "Folder.ochre": "color.folder.ochre",
+      "Folder.plum": "color.folder.plum",
+      "Folder.sand": "color.folder.sand",
+      "Material.window": "color.material.window",
+      "Material.sidebar": "color.material.sidebar",
+      "Material.sidebarSolid": "color.material.sidebarSolid",
+      "Material.topbar": "color.material.topbar",
+      "Material.border": "color.material.border",
+      "Material.scrim": "color.material.scrim",
+      "Overlay.capsule": "color.overlay.capsule",
+      "Overlay.ink": "color.overlay.ink",
+      "Overlay.border": "color.overlay.border"
+    },
+    "knownDrift": {},
+    "local": {}
+  },
+  "rules": [
+    {
+      "id": "raw-color",
+      "root": "app/Sources",
+      "extensions": [".swift"],
+      "exclude": ["Generated/"],
+      "multiline": true,
+      "pattern": "\\bclass\\s+\\w+(?:<[^>]*>)?\\s*:[^{]*\\b(?:NSColor)\\b|\\bCIColor\\s*(?:\\.init)?\\s*\\(|\\bNSColor\\s*(?:\\.init)?\\s*\\(|\\bCGColor\\s*(?:\\.init)?\\s*\\(|(?<![\\w.])(?:SwiftUI\\.)?(?:Color)\\s*(?:\\.init)?\\s*\\(|\\bColor\\.(?!clear\\b|self\\b)[a-z]\\w*|\\bNSColor\\.(?!clear\\b|self\\b)[a-z]\\w*|\\.(?:foregroundStyle|foregroundColor|tint|fill|stroke|strokeBorder|background|backgroundStyle|border|listRowBackground|underline|strikethrough)\\(\\s*\\.(?!clear\\b)[a-z]\\w*|\\.(?:foregroundStyle|foregroundColor|tint|fill|stroke|strokeBorder|background|backgroundStyle|border|listRowBackground|underline|strikethrough)\\([^\\n]*(?:\\?|\\s:)\\s*\\.(?!clear\\b)[a-z]\\w*|\\bAnyShapeStyle\\(\\s*\\.(?!clear\\b)[a-z]\\w*|\\bAnyShapeStyle\\([^\\n]*(?:\\?|\\s:)\\s*\\.(?!clear\\b)[a-z]\\w*|\\b(?:(?:NS|CG)?Color|ShapeStyle|AnyShapeStyle)(?:\\]|\\?)?\\s*(?:=|\\{(?:\\s*return\\b)?)\\s*\\[?\\s*\\.(?!clear\\b)[a-z]\\w*|\\bcolors:\\s*\\[\\s*\\.|#colorLiteral|\\bHierarchicalShapeStyle\\b|\\btypealias\\s+\\w+\\s*=\\s*(?:SwiftUI\\.|AppKit\\.)?(?:NS)?Color\\b",
+      "fix": "Use a token: OSColor.<group>.<name>, or .nsColor of it in AppKit.",
+      "max": 0
+    },
+    {
+      "id": "raw-font",
+      "root": "app/Sources",
+      "extensions": [".swift"],
+      "exclude": ["Generated/"],
+      "multiline": true,
+      "pattern": "\\bclass\\s+\\w+(?:<[^>]*>)?\\s*:[^{]*\\b(?:NSFont)\\b|\\.font\\(|\\\\\\.font\\b|\\bFont\\.(?!TextStyle\\b)|\\bFont\\s*\\(|\\b(?:(?:NS)?Font)(?:\\]|\\?)?\\s*(?:=|\\{(?:\\s*return\\b)?)\\s*\\[?\\s*\\.(?!clear\\b)[a-z]\\w*|\\bNSFont\\s*[.(]|\\bCTFontCreate|\\.(?:fontWeight|fontDesign|fontWidth|bold|italic|tracking|kerning|lineSpacing|monospaced|monospacedDigit)\\(",
+      "fix": "Use .osText(<style>), or OSTextStyle.<style>.nsFont in AppKit.",
+      "max": 0
+    },
+    {
+      "id": "raw-radius",
+      "root": "app/Sources",
+      "extensions": [".swift"],
+      "exclude": ["Generated/"],
+      "multiline": true,
+      "pattern": "\\bcornerRadius\\s*(?::|=(?!=))(?!\\s*(?:OSRadius\\.\\w+|0)\\s*[,)\\]}\\n;])|\\.cornerRadius\\((?!\\s*(?:OSRadius\\.\\w+|0)\\s*[,)\\]}\\n;])|\\bcornerRadii\\b|\\bcornerSize\\b",
+      "fix": "Write OSRadius.<name> at the call. A variable, a sum or a number does not pass.",
+      "max": 0
+    },
+    {
+      "id": "raw-spacing",
+      "root": "app/Sources",
+      "extensions": [".swift"],
+      "exclude": ["Generated/"],
+      "multiline": true,
+      "pattern": "\\b(?:spacing|minLength|interitemSpacing|lineSpacing|horizontalSpacing|verticalSpacing)\\s*(?::|=(?!=))(?!\\s*(?:OSSpace\\.\\w+|0)\\s*[,)\\]}\\n;])|\\.(?:padding|safeAreaPadding|contentMargins|scenePadding)\\((?!\\s*\\)|\\s*(?:(?:\\.\\w+|\\[[^\\]]*\\])\\s*(?:,\\s*)?)?(?:(?:OSSpace\\.\\w+|0)\\s*)?\\))|\\b(?:NS)?(?:Directional)?EdgeInsets\\s*(?:\\.init)?\\s*\\(|\\b(?:(?:NS)?(?:Directional)?EdgeInsets)(?:\\]|\\?)?\\s*(?:=|\\{(?:\\s*return\\b)?)\\s*\\[?\\s*\\.(?!clear\\b)[a-z]\\w*",
+      "fix": "Write OSSpace.<name> at the call. A variable, a sum or a number does not pass.",
+      "max": 0
+    },
+    {
+      "id": "raw-icon",
+      "root": "app/Sources",
+      "extensions": [".swift"],
+      "exclude": ["Generated/"],
+      "multiline": true,
+      "pattern": "\\bclass\\s+\\w+(?:<[^>]*>)?\\s*:[^{]*\\b(?:NSImage)\\b|\\bimageLiteralResourceName:|#imageLiteral|\\bsystemName:|\\bsystemImage:|\\bsystemSymbolName:|(?<![\\w.])(?:SwiftUI\\.)?(?:Image|AsyncImage)\\s*(?:\\.init)?\\s*\\(|\\bNSImage\\s*(?:\\.init)?\\s*\\(|\\bLabel\\([^\\n]*\\bimage:|\\b(?:(?:NS)?Image)(?:\\]|\\?)?\\s*(?:=|\\{(?:\\s*return\\b)?)\\s*\\[?\\s*\\.(?!clear\\b)[a-z]\\w*|\\btypealias\\s+\\w+\\s*=\\s*(?:SwiftUI\\.|AppKit\\.)?(?:NS)?Image\\b",
+      "fix": "Use OSIcon with an OSSymbol. A new icon goes in icons/desktop-macos.json first.",
+      "max": 0
+    },
+    {
+      "id": "raw-control",
+      "root": "app/Sources",
+      "extensions": [".swift"],
+      "exclude": ["Generated/"],
+      "multiline": true,
+      "pattern": "(?<![\\w.])(?:SwiftUI\\.)?(?:Button|Toggle|TextField|SecureField|TextEditor|Picker|Slider|Stepper|ProgressView|Gauge|Menu|Link|ShareLink|DatePicker|ColorPicker|Form|List|GroupBox|DisclosureGroup|OutlineGroup|ControlGroup|TabView|NavigationSplitView|NavigationStack|Table|LabeledContent)\\s*(?:<[^>\\n]*>)?\\s*(?:\\.init)?\\s*[({]|\\b(?:Button|Toggle|TextField|SecureField|TextEditor|Picker|Slider|Stepper|ProgressView|Gauge|Menu|Link|ShareLink|DatePicker|ColorPicker|Form|List|GroupBox|DisclosureGroup|OutlineGroup|ControlGroup|TabView|NavigationSplitView|NavigationStack|Table|LabeledContent)(?:\\]|\\?)?\\s*(?:=|\\{(?:\\s*return\\b)?)\\s*\\[?\\s*\\.(?!clear\\b)[a-z]\\w*|\\btypealias\\s+\\w+\\s*=\\s*(?:SwiftUI\\.)?(?:Button|Toggle|TextField|SecureField|TextEditor|Picker|Slider|Stepper|ProgressView|Gauge|Menu|Link|ShareLink|DatePicker|ColorPicker|Form|List|GroupBox|DisclosureGroup|OutlineGroup|ControlGroup|TabView|NavigationSplitView|NavigationStack|Table|LabeledContent)\\b|\\bNS(?:Button|Switch|PopUpButton|ComboBox|Slider|Stepper|ProgressIndicator|LevelIndicator|SegmentedControl|SearchField|SecureTextField|TextField|Box|DatePicker|ColorWell|TabView|Control|Popover|PathControl|TokenField|RuleEditor)\\b",
+      "fix": "Use the OS component of the package. If none fits, ask openstyle-designsystem-keeper.",
+      "max": 0
+    },
+    {
+      "id": "appkit-hot-path",
+      "root": "app/Sources",
+      "extensions": [".swift"],
+      "exclude": ["Generated/", "HotPath/"],
+      "multiline": true,
+      "pattern": "\\bNS(?:TableView|OutlineView|CollectionView|TextView|TextStorage|LayoutManager)\\b",
+      "fix": "Only the folder app/Sources/HotPath/ may use these, for a long transcript or an editor (DESIGN.md, section 4). All other rules apply there too.",
+      "max": 0
+    },
+    {
+      "id": "appkit-menu",
+      "root": "app/Sources",
+      "extensions": [".swift"],
+      "exclude": ["Generated/", "App/"],
+      "multiline": true,
+      "pattern": "\\bNSMenu(?:Item)?\\b|\\bNSStatusItem\\b|\\bNSStatusBar\\b",
+      "fix": "Only the folder app/Sources/App/ may use these, for the menu bar of macOS (DESIGN.md, section 4). In a screen use OSMenuButton.",
+      "max": 0
+    },
+    {
+      "id": "native-dialog",
+      "root": "app/Sources",
+      "extensions": [".swift"],
+      "exclude": ["Generated/"],
+      "multiline": true,
+      "pattern": "\\.(?:alert|confirmationDialog|sheet|fullScreenCover|popover|inspector|fileImporter|fileExporter)\\(|\\bNSAlert\\b|\\bbeginSheet\\b",
+      "fix": "Use .osDialog for a question and .osModal for content. If you need an anchored popover or a file panel, ask openstyle-designsystem-keeper.",
+      "max": 0
+    },
+    {
+      "id": "raw-effect",
+      "root": "app/Sources",
+      "extensions": [".swift"],
+      "exclude": ["Generated/"],
+      "multiline": true,
+      "pattern": "\\.shadow\\(|\\bNSShadow\\b|\\bshadow(?:Color|Opacity|Radius|Offset)\\s*=(?!=)|\\.(?:ultraThin|thin|regular|thick|ultraThick)Material\\b|\\bMaterial\\.|\\.blur\\(|\\bNSVisualEffectView\\b|\\bNSGlassEffectView\\b|\\.glassEffect\\(|\\.buttonStyle\\(\\s*\\.glass",
+      "fix": "Use .osFloating(), OSPaneBackground or OSCapsule.",
+      "max": 0
+    },
+    {
+      "id": "raw-motion",
+      "root": "app/Sources",
+      "extensions": [".swift"],
+      "exclude": ["Generated/"],
+      "multiline": true,
+      "pattern": "\\b(?:easeIn|easeOut|easeInOut|easeInEaseOut|timingCurve|interactiveSpring|interpolatingSpring|repeatForever|matchedGeometryEffect|symbolEffect|phaseAnimator|keyframeAnimator)\\b|\\.(?:linear|spring|bouncy|snappy|smooth)(?:\\(|\\s*[,)])|\\.(?:transition|contentTransition)\\(|\\.animation\\((?!\\s*(?:OSMotion\\.|reduceMotion:))|\\bwithAnimation\\s*(?:\\{|\\((?!\\s*OSMotion\\.))|\\bAnyTransition\\b|\\bCA(?:Basic|Keyframe|Spring)Animation\\b",
+      "fix": "Use OSMotion.<motion>.animation(reduceMotion:), and .osTransition().",
+      "max": 0
+    },
+    {
+      "id": "coral-outside-recording",
+      "root": "app/Sources",
+      "extensions": [".swift"],
+      "exclude": ["Generated/"],
+      "multiline": true,
+      "pattern": "[cC]oral|\\bOSColor\\.Live\\b|(?<!\\w)Live\\.(?:signal|tint|border)\\b|\\btypealias\\s+\\w+\\s*=\\s*(?:OpenstyleDesignSystem\\.)?OSColor\\b",
+      "fix": "Coral is only for a live recording: OSLiveBadge, OSEqualizer, OSStopButton, OSCapsuleButton. A new place needs the approval of openstyle-designsystem-keeper.",
+      "max": 0
+    }
+  ],
+  "packageRules": [
+    {
+      "id": "package-literal",
+      "root": "swift/Sources/OpenstyleDesignSystem",
+      "extensions": [".swift"],
+      "exclude": ["Generated/", "Mark.swift", "Values.swift"],
+      "multiline": true,
+      "pattern": "\\b(?:spacing|minLength|cornerRadius|lineWidth|width|height|minWidth|minHeight|maxWidth|maxHeight|dash)\\s*:[^,\\n]*?(?<![\\w.])(?!0(?![\\d.]))\\d|\\.padding\\([^\\n]*?(?<![\\w.])(?!0(?![\\d.]))\\d|\\.opacity\\([^\\n]*?(?<![\\w.])0?\\.\\d|\\b(?:CGFloat|Double|Float)\\??\\s*=\\s*[^\\n;]*?(?<![\\w.])(?!0(?![\\d.]))\\d|\\b(?:CGFloat|Double|Float)\\??\\s*\\{\\s*(?:return\\s+)?-?(?<![\\w.])(?!0(?![\\d.]))\\d|\\b(?:let|var)\\s+\\w+\\s*=\\s*[^\\n;]*?(?<![\\w.])(?!0x)(?:(?:CGFloat|Double|Float)\\()?\\d*\\.\\d|\\b(?:let|var)\\s+\\w+\\s*=\\s*-?(?!0x)(?!0(?![\\d.]))\\d",
+      "fix": "Use a token, or add the measurement to `geometry` in components/desktop-macos.json with its use.",
+      "max": 0
+    },
+    {
+      "id": "package-color",
+      "root": "swift/Sources/OpenstyleDesignSystem",
+      "extensions": [".swift"],
+      "exclude": ["Generated/", "Values.swift"],
+      "multiline": true,
+      "pattern": "\\bclass\\s+\\w+(?:<[^>]*>)?\\s*:[^{]*\\b(?:NSColor)\\b|\\bCIColor\\s*(?:\\.init)?\\s*\\(|\\bNSColor\\s*(?:\\.init)?\\s*\\(|\\bCGColor\\s*(?:\\.init)?\\s*\\(|(?<![\\w.])(?:SwiftUI\\.)?(?:Color)\\s*(?:\\.init)?\\s*\\(|\\bColor\\.(?!clear\\b|self\\b)[a-z]\\w*|\\bNSColor\\.(?!clear\\b|self\\b)[a-z]\\w*|\\.(?:foregroundStyle|foregroundColor|tint|fill|stroke|strokeBorder|background|backgroundStyle|border|listRowBackground|underline|strikethrough)\\(\\s*\\.(?!clear\\b)[a-z]\\w*|\\.(?:foregroundStyle|foregroundColor|tint|fill|stroke|strokeBorder|background|backgroundStyle|border|listRowBackground|underline|strikethrough)\\([^\\n]*(?:\\?|\\s:)\\s*\\.(?!clear\\b)[a-z]\\w*|\\bAnyShapeStyle\\(\\s*\\.(?!clear\\b)[a-z]\\w*|\\bAnyShapeStyle\\([^\\n]*(?:\\?|\\s:)\\s*\\.(?!clear\\b)[a-z]\\w*|\\b(?:(?:NS|CG)?Color|ShapeStyle|AnyShapeStyle)(?:\\]|\\?)?\\s*(?:=|\\{(?:\\s*return\\b)?)\\s*\\[?\\s*\\.(?!clear\\b)[a-z]\\w*|\\bcolors:\\s*\\[\\s*\\.|#colorLiteral|\\bHierarchicalShapeStyle\\b|\\btypealias\\s+\\w+\\s*=\\s*(?:SwiftUI\\.|AppKit\\.)?(?:NS)?Color\\b",
+      "fix": "Use OSColor. Only Values.swift makes colors.",
+      "max": 0
+    }
+  ]
+}

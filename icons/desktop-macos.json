@@ -1,0 +1,100 @@
+{
+  "meta": {
+    "pack": "SF Symbols 6 + 3 custom vectors (Openstyle Desktop native, macOS 15)",
+    "sizes": { "sm": "12pt (desktop.iconSm)", "md": "14pt (desktop.iconMd)", "lg": "18pt (desktop.iconLg)" },
+    "standardizationNote": "Closed catalogue. One symbol has one meaning, and a meaning that Turnstyle also has uses the same symbol. A custom vector needs a reason and the approval of openstyle-designsystem-keeper. The lucide field is the icon of the Electron app: the difference is approved."
+  },
+  "categories": [
+    {
+      "name": "Navigation",
+      "icons": [
+        { "id": "home", "sfSymbol": "house", "size": "14pt", "usage": "Sidebar: Home", "lucide": "House" },
+        { "id": "history", "sfSymbol": "clock.arrow.circlepath", "size": "14pt", "usage": "Sidebar: dictation history", "lucide": "History" },
+        { "id": "meetings", "sfSymbol": "waveform", "size": "14pt", "usage": "Sidebar: Meetings, and a recording in a list", "lucide": "AudioLines" },
+        { "id": "ask", "sfSymbol": "text.bubble", "size": "14pt", "usage": "Sidebar: Ask, and its threads", "lucide": "MessageSquareText" },
+        { "id": "people", "sfSymbol": "person.2", "size": "14pt", "usage": "Sidebar: People, and speakers", "lucide": "Users" },
+        { "id": "vocabulary", "sfSymbol": "book.closed", "size": "14pt", "usage": "Sidebar: Vocabulary", "lucide": "Book" },
+        { "id": "tone", "sfSymbol": "textformat", "size": "14pt", "usage": "Sidebar: Cleanup and Tone", "lucide": "FileText" },
+        { "id": "models", "sfSymbol": "cpu", "size": "14pt", "usage": "Sidebar: Models, and local hardware", "lucide": "Cpu" },
+        { "id": "settings", "sfSymbol": "gearshape", "size": "14pt", "usage": "Settings", "lucide": "Settings" },
+        { "id": "help", "sfSymbol": "questionmark.circle", "size": "14pt", "usage": "Help", "lucide": "CircleHelp" },
+        { "id": "back", "sfSymbol": "arrow.left", "size": "14pt", "usage": "Back, always with a label", "lucide": "ArrowLeft" },
+        { "id": "forward", "sfSymbol": "arrow.right", "size": "14pt", "usage": "Next step, open a banner", "lucide": "ArrowRight" },
+        { "id": "chevron_left", "sfSymbol": "chevron.left", "size": "12pt", "usage": "Previous item", "lucide": "ChevronLeft" },
+        { "id": "chevron_right", "sfSymbol": "chevron.right", "size": "12pt", "usage": "Open a row or a folder, next item", "lucide": "ChevronRight" },
+        { "id": "chevron_down", "sfSymbol": "chevron.down", "size": "12pt", "usage": "Open section", "lucide": "ChevronDown" },
+        { "id": "chevron_up", "sfSymbol": "chevron.up", "size": "12pt", "usage": "Close section", "lucide": "ChevronUp" },
+        { "id": "choose", "sfSymbol": "chevron.up.chevron.down", "size": "12pt", "usage": "Select that opens a list", "lucide": "ChevronsUpDown" },
+        { "id": "close", "sfSymbol": "xmark", "size": "12pt", "usage": "Close, clear, or dismiss", "lucide": "X" },
+        { "id": "more", "sfSymbol": "ellipsis", "size": "14pt", "usage": "More actions", "lucide": "MoreHorizontal" }
+      ]
+    },
+    {
+      "name": "Audio, Dictation & Meetings",
+      "icons": [
+        { "id": "mic", "sfSymbol": "mic", "size": "14pt", "usage": "Dictation, microphone source", "lucide": "Mic" },
+        { "id": "play", "sfSymbol": "play.fill", "size": "18pt", "usage": "Play audio", "lucide": "Play" },
+        { "id": "pause", "sfSymbol": "pause.fill", "size": "14pt", "usage": "Pause audio or a recording", "lucide": "Pause" },
+        { "id": "stop", "sfSymbol": "stop.fill", "size": "12pt", "usage": "Stop a live recording. Coral, only inside OSStopButton and the capsule", "lucide": "Square" },
+        { "id": "import_file", "sfSymbol": "square.and.arrow.down", "size": "14pt", "usage": "Import an audio or video file", "lucide": "Upload" },
+        { "id": "audio_file", "sfSymbol": "waveform.circle", "size": "14pt", "usage": "Imported audio file", "lucide": "FileAudio" },
+        { "id": "calendar", "sfSymbol": "calendar", "size": "14pt", "usage": "Calendar event", "lucide": "CalendarDays" },
+        { "id": "calendar_add", "sfSymbol": "calendar.badge.plus", "size": "14pt", "usage": "Connect a calendar event", "lucide": "CalendarPlus" }
+      ]
+    },
+    {
+      "name": "Actions",
+      "icons": [
+        { "id": "search", "sfSymbol": "magnifyingglass", "size": "12pt", "usage": "Search field", "lucide": "Search" },
+        { "id": "add", "sfSymbol": "plus", "size": "14pt", "usage": "Add a term, a folder or a server", "lucide": "Plus" },
+        { "id": "edit", "sfSymbol": "pencil", "size": "14pt", "usage": "Rename or edit", "lucide": "Pencil" },
+        { "id": "copy", "sfSymbol": "square.on.square", "size": "14pt", "usage": "Copy text", "lucide": "Copy" },
+        { "id": "trash", "sfSymbol": "trash", "size": "14pt", "usage": "Delete", "lucide": "Trash2" },
+        { "id": "download", "sfSymbol": "arrow.down.circle", "size": "14pt", "usage": "Download a local model", "lucide": "Download" },
+        { "id": "refresh", "sfSymbol": "arrow.clockwise", "size": "14pt", "usage": "Try again, or refresh a list", "lucide": "RefreshCw" },
+        { "id": "tune", "sfSymbol": "slider.horizontal.3", "size": "14pt", "usage": "Filters and options", "lucide": "SlidersHorizontal" },
+        { "id": "external_link", "sfSymbol": "arrow.up.right.square", "size": "12pt", "usage": "Opens in the browser", "lucide": "ExternalLink" },
+        { "id": "link", "sfSymbol": "link", "size": "12pt", "usage": "Link", "lucide": "Link2" },
+        { "id": "show", "sfSymbol": "eye", "size": "14pt", "usage": "Show a secret", "lucide": "Eye" },
+        { "id": "hide", "sfSymbol": "eye.slash", "size": "14pt", "usage": "Hide a secret", "lucide": "EyeOff" },
+        { "id": "keyboard", "sfSymbol": "keyboard", "size": "14pt", "usage": "Shortcut", "lucide": "Keyboard" }
+      ]
+    },
+    {
+      "name": "Meaning",
+      "icons": [
+        { "id": "folder", "sfSymbol": "folder", "size": "14pt", "usage": "Meeting folder, in a color.folder accent", "lucide": "Folder" },
+        { "id": "tag", "sfSymbol": "tag", "size": "12pt", "usage": "Tag", "lucide": "Tag" },
+        { "id": "document", "sfSymbol": "doc.text", "size": "14pt", "usage": "Summary or document", "lucide": "FileText" },
+        { "id": "language", "sfSymbol": "character.bubble", "size": "14pt", "usage": "Language", "lucide": "Languages" },
+        { "id": "web", "sfSymbol": "globe", "size": "14pt", "usage": "Cloud provider or web", "lucide": "Globe" },
+        { "id": "server", "sfSymbol": "server.rack", "size": "14pt", "usage": "Local or remote server", "lucide": "Server" },
+        { "id": "terminal", "sfSymbol": "terminal", "size": "14pt", "usage": "Agent or command line", "lucide": "Terminal" },
+        { "id": "key", "sfSymbol": "key", "size": "14pt", "usage": "API key", "lucide": "Key" },
+        { "id": "sparkles", "sfSymbol": "sparkles", "size": "14pt", "usage": "Cleanup or summary made by a model", "lucide": "Sparkles" },
+        { "id": "star", "sfSymbol": "star", "size": "14pt", "usage": "Not a favorite", "lucide": "Star" },
+        { "id": "star_on", "sfSymbol": "star.fill", "size": "14pt", "usage": "Favorite, in color.feedback.starAccent", "lucide": "Star" },
+        { "id": "inbox", "sfSymbol": "tray", "size": "18pt", "usage": "Empty list", "lucide": "Inbox" }
+      ]
+    },
+    {
+      "name": "Status",
+      "icons": [
+        { "id": "check", "sfSymbol": "checkmark", "size": "12pt", "usage": "Selected or installed", "lucide": "Check" },
+        { "id": "success", "sfSymbol": "checkmark.circle", "size": "14pt", "usage": "Done, with words", "lucide": "CheckCircle2" },
+        { "id": "warning", "sfSymbol": "exclamationmark.triangle", "size": "14pt", "usage": "Warning or error, with words", "lucide": "AlertTriangle" },
+        { "id": "info", "sfSymbol": "info.circle", "size": "14pt", "usage": "Information", "lucide": "Info" },
+        { "id": "clock", "sfSymbol": "clock", "size": "12pt", "usage": "Duration or queue", "lucide": "Clock" },
+        { "id": "off", "sfSymbol": "circle.slash", "size": "14pt", "usage": "Not available", "lucide": "CircleSlash" }
+      ]
+    },
+    {
+      "name": "Custom Vectors",
+      "icons": [
+        { "id": "brand_mark", "vector": "OSMark", "size": "24pt", "usage": "Openstyle mark: five bars with the coral peak", "lucide": "none", "reason": "It is the brand. No symbol has this shape." },
+        { "id": "live_equalizer", "vector": "OSEqualizer", "size": "20pt", "usage": "Audio is recorded now", "lucide": "none", "reason": "The bars move with the live state in the coral of the fence. A symbol effect cannot do the five phases." },
+        { "id": "spinner", "vector": "OSSpinner", "size": "14pt", "usage": "Work in progress with no known end", "lucide": "Loader2", "reason": "A symbol turns around the center of its text box and shakes. The ring turns around its own center." }
+      ]
+    }
+  ]
+}

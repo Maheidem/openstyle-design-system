@@ -1,15 +1,17 @@
 ---
 name: Openstyle Design System
-version: 1.0.0
+version: 1.1.0
 liveUrl: https://maheidem.github.io/openstyle-design-system/
 tokens: tokens/tokens.json
 components:
   mobile: components/mobile.json
   desktop: components/desktop.json
+  desktop-macos: components/desktop-macos.json
   turnstyle: components/turnstyle.json
 icons:
   mobile: icons/mobile.json
   desktop: icons/desktop.json
+  desktop-macos: icons/desktop-macos.json
   turnstyle: icons/turnstyle.json
 platforms:
   - android-compose
@@ -52,12 +54,24 @@ platforms:
 
 The tokens, the fences and the anti-patterns apply to all apps. Mobile sizes (`dp`, `48 dp` targets, dock, top bar) apply only to Openstyle Mobile.
 
-| | Openstyle Desktop | Openstyle Mobile | Turnstyle |
-|---|---|---|---|
-| Titles | Space Grotesk | Space Grotesk | Space Grotesk |
-| Other text | Urbanist, JetBrains Mono | Urbanist, JetBrains Mono | System font of macOS |
-| Icons | Lucide | Material Outlined | SF Symbols |
-| Mark | 5-bar waveform, coral peak | 5-bar waveform, coral peak | Speech bubble, coral leaf |
-| Coral means | Live recording | Live recording | The model, in the mark |
+| | Openstyle Desktop (Electron) | Openstyle Desktop native | Openstyle Mobile | Turnstyle |
+|---|---|---|---|---|
+| Titles | Space Grotesk | Space Grotesk | Space Grotesk | Space Grotesk |
+| Other text | Urbanist, JetBrains Mono | Urbanist, JetBrains Mono | Urbanist, JetBrains Mono | System font of macOS |
+| Type scale | `typography.desktop` | `typography.desktop` | `typography.scale` | Its own |
+| Icons | Lucide | SF Symbols, closed catalogue, 3 custom vectors | Material Outlined | SF Symbols |
+| Mark | 5-bar waveform, coral peak | 5-bar waveform, coral peak | 5-bar waveform, coral peak | Speech bubble, coral leaf |
+| Coral means | Live recording | Live recording | Live recording | The model, in the mark |
+| Components | React | Swift package of this repo, never a raw control | Compose | Its own `Kit.swift` |
+| Known deviations permitted | Yes, they only go down | None | Yes, they only go down | Yes, they only go down |
+
+Exceptions of Openstyle Desktop native, approved by `openstyle-designsystem-keeper`:
+
+- **AppKit text views.** `NSTableView`, `NSTextView` and their relatives are permitted only in `app/Sources/HotPath/`, for a long transcript that scrolls or an editor. SwiftUI is too slow there. They still take each color, font and space from the package, and all other rules of the check apply in that folder.
+- **Menu bar.** `NSMenu`, `NSMenuItem` and `NSStatusItem` are permitted only in `app/Sources/App/`, because macOS draws the menu bar. A menu in a screen is `OSMenuButton`.
+- **Measurements of one component.** The size of a switch, the gap of the bars and similar numbers are not tokens. They are in `geometry` in `components/desktop-macos.json`, each with its use. The check fails when the layout code of the package has another number.
+- **Drawings.** The three custom vectors: the points of the mark, the five bars of the equalizer, and the arc of the spinner.
+
+The native app replaces the Electron app. Until then both contracts are valid. At the change, `desktop-macos` becomes the desktop contract and the Electron files leave in the same commit.
 
 A difference that is not in this table or in a contract is a deviation. The open ones are in [`docs/STATUS.md`](docs/STATUS.md).

@@ -3,11 +3,13 @@
  * Deterministic compiler:
  *   tokens/ + components/ + icons/ + consumers/ + fonts/
  *   -> dist/index.html + dist/fonts/ + dist/data/ + dist/targets/web/tokens.css
+ *   -> the generated part of swift/ (committed)
  * Zero external dependencies. Cross-agent / tool-agnostic Living UI Kit.
  */
 import fs from "node:fs";
 import path from "node:path";
 import { consumerIds, contrastRatio, readJson, repoRoot } from "./lib.mjs";
+import { writeSwift } from "./swift.mjs";
 
 const distDir = path.join(repoRoot, "dist");
 
@@ -87,15 +89,24 @@ const typoSamples = {
   bodySmall: "Itens na Lixeira são removidos automaticamente após 30 dias.",
   monoLabel: "04:12 · 1.0×",
   monoEyebrow: "AO VIVO · 07:21 · 15 DEZ, 15:19",
+  pageTitle: "Biblioteca",
+  documentTitle: "Alinhamento de Produto · Q4",
+  sectionTitle: "Excluir permanentemente?",
+  prose: "A mesma prosa confortável guia a leitura da transcrição e do resumo.",
+  title: "Gravação · 15 dez. · 15:19",
+  body: "Gravações transcritas localmente neste Mac.",
+  label: "Importar áudio",
+  caption: "Toca um som ao iniciar.",
+  monoBadge: "Em uso",
 };
 
-const typoRowsHtml = Object.entries(tokens.typography.scale)
+const typoRows = (scale) => Object.entries(scale)
   .map(([key, t]) => {
     const v = t.$value;
     const pxSize = parseFloat(v.fontSize);
     const pxLine = parseFloat(v.lineHeight);
     const pxTrack = parseFloat(v.letterSpacing);
-    const upper = key === "monoEyebrow" ? "text-transform:uppercase;" : "";
+    const upper = key === "monoEyebrow" || key === "monoBadge" ? "text-transform:uppercase;" : "";
     const tnum = key === "liveTimer" || key === "monoLabel" ? "font-variant-numeric:tabular-nums;" : "";
     return `
       <tr>
@@ -115,11 +126,14 @@ const typoRowsHtml = Object.entries(tokens.typography.scale)
   .join("\n");
 
 const colorGroupMeta = [
-  { key: "neutral", title: "Neutral — Paper & Ink (Base · ~90% of UI)", badge: "9 TOKENS", note: "Calm canvas, flat surfaces, crisp 1dp hairlines, and high-contrast ink." },
+  { key: "neutral", title: "Neutral — Paper & Ink (Base · ~90% of UI)", badge: "10 TOKENS", note: "Calm canvas, flat surfaces, crisp 1dp hairlines, and high-contrast ink." },
   { key: "live", title: "Coral Fence — Live Recording Signal ONLY", badge: "4 TOKENS · STRICT", note: "Restricted exclusively to brand peak, pulsing ● dot, 5-bar equalizer, live waveform tip, ■ stop icon, and compact AO VIVO badge. Full-width red buttons are banned." },
   { key: "focus", title: "Blue Fence — Active Focus, Progress & Selection ONLY", badge: "4 TOKENS · SINGLE FOCUS", note: "Used for active playback highlight, waveform focus, 1.5dp inline edit ring, active model pill, and multi-select. Never show two competing blue focuses at once." },
   { key: "feedback", title: "Semantic Feedback — Success, Warning, Destructive & Favorite", badge: "4 TOKENS", note: "Paired with icons and helper copy; never rely on color alone." },
   { key: "speaker", title: "Speakers — Diarization Accents", badge: "4 TOKENS", note: "Speaker dot and label only. They never compete with the Coral or Blue fence." },
+  { key: "folder", title: "Folders — Desaturated Accents", badge: "5 TOKENS", note: "Folder icon or dot only, next to the folder name. No red and no blue, so they do not break a fence." },
+  { key: "material", title: "Material — Desktop Window Tints", badge: "6 TOKENS · DESKTOP", note: "Tints over the window blur of macOS. With Reduce Transparency each pane is opaque." },
+  { key: "overlay", title: "Overlay — Voice Pill & Meeting Capsule", badge: "3 TOKENS · DESKTOP", note: "The same in light and dark, because the capsule floats over any app." },
 ];
 const colorCount = colorGroupMeta.reduce((n, g) => n + Object.keys(tokens.color[g.key]).length, 0);
 
@@ -132,11 +146,11 @@ const colorGroupsHtml = colorGroupMeta
         const darkVal = tok.$extensions?.openstyle?.dark || lightVal;
         const isDarkChip = (contrastRatio(lightVal, "#FFFFFF") ?? 0) > 3;
         const darkBg = darkVal.startsWith("rgba") ? `linear-gradient(${darkVal}, ${darkVal}), #1F2126` : darkVal;
-        const darkText = darkVal.startsWith("rgba") || ["#17181B", "#1F2126", "#2A2D33", "#3E434E"].includes(darkVal) ? "#E8E9EB" : "#17181B";
+        const darkText = (contrastRatio(darkVal, "#FFFFFF") ?? 21) > 5 ? "#E8E9EB" : "#17181B";
         return `
           <div class="swatch-card">
             <div class="swatch-split">
-              <div class="swatch-half" style="background:${esc(lightVal)};color:${isDarkChip ? "#FFFFFF" : "#1D2129"};"><span>LIGHT</span></div>
+              <div class="swatch-half" style="background:linear-gradient(${esc(lightVal)}, ${esc(lightVal)}), #FFFFFF;color:${isDarkChip ? "#FFFFFF" : "#1D2129"};"><span>LIGHT</span></div>
               <div class="swatch-half" style="background:${esc(darkBg)};color:${darkText};"><span>DARK</span></div>
             </div>
             <div class="swatch-body">
@@ -310,7 +324,7 @@ const contractsHtml = consumers
       .join("\n");
     const iconRows = iconSet.categories
       .flatMap((cat) => cat.icons)
-      .map((ic) => `<tr><td class="mono-cell">${esc(ic.id)}</td><td class="mono-cell">${esc(ic.lucide ?? ic.compose ?? ic.sfSymbol)}</td><td class="mono-cell">${esc(ic.size)}</td><td class="desc-cell">${esc(ic.usage)}</td></tr>`)
+      .map((ic) => `<tr><td class="mono-cell">${esc(ic.id)}</td><td class="mono-cell">${esc(ic.sfSymbol ?? ic.vector ?? ic.compose ?? ic.lucide)}</td><td class="mono-cell">${esc(ic.size)}</td><td class="desc-cell">${esc(ic.usage)}</td></tr>`)
       .join("\n");
     return `
     <section class="ds-section" id="app-${app.id}">
@@ -992,7 +1006,16 @@ const html = `<!doctype html>
             <thead>
               <tr><th>Token</th><th>Sample</th><th>Family</th><th>Weight</th><th>Size / Line</th><th>Tracking</th><th>Usage</th></tr>
             </thead>
-            <tbody>${typoRowsHtml}</tbody>
+            <tbody>${typoRows(tokens.typography.scale)}</tbody>
+          </table>
+        </div>
+        <div class="sub-head" style="margin-top:24px;"><h3>Desktop Scale</h3><span class="count-pill neutral">${Object.keys(tokens.typography.desktop).length} STYLES · PX = PT</span></div>
+        <div class="table-scroll">
+          <table class="spec-table">
+            <thead>
+              <tr><th>Token</th><th>Sample</th><th>Family</th><th>Weight</th><th>Size / Line</th><th>Tracking</th><th>Usage</th></tr>
+            </thead>
+            <tbody>${typoRows(tokens.typography.desktop)}</tbody>
           </table>
         </div>
       </div>
@@ -1361,9 +1384,11 @@ for (const [name, tok] of Object.entries(tokens.spacing || {})) {
   const kebab = name.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);
   cssLinesLight.push(`  --os-space-${kebab}: ${String(tok.$value).replace("dp", "px")};`);
 }
-cssLinesLight.push("  --os-shadow-card: 0 4px 16px rgba(29, 33, 41, 0.08);");
-cssLinesDark.push("  --os-shadow-card: 0 4px 16px rgba(0, 0, 0, 0.32);");
+const cssShadow = (v) => `${parseFloat(v.offsetX)} ${v.offsetY} ${v.blur} ${v.color}`;
+cssLinesLight.push(`  --os-shadow-card: ${cssShadow(tokens.shadow.floating.$value)};`);
+cssLinesDark.push(`  --os-shadow-card: ${cssShadow(tokens.shadow.floating.$extensions.openstyle.dark)};`);
 const tokensCss = `/* Auto-generated from tokens/tokens.json (Openstyle Design System v${tokens.meta.version}) */\n:root {\n${cssLinesLight.join("\n")}\n}\n\n.dark {\n${cssLinesDark.join("\n")}\n}\n`;
 fs.writeFileSync(path.join(distDir, "targets/web/tokens.css"), tokensCss, "utf8");
+writeSwift();
 
-console.log(`Built ${path.join(distDir, "index.html")} (${Buffer.byteLength(html, "utf8")} bytes) + fonts + data + targets/web/tokens.css`);
+console.log(`Built ${path.join(distDir, "index.html")} (${Buffer.byteLength(html, "utf8")} bytes) + fonts + data + targets/web/tokens.css + swift/`);

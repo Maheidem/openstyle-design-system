@@ -6,13 +6,15 @@
  *   node scripts/check.mjs turnstyle            one app
  *   node scripts/check.mjs desktop --path DIR   one app at another path, for example a worktree
  *
- * It only reads the apps. Exit 1: a new deviation, or an app folder that is missing.
+ * It only reads the apps. Exit 1: a new deviation, an app folder that is missing, or, for an app that
+ * uses the Swift package, a generated Swift file that does not agree with the tokens.
  * A deviation in `knownDrift`, or below the `max` of a rule, is reported and does not fail.
  */
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { consumerIds, normalizeColor, readJson, repoRoot, tokenAt } from "./lib.mjs";
+import { colorsAt, consumerIds, normalizeColor, readJson, repoRoot } from "./lib.mjs";
+import { swiftDrift } from "./swift.mjs";
 
 /** Each parser returns { light: {name: color}, dark: {name: color} }. */
 const parsers = {
@@ -52,6 +54,22 @@ const parsers = {
     }
     return out;
   },
+  /** The generated Tokens.swift: "<Group>.<name>". */
+  "swift-tokens"(text) {
+    const out = { light: {}, dark: {} };
+    const css = (hex, alpha) => (alpha ? `rgba(${[...Buffer.from(hex, "hex")].join(", ")}, ${alpha})` : `#${hex}`);
+    const value = "RGBA\\(0x([0-9A-F]{6})(?:, ([\\d.]+))?\\)";
+    const token = new RegExp(`enum (\\w+) \\{|let (\\w+) = OSColorToken\\(light: ${value}, dark: ${value}\\)`, "g");
+    let group = "";
+    for (const [, opened, name, light, lightAlpha, dark, darkAlpha] of text.matchAll(token)) {
+      if (opened) group = opened;
+      else {
+        out.light[`${group}.${name}`] = css(light, lightAlpha);
+        out.dark[`${group}.${name}`] = css(dark, darkAlpha);
+      }
+    }
+    return out;
+  },
 };
 
 function walk(dir, extensions) {
@@ -62,23 +80,38 @@ function walk(dir, extensions) {
   });
 }
 
-/** Check one app. Returns { failures, known, improved }: lists of text. */
-export function checkApp(config, tokens, appRoot) {
+/** Places in a file that break a rule: line numbers, from 1. Lines that are only a comment do not count. */
+function hitsIn(text, rule) {
+  const lines = text.split("\n").map((line) => (/^\s*(\/\/|\*|\/\*)/.test(line) ? "" : line));
+  if (rule.multiline) {
+    // A call can continue on the next line.
+    const all = lines.join("\n");
+    return [...new Set([...all.matchAll(new RegExp(rule.pattern, "g"))].map((m) => all.slice(0, m.index).split("\n").length))];
+  }
+  const pattern = new RegExp(rule.pattern);
+  const near = rule.near && new RegExp(rule.near.pattern);
+  return lines.flatMap((line, i) => (pattern.test(line) && (!near || near.test(lines.slice(i, i + rule.near.lines).join("\n"))) ? [i + 1] : []));
+}
+
+/** Check one app. Returns { failures, known, improved }: lists of text. `packageRoot` holds the Swift package. */
+export function checkApp(config, tokens, appRoot, packageRoot = repoRoot) {
   const failures = [];
   const known = [];
   const improved = [];
   if (!fs.existsSync(appRoot)) return { failures: [`App folder not found: ${appRoot}`], known, improved };
 
   const { format, files, bindings, knownDrift, local } = config.palette;
-  const present = files.map((f) => path.join(appRoot, f)).filter((f) => fs.existsSync(f));
+  // An app that uses the Swift package has no palette of its own: its colors are those of the package.
+  const paletteRoot = config.package ? packageRoot : appRoot;
+  const present = files.map((f) => path.join(paletteRoot, f)).filter((f) => fs.existsSync(f));
   const palette = parsers[format](present.map((f) => fs.readFileSync(f, "utf8")).join("\n"));
   for (const [name, ref] of Object.entries(bindings)) {
-    const token = tokenAt(tokens, ref);
+    const expected = colorsAt(tokens, ref);
     const wrong = [];
-    for (const [mode, expected] of [["light", token.$value], ["dark", token.$extensions.openstyle.dark]]) {
+    for (const mode of ["light", "dark"]) {
       const actual = palette[mode][name];
-      if (actual === undefined || normalizeColor(actual) !== normalizeColor(expected)) {
-        wrong.push(`${mode} is ${actual ?? "missing"}, ${ref} is ${expected}`);
+      if (actual === undefined || normalizeColor(actual) !== normalizeColor(expected[mode])) {
+        wrong.push(`${mode} is ${actual ?? "missing"}, ${ref} is ${expected[mode]}`);
       }
     }
     if (wrong.length === 0) {
@@ -93,24 +126,18 @@ export function checkApp(config, tokens, appRoot) {
     }
   }
 
-  for (const rule of config.rules) {
-    const root = path.join(appRoot, rule.root);
+  const rules = [...config.rules.map((rule) => [rule, appRoot]), ...(config.packageRules ?? []).map((rule) => [rule, packageRoot])];
+  for (const [rule, base] of rules) {
+    const root = path.join(base, rule.root);
     if (!fs.existsSync(root)) {
       failures.push(`${rule.id}: folder not found: ${rule.root}`);
       continue;
     }
-    const pattern = new RegExp(rule.pattern);
-    const near = rule.near && new RegExp(rule.near.pattern);
     const hits = [];
     for (const file of walk(root, rule.extensions)) {
       const rel = path.relative(root, file).replaceAll(path.sep, "/");
       if (rule.exclude?.some((x) => rel.startsWith(x))) continue;
-      const lines = fs.readFileSync(file, "utf8").split("\n");
-      lines.forEach((line, i) => {
-        if (/^\s*(\/\/|\*|\/\*)/.test(line) || !pattern.test(line)) return;
-        if (near && !near.test(lines.slice(i, i + rule.near.lines).join("\n"))) return;
-        hits.push(`${rule.root}/${rel}:${i + 1}`);
-      });
+      for (const line of hitsIn(fs.readFileSync(file, "utf8"), rule)) hits.push(`${rule.root}/${rel}:${line}`);
     }
     const text = `${rule.id}: ${hits.length} found, ${rule.max} allowed`;
     if (hits.length > rule.max) {
@@ -135,6 +162,7 @@ function main(args) {
     const config = readJson(`consumers/${id}.json`);
     const appRoot = override ? path.resolve(override) : path.resolve(repoRoot, config.path);
     const { failures, known, improved } = checkApp(config, tokens, appRoot);
+    if (config.package) failures.push(...swiftDrift().map((file) => `${file} does not agree with its source. Run npm run build here`));
     failed ||= failures.length > 0;
     console.log(`${failures.length ? "✗" : "✓"} ${config.app}: ${failures.length} new deviations, ${known.length} known (${appRoot})`);
     for (const f of failures) console.log(`    ✗ ${f}`);

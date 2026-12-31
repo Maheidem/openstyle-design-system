@@ -12,6 +12,16 @@ export const consumerIds = () =>
 
 export const tokenAt = (tokens, ref) => ref.split(".").reduce((node, key) => node?.[key], tokens);
 
+/** Light and dark value of a color token. "<ref>#tint" is its tint. Null when there is no such color. */
+export function colorsAt(tokens, ref) {
+  const [name, part] = ref.split("#");
+  const token = tokenAt(tokens, name);
+  const ext = token?.$extensions?.openstyle;
+  if (token?.$type !== "color" || (part && part !== "tint")) return null;
+  const pair = part ? { light: ext.tintLight, dark: ext.tintDark } : { light: token.$value, dark: ext.dark };
+  return pair.light && pair.dark ? pair : null;
+}
+
 /** Any color syntax of the three platforms -> "r,g,b,a" with a in 0..255. Null when it is not a color. */
 export function normalizeColor(value) {
   const v = String(value).trim();
