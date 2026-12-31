@@ -1,7 +1,7 @@
 {
   "app": "Openstyle Desktop native",
   "platform": "macos-swiftui",
-  "path": "../openstyle-native-mac/apps/mac",
+  "path": "../openstyle/apps/mac",
   "contract": {
     "components": "components/desktop-macos.json",
     "icons": "icons/desktop-macos.json"
