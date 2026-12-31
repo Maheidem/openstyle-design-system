@@ -768,6 +768,7 @@
         "The first release saves. Escape cancels, and a change of app cancels too.",
         "A plain key without a modifier is refused with words, because it would block typing.",
         "The app stops its global shortcuts while onRecording is true, and registers the new one.",
+        "Only one recorder records at a time. The one that starts stops the other first.",
         "While it records it has the one focus of the window, so its line is blue."
       ]
     },

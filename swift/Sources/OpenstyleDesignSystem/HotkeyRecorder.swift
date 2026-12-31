@@ -3,6 +3,8 @@ import SwiftUI
 
 /// Shows a shortcut and records a new one. The first release of a key saves it, and Escape cancels.
 /// The app registers the shortcut. It must release its own global shortcuts while `onRecording` is true.
+/// Only one recorder of the app records at a time. The one that starts stops the other first, so `onRecording` gives false for the old one and then true for the new one.
+/// It also gives false when the recorder leaves the screen.
 public struct OSHotkeyRecorder: View {
     /// The words of the control, in the language of the app.
     public struct Texts: Sendable {
@@ -45,13 +47,12 @@ public struct OSHotkeyRecorder: View {
                 .osText(.caption, OSColor.Feedback.warning)
             }
         }
-        .onChange(of: capture.recording) { _, now in onRecording(now) }
         .onDisappear { capture.stop() }
     }
 
     private var idle: some View {
         Group {
-            Button { capture.start(isTaken: isTaken) { hotkey = $0 } } label: {
+            Button { capture.start(isTaken: isTaken, onRecording: onRecording) { hotkey = $0 } } label: {
                 HStack(spacing: OSSpace.space2) {
                     OSIcon(.keyboard).foregroundStyle(OSColor.Neutral.mutedForeground)
                     if let hotkey { OSKeys(hotkey.caps) }
@@ -97,14 +98,19 @@ public struct OSHotkeyRecorder: View {
     @ObservationIgnored private nonisolated(unsafe) var resign: (any NSObjectProtocol)?
     @ObservationIgnored private var isTaken: ((OSHotkey) -> Bool)?
     @ObservationIgnored private var save: ((OSHotkey) -> Void)?
+    @ObservationIgnored private var onRecording: ((Bool) -> Void)?
+    /// The recorder that has the keys. All of them hear the same keyboard, so there can be only one.
+    private static weak var current: HotkeyCapture?
 
     init() {}
     init(draft: HotkeyDraft) { (self.draft, recording) = (draft, true) }
     deinit { removeMonitors() }
 
-    func start(isTaken: @escaping (OSHotkey) -> Bool, save: @escaping (OSHotkey) -> Void) {
+    func start(isTaken: @escaping (OSHotkey) -> Bool, onRecording: @escaping (Bool) -> Void = { _ in }, save: @escaping (OSHotkey) -> Void) {
+        Self.current?.stop()
         stop()
-        (self.isTaken, self.save, problem, recording) = (isTaken, save, nil, true)
+        Self.current = self
+        (self.isTaken, self.save, self.onRecording, problem, recording) = (isTaken, save, onRecording, nil, true)
         // The events do not go on to the window: a shortcut must not also do its normal action.
         monitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp, .flagsChanged, .otherMouseDown, .otherMouseUp]) { [weak self] event in
             MainActor.assumeIsolated { self?.take(event) }
@@ -113,13 +119,19 @@ public struct OSHotkeyRecorder: View {
         resign = NotificationCenter.default.addObserver(forName: NSApplication.didResignActiveNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.stop() }
         }
+        onRecording(true)
     }
 
+    /// Ends only its own recording: a recorder that was stopped before does not touch the one that has the keys now.
     func stop() {
         removeMonitors()
+        if Self.current === self { Self.current = nil }
+        // Not from the view: SwiftUI can tell the changes of two recorders in any order, and tells nothing when the view goes away.
+        let ended = recording ? onRecording : nil
         // The closures hold the state of the screen.
-        (monitor, resign, isTaken, save) = (nil, nil, nil, nil)
+        (monitor, resign, isTaken, save, onRecording) = (nil, nil, nil, nil, nil)
         (draft, recording) = (HotkeyDraft(), false)
+        ended?(false)
     }
 
     private nonisolated func removeMonitors() {
