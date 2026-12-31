@@ -889,3 +889,111 @@ private struct Controls: View {
     // 32 around the panel and 24 in it, above and below.
     #expect(small.panel <= 480 - 112 && small.rows > 100, "\(small)")
 }
+
+// MARK: Two recorders
+
+private let controlSpace: [(NSEvent.EventType, UInt16, NSEvent.ModifierFlags)] = [(.flagsChanged, 59, .control), (.keyDown, 49, .control), (.keyUp, 49, .control)]
+
+@MainActor @Test func onlyOneRecorderHasTheKeys() {
+    let a = HotkeyCapture(), b = HotkeyCapture()
+    var log: [String] = []
+    func start(_ capture: HotkeyCapture, _ name: String) {
+        capture.start(isTaken: { _ in log.append("\(name) asked"); return false }, onRecording: { log.append("\(name) \($0)") }, save: { log.append("\(name) saved \($0.accelerator)") })
+    }
+    start(a, "a")
+    start(b, "b")
+    #expect(!a.recording && b.recording)
+    #expect(log == ["a true", "a false", "b true"])
+    // A stops again, for example because its view goes away. B goes on.
+    a.stop()
+    #expect(b.recording && log.count == 3)
+    // The keyboard of the app, and not one of the recorders.
+    for (type, code, flags) in controlSpace { NSApplication.shared.sendEvent(key(type, code, flags)) }
+    #expect(log == ["a true", "a false", "b true", "b asked", "b saved Control+Space", "b false"])
+    #expect(!a.recording && !b.recording)
+    // The first one can record again, also two times in a row.
+    start(a, "a")
+    start(a, "a")
+    #expect(a.recording && Array(log.suffix(3)) == ["a true", "a false", "a true"])
+    a.stop()
+    #expect(log.last == "a false")
+}
+
+@MainActor @Test func aRecorderThatIsGoneDoesNotHoldTheKeys() {
+    let b = HotkeyCapture()
+    var saved: String?
+    do {
+        let a = HotkeyCapture()
+        a.start(isTaken: { _ in false }, save: { _ in Issue.record("it is gone") })
+    }
+    b.start(isTaken: { _ in false }, save: { saved = $0.accelerator })
+    for (type, code, flags) in controlSpace { NSApplication.shared.sendEvent(key(type, code, flags)) }
+    #expect(saved == "Control+Space")
+}
+
+/// A save can start the next recorder, for example in a guided flow. The end of the first one must not stop it.
+@MainActor @Test func aSaveCanStartTheNextRecorder() {
+    let a = HotkeyCapture(), b = HotkeyCapture()
+    var log: [String] = []
+    a.start(isTaken: { _ in false }, onRecording: { log.append("a \($0)") }, save: { _ in
+        b.start(isTaken: { _ in false }, onRecording: { log.append("b \($0)") }, save: { _ in log.append("b saved") })
+    })
+    for (type, code, flags) in controlSpace { NSApplication.shared.sendEvent(key(type, code, flags)) }
+    #expect(b.recording && !a.recording)
+    #expect(log == ["a true", "a false", "b true"])
+    b.stop()
+}
+
+@MainActor @Observable private final class Shortcuts {
+    var top: OSHotkey?
+    var bottom: OSHotkey?
+    var shown = true
+    var log: [String] = []
+}
+
+private struct TwoRecorders: View {
+    @Bindable var model: Shortcuts
+    static let texts = OSHotkeyRecorder.Texts(change: "Change", clear: "Clear", cancel: "Cancel", press: "Press", release: "Release", needsModifier: "Modifier", taken: "Taken")
+    var body: some View {
+        VStack {
+            if model.shown {
+                OSHotkeyRecorder("Top", hotkey: $model.top, texts: Self.texts, onRecording: { model.log.append("top \($0)") })
+                OSHotkeyRecorder("Bottom", hotkey: $model.bottom, texts: Self.texts, onRecording: { model.log.append("bottom \($0)") })
+            }
+        }
+        .frame(width: 400, height: 120)
+    }
+}
+
+/// The views on a page: the person starts the lower one, then the upper one, and then leaves the page.
+@MainActor @Test func twoRecordersOnAPageTakeTurns() throws {
+    NSApplication.shared.accessibilitySetValue(true, forAttribute: NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface"))
+    let model = Shortcuts(), host = NSHostingView(rootView: TwoRecorders(model: model))
+    host.frame = NSRect(x: 0, y: 0, width: 400, height: 120)
+    let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    window.contentView = host
+    func settle() { host.layoutSubtreeIfNeeded(); RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.3)) }
+    func all(_ element: AnyObject) -> [AnyObject] { [element] + ((element.accessibilityChildren?() ?? nil) ?? []).flatMap { all($0 as AnyObject) } }
+    func press(_ label: String) throws {
+        settle()
+        let name = Selector(("accessibilityLabel"))
+        let button = all(host).first { element in
+            let text = element.responds(to: name) ? element.perform(name)?.takeUnretainedValue() : nil
+            return element.accessibilityRole?() == .button && ((text as? NSAttributedString)?.string ?? text as? String) == label
+        }
+        #expect(try #require(button, "\(label)").accessibilityPerformPress?() == true)
+        settle()
+    }
+    try press("Bottom")
+    try press("Top")
+    #expect(model.log == ["bottom true", "bottom false", "top true"])
+    for (type, code, flags) in controlSpace { NSApplication.shared.sendEvent(key(type, code, flags)) }
+    settle()
+    #expect(model.top?.accelerator == "Control+Space" && model.bottom == nil)
+    #expect(model.log.last == "top false")
+    try press("Bottom")
+    model.shown = false
+    settle()
+    #expect(model.log.suffix(2) == ["bottom true", "bottom false"], "the page is gone, so the shortcuts of the app work again")
+}
