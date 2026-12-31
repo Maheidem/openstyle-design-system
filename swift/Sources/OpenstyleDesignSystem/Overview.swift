@@ -126,10 +126,15 @@ public struct OSItemRow<Actions: View>: View {
 
 /// Which files a place takes.
 enum DroppedFiles {
-    /// The files with a good extension. A folder is not a file, also when its name ends with one.
+    /// The files with a good extension that are there. A folder is not a file, also when its name ends with one.
+    /// A link counts as the file that it opens: a link to nothing, to a folder or to another kind of file is not good.
     static func accepted(_ urls: [URL], extensions: [String], several: Bool) -> [URL] {
         let wanted = Set(extensions.map { $0.lowercased().trimmingCharacters(in: ["."]) })
-        let good = urls.filter { $0.isFileURL && !$0.hasDirectoryPath && wanted.contains($0.pathExtension.lowercased()) }
+        let good = urls.filter { url in
+            guard url.isFileURL else { return false }
+            let file = url.resolvingSymlinksInPath()
+            return wanted.contains(file.pathExtension.lowercased()) && (try? file.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true
+        }
         return several ? good : Array(good.prefix(1))
     }
 }

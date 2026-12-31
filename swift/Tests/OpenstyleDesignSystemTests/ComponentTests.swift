@@ -777,10 +777,22 @@ private func links(_ block: AnswerMarkdown.Block) -> [String] { block.text.runs.
     #expect(OSFlow.arrange([], width: 100).size == .zero)
 }
 
-@Test func aDropTakesOnlyTheRightFiles() {
-    let urls = ["/a/one.MP3", "/a/two.txt", "/a/three.wav"].map { URL(fileURLWithPath: $0) } + [URL(fileURLWithPath: "/a/folder.mp3", isDirectory: true), URL(string: "https://example.com/x.mp3")!]
-    func names(_ several: Bool, _ kinds: [String]) -> [String] { DroppedFiles.accepted(urls, extensions: kinds, several: several).map(\.lastPathComponent) }
-    #expect(names(true, ["mp3", ".wav"]) == ["one.MP3", "three.wav"])
-    #expect(names(false, ["mp3", "wav"]) == ["one.MP3"])
-    #expect(names(true, []) == [])
+@Test func aDropTakesOnlyTheRightFiles() throws {
+    let files = FileManager.default, dir = files.temporaryDirectory.appending(path: "openstyle-drop-\(UUID().uuidString)")
+    try files.createDirectory(at: dir.appending(path: "folder.mp3"), withIntermediateDirectories: true)
+    defer { try? files.removeItem(at: dir) }
+    for name in ["one.MP3", "two.txt", "three.wav"] { try Data([1]).write(to: dir.appending(path: name)) }
+    for (link, target) in [("good.mp3", "one.MP3"), ("broken.mp3", "gone.mp3"), ("to-folder.mp3", "folder.mp3"), ("to-text.mp3", "two.txt"), ("loop.mp3", "loop.mp3")] {
+        try files.createSymbolicLink(at: dir.appending(path: link), withDestinationURL: dir.appending(path: target))
+    }
+    func names(_ dropped: [String], several: Bool = true, _ kinds: [String] = ["mp3", ".wav"]) -> [String] {
+        DroppedFiles.accepted(dropped.map { URL(fileURLWithPath: dir.appending(path: $0).path) }, extensions: kinds, several: several).map(\.lastPathComponent)
+    }
+    #expect(names(["one.MP3", "two.txt", "three.wav"]) == ["one.MP3", "three.wav"])
+    #expect(names(["two.txt", "one.MP3", "three.wav"], several: false) == ["one.MP3"])
+    #expect(names(["one.MP3"], []) == [])
+    #expect(names(["folder.mp3", "missing.mp3"]) == [])
+    #expect(names(["good.mp3"]) == ["good.mp3"])
+    #expect(names(["broken.mp3", "to-folder.mp3", "to-text.mp3", "loop.mp3"]) == [])
+    #expect(DroppedFiles.accepted([URL(string: "https://example.com/x.mp3")!], extensions: ["mp3"], several: true).isEmpty)
 }
