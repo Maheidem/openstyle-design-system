@@ -1,0 +1,279 @@
+{
+  "meta": {
+    "name": "Openstyle Desktop Native Component Manifest",
+    "version": "1.0.0",
+    "platform": "macos-swiftui",
+    "framework": "SwiftUI + AppKit, package OpenstyleDesignSystem, macOS 15",
+    "note": "Each component is in the Swift package of this repo. A screen uses these and never the raw SwiftUI or AppKit control. When the native app replaces Electron, this contract becomes the desktop contract."
+  },
+  "components": [
+    {
+      "id": "brand-mark",
+      "name": "Mark",
+      "category": "Identity",
+      "swiftName": "OSMark",
+      "description": "Five bars with the coral peak on an ink tile. In dark the tile is a surface with a hairline.",
+      "sizes": [
+        "24pt (default)",
+        "36pt (onboarding)"
+      ],
+      "constraints": [
+        "Never change the geometry, and never use a symbol in its place."
+      ]
+    },
+    {
+      "id": "icon",
+      "name": "Icon",
+      "category": "Identity",
+      "swiftName": "OSIcon / OSSymbol",
+      "description": "Symbol of the closed catalogue icons/desktop-macos.json.",
+      "sizes": [
+        "12pt",
+        "14pt (default)",
+        "18pt"
+      ],
+      "constraints": [
+        "It is hidden from VoiceOver: the control or the text next to it gives the meaning."
+      ]
+    },
+    {
+      "id": "shell",
+      "name": "Sidebar & Panes",
+      "category": "Navigation",
+      "swiftName": "OSSidebar / OSNavItem / OSPaneBackground",
+      "description": "Sidebar of 220pt with the window blur, and its items of 28pt.",
+      "states": [
+        "Default",
+        "Hover",
+        "Selected",
+        "Focused"
+      ],
+      "constraints": [
+        "The selected item is the one Blue Fence selection of the sidebar.",
+        "With Reduce Transparency each pane is opaque."
+      ]
+    },
+    {
+      "id": "page-header",
+      "name": "Page Header & Eyebrow",
+      "category": "Navigation",
+      "swiftName": "OSPageHeader / OSEyebrow",
+      "description": "Title of 32pt in Space Grotesk with a subtitle, and the uppercase mono label of a section.",
+      "constraints": [
+        "One page header on each page."
+      ]
+    },
+    {
+      "id": "button",
+      "name": "Button",
+      "category": "Components",
+      "swiftName": "OSButton / OSIconButton / OSMenuButton / OSMenuItem",
+      "description": "Full pill. Primary is dark ink.",
+      "styles": [
+        "primary",
+        "outline (default)",
+        "secondary",
+        "ghost",
+        "destructive"
+      ],
+      "sizes": [
+        "24pt",
+        "28pt",
+        "32pt (default)",
+        "36pt"
+      ],
+      "states": [
+        "Default",
+        "Hover",
+        "Pressed",
+        "Focused (1.5pt blue line)",
+        "Loading",
+        "Disabled"
+      ],
+      "constraints": [
+        "At most one primary button in a group.",
+        "A button is never coral or blue, and destructive is an outline.",
+        "An icon button has a label. It is the VoiceOver label and the help text."
+      ]
+    },
+    {
+      "id": "stop-button",
+      "name": "Stop Button",
+      "category": "Components",
+      "swiftName": "OSStopButton",
+      "description": "Stops a live recording: dark ink with a coral square.",
+      "constraints": [
+        "The only button with coral. Use it only while audio is recorded."
+      ]
+    },
+    {
+      "id": "field",
+      "name": "Text Field, Search & Text Area",
+      "category": "Components",
+      "swiftName": "OSTextField / OSSearchField / OSTextArea",
+      "description": "Flat surface with a hairline. Search is a pill.",
+      "states": [
+        "Default",
+        "Focused (1.5pt blue line)",
+        "Success",
+        "Error",
+        "Disabled"
+      ],
+      "constraints": [
+        "The label is mandatory.",
+        "Success and error have a text, not only a color."
+      ]
+    },
+    {
+      "id": "choice",
+      "name": "Select, Segments, Toggle & Slider",
+      "category": "Components",
+      "swiftName": "OSSelect / OSSegments / OSToggle / OSSlider",
+      "description": "One choice from a list, one from two to four options, on or off, and a value in a range.",
+      "states": [
+        "Default",
+        "Selected or on",
+        "Focused",
+        "Disabled"
+      ],
+      "constraints": [
+        "A selected segment and a toggle that is on are dark ink, not blue.",
+        "The active part of a slider is blue."
+      ]
+    },
+    {
+      "id": "chip",
+      "name": "Filter Chip",
+      "category": "Components",
+      "swiftName": "OSChip",
+      "description": "Filter of a collection.",
+      "states": [
+        "Off",
+        "On",
+        "Focused"
+      ],
+      "constraints": [
+        "Blue only when it is on."
+      ]
+    },
+    {
+      "id": "badge",
+      "name": "Badge",
+      "category": "Components",
+      "swiftName": "OSBadge / OSActiveBadge / OSLiveBadge",
+      "description": "Short uppercase mono status, with a 5pt radius.",
+      "variants": [
+        "neutral",
+        "success",
+        "warning",
+        "destructive",
+        "active (blue)",
+        "live (coral)"
+      ],
+      "constraints": [
+        "OSLiveBadge is only for a recording that is live now.",
+        "Do not repeat OSActiveBadge in each row of a list."
+      ]
+    },
+    {
+      "id": "card",
+      "name": "Card & Empty State",
+      "category": "Components",
+      "swiftName": "osCard() / OSEmptyState",
+      "description": "Flat surface with a hairline and a 10pt radius, and the dashed frame of an empty collection.",
+      "states": [
+        "Default",
+        "Selected (blue wash)"
+      ],
+      "constraints": [
+        "A card at rest has no shadow.",
+        "Transcript and summary text goes directly on the canvas, not in a card."
+      ]
+    },
+    {
+      "id": "floating",
+      "name": "Floating Layer & Dialog",
+      "category": "Overlays",
+      "swiftName": "osFloating() / osDialog()",
+      "description": "Raised surface with the one shadow of the system: popover, menu panel, Ask Bubble. The dialog adds a scrim and two buttons.",
+      "constraints": [
+        "Follows light and dark.",
+        "In a destructive dialog, Return does not confirm."
+      ]
+    },
+    {
+      "id": "capsule",
+      "name": "Voice Pill & Meeting Capsule",
+      "category": "Overlays",
+      "swiftName": "OSCapsule / OSCapsuleButton / OSVoiceBars",
+      "description": "Dark capsule of 30pt over any app: #19181A and #F5F1E4, in light and dark.",
+      "variants": [
+        "Voice Pill (bars)",
+        "Meeting Capsule (equalizer, timer, pause, stop)"
+      ],
+      "constraints": [
+        "It never follows the theme and has no shadow.",
+        "The bars show real audio. Never draw a false wave.",
+        "Words go to the help text and VoiceOver, not in the capsule."
+      ]
+    },
+    {
+      "id": "live",
+      "name": "Equalizer & Timer",
+      "category": "Feedback",
+      "swiftName": "OSEqualizer / OSTimer",
+      "description": "Five coral bars while audio is recorded, and the elapsed time with tabular digits.",
+      "states": [
+        "Live",
+        "Paused",
+        "Reduce Motion"
+      ],
+      "constraints": [
+        "Coral only while audio is recorded. Paused is amber and still.",
+        "With Reduce Motion the bars do not move.",
+        "A timer always uses JetBrains Mono."
+      ]
+    },
+    {
+      "id": "progress",
+      "name": "Progress & Spinner",
+      "category": "Feedback",
+      "swiftName": "OSProgress / OSSpinner",
+      "description": "Blue bar for a known progress, and a neutral ring for work with no known end.",
+      "states": [
+        "In progress (blue)",
+        "Complete (green)"
+      ],
+      "constraints": [
+        "Never coral.",
+        "Put words next to the spinner: it is hidden from VoiceOver and still with Reduce Motion."
+      ]
+    },
+    {
+      "id": "notice",
+      "name": "Notice",
+      "category": "Feedback",
+      "swiftName": "OSNotice",
+      "description": "A message in the page, with an icon, words and buttons.",
+      "variants": [
+        "neutral",
+        "success",
+        "warning",
+        "destructive"
+      ],
+      "constraints": [
+        "Never color alone: the icon and the words are mandatory."
+      ]
+    },
+    {
+      "id": "keys",
+      "name": "Shortcut Keys",
+      "category": "Components",
+      "swiftName": "OSKeys",
+      "description": "Keys of a shortcut in small mono caps.",
+      "constraints": [
+        "Show the symbols of macOS: ⌘ ⌥ ⌃ ⇧."
+      ]
+    }
+  ]
+}

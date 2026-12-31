@@ -1,15 +1,17 @@
 ---
 name: Openstyle Design System
-version: 1.0.0
+version: 1.1.0
 liveUrl: https://maheidem.github.io/openstyle-design-system/
 tokens: tokens/tokens.json
 components:
   mobile: components/mobile.json
   desktop: components/desktop.json
+  desktop-macos: components/desktop-macos.json
   turnstyle: components/turnstyle.json
 icons:
   mobile: icons/mobile.json
   desktop: icons/desktop.json
+  desktop-macos: icons/desktop-macos.json
   turnstyle: icons/turnstyle.json
 platforms:
   - android-compose
@@ -52,12 +54,17 @@ platforms:
 
 The tokens, the fences and the anti-patterns apply to all apps. Mobile sizes (`dp`, `48 dp` targets, dock, top bar) apply only to Openstyle Mobile.
 
-| | Openstyle Desktop | Openstyle Mobile | Turnstyle |
-|---|---|---|---|
-| Titles | Space Grotesk | Space Grotesk | Space Grotesk |
-| Other text | Urbanist, JetBrains Mono | Urbanist, JetBrains Mono | System font of macOS |
-| Icons | Lucide | Material Outlined | SF Symbols |
-| Mark | 5-bar waveform, coral peak | 5-bar waveform, coral peak | Speech bubble, coral leaf |
-| Coral means | Live recording | Live recording | The model, in the mark |
+| | Openstyle Desktop (Electron) | Openstyle Desktop native | Openstyle Mobile | Turnstyle |
+|---|---|---|---|---|
+| Titles | Space Grotesk | Space Grotesk | Space Grotesk | Space Grotesk |
+| Other text | Urbanist, JetBrains Mono | Urbanist, JetBrains Mono | Urbanist, JetBrains Mono | System font of macOS |
+| Type scale | `typography.desktop` | `typography.desktop` | `typography.scale` | Its own |
+| Icons | Lucide | SF Symbols, closed catalogue, 3 custom vectors | Material Outlined | SF Symbols |
+| Mark | 5-bar waveform, coral peak | 5-bar waveform, coral peak | 5-bar waveform, coral peak | Speech bubble, coral leaf |
+| Coral means | Live recording | Live recording | Live recording | The model, in the mark |
+| Components | React | Swift package of this repo, never a raw control | Compose | Its own `Kit.swift` |
+| Known deviations permitted | Yes, they only go down | None | Yes, they only go down | Yes, they only go down |
+
+The native app replaces the Electron app. Until then both contracts are valid. At the change, `desktop-macos` becomes the desktop contract and the Electron files leave in the same commit.
 
 A difference that is not in this table or in a contract is a deviation. The open ones are in [`docs/STATUS.md`](docs/STATUS.md).

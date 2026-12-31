@@ -6,13 +6,15 @@
  *   node scripts/check.mjs turnstyle            one app
  *   node scripts/check.mjs desktop --path DIR   one app at another path, for example a worktree
  *
- * It only reads the apps. Exit 1: a new deviation, or an app folder that is missing.
+ * It only reads the apps. Exit 1: a new deviation, an app folder that is missing, or, for an app that
+ * uses the Swift package, a generated Swift file that does not agree with the tokens.
  * A deviation in `knownDrift`, or below the `max` of a rule, is reported and does not fail.
  */
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { consumerIds, normalizeColor, readJson, repoRoot, tokenAt } from "./lib.mjs";
+import { swiftDrift } from "./swift.mjs";
 
 /** Each parser returns { light: {name: color}, dark: {name: color} }. */
 const parsers = {
@@ -135,6 +137,7 @@ function main(args) {
     const config = readJson(`consumers/${id}.json`);
     const appRoot = override ? path.resolve(override) : path.resolve(repoRoot, config.path);
     const { failures, known, improved } = checkApp(config, tokens, appRoot);
+    if (config.package) failures.push(...swiftDrift().map((file) => `${file} does not agree with its source. Run npm run build here`));
     failed ||= failures.length > 0;
     console.log(`${failures.length ? "✗" : "✓"} ${config.app}: ${failures.length} new deviations, ${known.length} known (${appRoot})`);
     for (const f of failures) console.log(`    ✗ ${f}`);

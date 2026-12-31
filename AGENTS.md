@@ -6,9 +6,10 @@ This repo is the source of truth for the UI of Openstyle Desktop, Openstyle Mobi
 
 1. Change it here first, then in the app. Never the other way.
 2. Edit `tokens/`, `components/<app>.json` or `icons/<app>.json`. Give each token a `$description` that says when to use it and when not.
-3. Run `npm run validate && npm test && npm run build`. Look at `dist/index.html` in light and dark.
-4. Run `npm run check`.
-5. After a push, tell the owner of each app that must sync. Openstyle Mobile: `./scripts/sync-design-system.sh`. Openstyle Desktop, after its branch merges: `pnpm ds:sync`. Turnstyle has no copy: change `app/Sources/App/Theme.swift` by hand.
+3. Run `npm run build && npm run validate && npm test`. Look at `dist/index.html` in light and dark. Commit the files that the build changes in `swift/`.
+4. For the Swift package, also run `swift test`, and look at the pictures of `OS_GALLERY=<folder> swift test --filter gallery`.
+5. Run `npm run check`.
+6. After a push, tell the owner of each app that must sync. Openstyle Mobile: `./scripts/sync-design-system.sh`. Openstyle Desktop, after its branch merges: `pnpm ds:sync`. Turnstyle has no copy: change `app/Sources/App/Theme.swift` by hand. Openstyle Desktop native: change the revision of the package.
 
 A change of `tokens/tokens.json` stops the commits of Openstyle Mobile until it syncs, because its pre-commit hook compares the two files. Put token changes together.
 
@@ -22,6 +23,7 @@ A change of `tokens/tokens.json` stops the commits of Openstyle Mobile until it 
 ## Deviations
 
 - `knownDrift` and `max` in `consumers/<app>.json` hold the deviations that exist today. They only go down. When the check prints `↓`, lower the number.
+- `consumers/desktop-macos.json` has no known deviations and each `max` is 0. It stays so.
 - To raise one, or to add a name to `palette.local`, write the reason and get the approval of the orchestrator.
 
 ## Who decides

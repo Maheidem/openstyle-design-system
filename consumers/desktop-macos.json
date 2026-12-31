@@ -1,0 +1,108 @@
+{
+  "app": "Openstyle Desktop native",
+  "platform": "macos-swiftui",
+  "path": "../openstyle-native-mac/apps/mac",
+  "contract": {
+    "components": "components/desktop-macos.json",
+    "icons": "icons/desktop-macos.json"
+  },
+  "package": "OpenstyleDesignSystem",
+  "palette": {
+    "format": "swift",
+    "files": [],
+    "bindings": {},
+    "knownDrift": {}
+  },
+  "rules": [
+    {
+      "id": "raw-color",
+      "root": "app/Sources",
+      "extensions": [".swift"],
+      "exclude": ["Generated/"],
+      "pattern": "\\b(?:NS|CG)?Color\\(\\s*(?:\\.sRGB|\\.displayP3|\"|#|nsColor|cgColor|hex|white:|(?:srgb|calibrated|device)?[rR]ed:|(?:calibrated|device)[A-Z])|\\bColor\\.(?:red|blue|green|orange|yellow|purple|pink|mint|teal|cyan|indigo|brown|gray|white|black|primary|secondary|tertiary|quaternary|accentColor|tint)\\b|\\bNSColor\\.(?!clear\\b)[a-z]\\w*|\\.(?:foregroundStyle|foregroundColor|tint|fill|stroke|strokeBorder|background|border)\\(\\s*\\.(?:red|blue|green|orange|yellow|purple|pink|mint|teal|cyan|indigo|brown|gray|white|black|primary|secondary|tertiary|quaternary|accentColor|tint)\\b|#colorLiteral",
+      "fix": "Use a token: OSColor.<group>.<name>, or .nsColor of it in AppKit.",
+      "max": 0
+    },
+    {
+      "id": "raw-font",
+      "root": "app/Sources",
+      "extensions": [".swift"],
+      "exclude": ["Generated/"],
+      "pattern": "\\.font\\(|\\bFont\\.(?:system|custom)\\b|\\bNSFont[.(]|\\bCTFontCreate|\\.(?:fontWeight|fontDesign|fontWidth|bold|tracking|kerning|lineSpacing|monospacedDigit)\\(",
+      "fix": "Use .osText(<style>), or OSTextStyle.<style>.nsFont in AppKit.",
+      "max": 0
+    },
+    {
+      "id": "raw-radius",
+      "root": "app/Sources",
+      "extensions": [".swift"],
+      "exclude": ["Generated/"],
+      "pattern": "cornerRadius\\s*[:=]\\s*(?!0\\s*[,)])\\d|\\.cornerRadius\\(\\s*\\d|cornerRadii",
+      "fix": "Use OSRadius, or a component that has its radius.",
+      "max": 0
+    },
+    {
+      "id": "raw-spacing",
+      "root": "app/Sources",
+      "extensions": [".swift"],
+      "exclude": ["Generated/"],
+      "pattern": "\\.padding\\((?:\\s*(?:\\.\\w+|\\[[^\\]]*\\])\\s*,)?\\s*(?!0\\s*[,)])\\d|\\b(?:spacing|minLength)\\s*[:=]\\s*(?!0\\s*[,)])\\d|\\bEdgeInsets\\([^)]*:\\s*(?!0\\s*[,)])\\d|\\bNSEdgeInsets\\([^)]*:\\s*(?!0\\s*[,)])\\d",
+      "fix": "Use OSSpace.",
+      "max": 0
+    },
+    {
+      "id": "raw-icon",
+      "root": "app/Sources",
+      "extensions": [".swift"],
+      "exclude": ["Generated/"],
+      "pattern": "systemName:|systemImage:|systemSymbolName:|\\b(?:Image|NSImage)\\(\\s*(?:\"|named:|\\.)",
+      "fix": "Use OSIcon with an OSSymbol. A new icon goes in icons/desktop-macos.json first.",
+      "max": 0
+    },
+    {
+      "id": "raw-control",
+      "root": "app/Sources",
+      "extensions": [".swift"],
+      "exclude": ["Generated/"],
+      "pattern": "(?<![\\w.])(?:Button|Toggle|TextField|SecureField|TextEditor|Picker|Slider|Stepper|ProgressView|Gauge|Menu|Link|DatePicker|ColorPicker|Form|List|GroupBox|DisclosureGroup|TabView|NavigationSplitView|Table)\\s*[({]|\\bNS(?:Button|Switch|PopUpButton|ComboBox|Slider|Stepper|ProgressIndicator|SegmentedControl|SearchField|SecureTextField|TextField|Box|DatePicker|ColorWell)\\s*\\(",
+      "fix": "Use the OS component of the package. If none fits, ask openstyle-designsystem-keeper.",
+      "max": 0
+    },
+    {
+      "id": "native-dialog",
+      "root": "app/Sources",
+      "extensions": [".swift"],
+      "exclude": ["Generated/"],
+      "pattern": "\\.alert\\(|\\.confirmationDialog\\(|\\bNSAlert\\b",
+      "fix": "Use .osDialog.",
+      "max": 0
+    },
+    {
+      "id": "raw-effect",
+      "root": "app/Sources",
+      "extensions": [".swift"],
+      "exclude": ["Generated/"],
+      "pattern": "\\.shadow\\(|\\bNSShadow\\b|shadow(?:Color|Opacity|Radius|Offset)\\s*=|\\.(?:ultraThin|thin|regular|thick|ultraThick)Material\\b|\\bNSVisualEffectView\\b|\\bNSGlassEffectView\\b|\\.glassEffect\\(|\\.buttonStyle\\(\\s*\\.glass",
+      "fix": "Use .osFloating(), OSPaneBackground or OSCapsule.",
+      "max": 0
+    },
+    {
+      "id": "raw-motion",
+      "root": "app/Sources",
+      "extensions": [".swift"],
+      "exclude": ["Generated/"],
+      "pattern": "\\b(?:easeIn|easeOut|easeInOut|easeInEaseOut|timingCurve|interactiveSpring|interpolatingSpring)\\b|\\.(?:linear|spring|bouncy|snappy|smooth)(?:\\(|\\s*[,)])|\\brepeatForever\\b|\\bCA(?:Basic|Keyframe|Spring)Animation\\b",
+      "fix": "Use OSMotion.<motion>.animation(reduceMotion:).",
+      "max": 0
+    },
+    {
+      "id": "coral-outside-recording",
+      "root": "app/Sources",
+      "extensions": [".swift"],
+      "exclude": ["Generated/"],
+      "pattern": "\\bOSColor\\.Live\\b",
+      "fix": "Coral is only for a live recording: OSLiveBadge, OSEqualizer, OSStopButton, OSCapsuleButton. A new place needs the approval of openstyle-designsystem-keeper.",
+      "max": 0
+    }
+  ]
+}

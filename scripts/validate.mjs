@@ -5,8 +5,10 @@
  *  2. Computes WCAG 2.1 contrast ratios for all canonical Light & Dark pairs
  *  3. Validates the component and icon contract of each app in consumers/
  *  4. Validates that each color binding in consumers/ points to a color token
+ *  5. Validates that the generated part of the Swift package agrees with its sources
  */
 import { consumerIds, contrastRatio, readJson, tokenAt } from "./lib.mjs";
+import { swiftDrift } from "./swift.mjs";
 
 const errors = [];
 
@@ -15,6 +17,16 @@ function fail(code, msg, fix) {
 }
 
 const tokens = readJson("tokens/tokens.json");
+
+const shadowLayer = (v) => /^(#|rgba\()/.test(v?.color) && ["offsetX", "offsetY", "blur", "spread"].every((k) => /^-?[\d.]+px$/.test(v[k]));
+/** Shape of the value of each type. Colors have their own check. */
+const validValue = {
+  dimension: (v) => /^[\d.]+(dp|px)$/.test(v),
+  duration: (v) => /^\d+ms$/.test(v),
+  cubicBezier: (v) => Array.isArray(v) && v.length === 4 && v.every(Number.isFinite),
+  typography: (v) => v.fontFamily && v.fontWeight && ["fontSize", "lineHeight", "letterSpacing"].every((k) => /^-?[\d.]+(sp|px)$/.test(v[k])),
+  shadow: (v, tok) => shadowLayer(v) && shadowLayer(tok.$extensions?.openstyle?.dark),
+};
 
 // 1. Recursive W3C DTCG leaf validator
 let leafCount = 0;
@@ -28,6 +40,9 @@ function walkTokens(node, trail = []) {
     }
     if (!node.$description || typeof node.$description !== "string" || node.$description.trim().length < 8) {
       fail("DTCG-002", `Token '${keyPath}' has missing or too-short '$description'.`, "Provide a clear semantic '$description' so AI agents know when (and when not) to use this token.");
+    }
+    if (validValue[node.$type]?.(node.$value, node) === false) {
+      fail("DTCG-006", `Token '${keyPath}' has an invalid ${node.$type} value: ${JSON.stringify(node.$value)}.`, "Copy the form of another token of that type. A shadow also needs a dark value.");
     }
     if (node.$type === "color") {
       const val = String(node.$value);
@@ -71,6 +86,12 @@ const contrastChecks = [
   { name: "feedback.success on surface", fg: c.feedback.success, bg: c.neutral.surface, min: 4.5 },
   { name: "feedback.warning on surface", fg: c.feedback.warning, bg: c.neutral.surface, min: 4.5 },
   ...Object.entries(c.speaker).map(([name, fg]) => ({ name: `${name} on surface`, fg, bg: c.neutral.surface, min: 4.5 })),
+  { name: "foreground on surfaceRaised", fg: c.neutral.foreground, bg: c.neutral.surfaceRaised, min: 7.0 },
+  { name: "mutedForeground on surfaceRaised", fg: c.neutral.mutedForeground, bg: c.neutral.surfaceRaised, min: 4.5 },
+  { name: "mutedForeground on sidebarSolid", fg: c.neutral.mutedForeground, bg: c.material.sidebarSolid, min: 4.5 },
+  { name: "overlay.ink on overlay.capsule", fg: c.overlay.ink, bg: c.overlay.capsule, min: 7.0 },
+  // A folder accent is an icon, not text: WCAG 1.4.11 asks for 3:1.
+  ...Object.entries(c.folder).map(([name, fg]) => ({ name: `folder ${name} on sidebarSolid`, fg, bg: c.material.sidebarSolid, min: 3.0 })),
 ];
 
 for (const mode of ["light", "dark"]) {
@@ -118,8 +139,11 @@ for (const id of consumerIds()) {
   }
   const icons = readJson(consumer.contract.icons).categories.flatMap((cat) => cat.icons);
   for (const ic of icons) {
-    if (!ic.id || !ic[native.icon] || !ic.size || !ic.usage) {
-      fail("ICON-001", `Icon '${ic.id}' in ${consumer.contract.icons} needs id, ${native.icon}, size and usage.`);
+    if (!ic.id || !(ic[native.icon] || ic.vector) || !ic.size || !ic.usage) {
+      fail("ICON-001", `Icon '${ic.id}' in ${consumer.contract.icons} needs id, ${native.icon} or vector, size and usage.`);
+    }
+    if (ic.vector && (ic[native.icon] || !(ic.reason?.length >= 20))) {
+      fail("ICON-002", `The custom vector '${ic.id}' in ${consumer.contract.icons} needs a reason, and no ${native.icon}.`, "Use the icon pack of the platform. A vector is only for the brand, or for a meaning that the pack does not have.");
     }
     once("icon", consumer.contract.icons, ic.id);
   }
@@ -130,6 +154,9 @@ for (const id of consumerIds()) {
   }
   counts.push(`${id} ${components.length} components + ${icons.length} icons`);
 }
+
+// 5. Generated part of the Swift package
+for (const file of swiftDrift()) fail("SWIFT-001", `${file} does not agree with its source.`, "Run npm run build and commit the result.");
 
 if (errors.length > 0) {
   console.error(`Design System validation FAILED (${errors.length} error(s)):\n`);
