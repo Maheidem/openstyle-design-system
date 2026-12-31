@@ -1,6 +1,6 @@
 {
   "meta": {
-    "pack": "SF Symbols 6 + 3 custom vectors (Openstyle Desktop native, macOS 15)",
+    "pack": "SF Symbols 6 + 4 custom vectors (Openstyle Desktop native, macOS 15)",
     "sizes": { "sm": "12pt (desktop.iconSm)", "md": "14pt (desktop.iconMd)", "lg": "18pt (desktop.iconLg)" },
     "standardizationNote": "Closed catalogue. One symbol has one meaning, and a meaning that Turnstyle also has uses the same symbol. A custom vector needs a reason and the approval of openstyle-designsystem-keeper. The lucide field is the icon of the Electron app: the difference is approved."
   },
@@ -26,7 +26,10 @@
         { "id": "chevron_up", "sfSymbol": "chevron.up", "size": "12pt", "usage": "Close section", "lucide": "ChevronUp" },
         { "id": "choose", "sfSymbol": "chevron.up.chevron.down", "size": "12pt", "usage": "Select that opens a list", "lucide": "ChevronsUpDown" },
         { "id": "close", "sfSymbol": "xmark", "size": "12pt", "usage": "Close, clear, or dismiss", "lucide": "X" },
-        { "id": "more", "sfSymbol": "ellipsis", "size": "14pt", "usage": "More actions", "lucide": "MoreHorizontal" }
+        { "id": "more", "sfSymbol": "ellipsis", "size": "14pt", "usage": "More actions", "lucide": "MoreHorizontal" },
+        { "id": "app_window", "sfSymbol": "macwindow", "size": "14pt", "usage": "Open the main window", "lucide": "AppWindow" },
+        { "id": "quit", "sfSymbol": "power", "size": "14pt", "usage": "Quit Openstyle", "lucide": "Power" },
+        { "id": "side_panel", "sfSymbol": "sidebar.right", "size": "14pt", "usage": "Show or hide the panel at the right", "lucide": "PanelRight" }
       ]
     },
     {
@@ -39,7 +42,9 @@
         { "id": "import_file", "sfSymbol": "square.and.arrow.down", "size": "14pt", "usage": "Import an audio or video file", "lucide": "Upload" },
         { "id": "audio_file", "sfSymbol": "waveform.circle", "size": "14pt", "usage": "Imported audio file", "lucide": "FileAudio" },
         { "id": "calendar", "sfSymbol": "calendar", "size": "14pt", "usage": "Calendar event", "lucide": "CalendarDays" },
-        { "id": "calendar_add", "sfSymbol": "calendar.badge.plus", "size": "14pt", "usage": "Connect a calendar event", "lucide": "CalendarPlus" }
+        { "id": "calendar_add", "sfSymbol": "calendar.badge.plus", "size": "14pt", "usage": "Connect a calendar event", "lucide": "CalendarPlus" },
+        { "id": "sound_on", "sfSymbol": "speaker.wave.2", "size": "14pt", "usage": "Sounds of the app, on", "lucide": "Volume2" },
+        { "id": "sound_off", "sfSymbol": "speaker.slash", "size": "14pt", "usage": "Sounds of the app, off", "lucide": "VolumeOff" }
       ]
     },
     {
@@ -57,7 +62,9 @@
         { "id": "link", "sfSymbol": "link", "size": "12pt", "usage": "Link", "lucide": "Link2" },
         { "id": "show", "sfSymbol": "eye", "size": "14pt", "usage": "Show a secret", "lucide": "Eye" },
         { "id": "hide", "sfSymbol": "eye.slash", "size": "14pt", "usage": "Hide a secret", "lucide": "EyeOff" },
-        { "id": "keyboard", "sfSymbol": "keyboard", "size": "14pt", "usage": "Shortcut", "lucide": "Keyboard" }
+        { "id": "keyboard", "sfSymbol": "keyboard", "size": "14pt", "usage": "Shortcut", "lucide": "Keyboard" },
+        { "id": "export", "sfSymbol": "square.and.arrow.up", "size": "14pt", "usage": "Export a list", "lucide": "Upload" },
+        { "id": "select_several", "sfSymbol": "checklist", "size": "14pt", "usage": "Select several rows", "lucide": "ListChecks" }
       ]
     },
     {
@@ -74,7 +81,10 @@
         { "id": "sparkles", "sfSymbol": "sparkles", "size": "14pt", "usage": "Cleanup or summary made by a model", "lucide": "Sparkles" },
         { "id": "star", "sfSymbol": "star", "size": "14pt", "usage": "Not a favorite", "lucide": "Star" },
         { "id": "star_on", "sfSymbol": "star.fill", "size": "14pt", "usage": "Favorite, in color.feedback.starAccent", "lucide": "Star" },
-        { "id": "inbox", "sfSymbol": "tray", "size": "18pt", "usage": "Empty list", "lucide": "Inbox" }
+        { "id": "inbox", "sfSymbol": "tray", "size": "18pt", "usage": "Empty list", "lucide": "Inbox" },
+        { "id": "tutorial", "sfSymbol": "graduationcap", "size": "14pt", "usage": "Tutorial", "lucide": "GraduationCap" },
+        { "id": "changes", "sfSymbol": "plus.forwardslash.minus", "size": "14pt", "usage": "Show what the cleanup changed", "lucide": "FileDiff" },
+        { "id": "accessibility", "sfSymbol": "accessibility", "size": "14pt", "usage": "Accessibility permission", "lucide": "Accessibility" }
       ]
     },
     {
@@ -93,7 +103,8 @@
       "icons": [
         { "id": "brand_mark", "vector": "OSMark", "size": "24pt", "usage": "Openstyle mark: five bars with the coral peak", "lucide": "none", "reason": "It is the brand. No symbol has this shape." },
         { "id": "live_equalizer", "vector": "OSEqualizer", "size": "20pt", "usage": "Audio is recorded now", "lucide": "none", "reason": "The bars move with the live state in the coral of the fence. A symbol effect cannot do the five phases." },
-        { "id": "spinner", "vector": "OSSpinner", "size": "14pt", "usage": "Work in progress with no known end", "lucide": "Loader2", "reason": "A symbol turns around the center of its text box and shakes. The ring turns around its own center." }
+        { "id": "spinner", "vector": "OSSpinner", "size": "14pt", "usage": "Work in progress with no known end", "lucide": "Loader2", "reason": "A symbol turns around the center of its text box and shakes. The ring turns around its own center." },
+        { "id": "pill_check", "vector": "CheckShape", "size": "16pt", "usage": "The text of a dictation is delivered", "lucide": "none", "reason": "The line is drawn from its start to its end while the bars close. A symbol cannot do it at the times of the motion." }
       ]
     }
   ]

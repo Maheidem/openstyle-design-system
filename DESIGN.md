@@ -1,6 +1,6 @@
 ---
 name: Openstyle Design System
-version: 1.1.0
+version: 1.2.0
 liveUrl: https://maheidem.github.io/openstyle-design-system/
 tokens: tokens/tokens.json
 components:
@@ -70,7 +70,8 @@ Exceptions of Openstyle Desktop native, approved by `openstyle-designsystem-keep
 - **AppKit text views.** `NSTableView`, `NSTextView` and their relatives are permitted only in `app/Sources/HotPath/`, for a long transcript that scrolls or an editor. SwiftUI is too slow there. They still take each color, font and space from the package, and all other rules of the check apply in that folder.
 - **Menu bar.** `NSMenu`, `NSMenuItem` and `NSStatusItem` are permitted only in `app/Sources/App/`, because macOS draws the menu bar. A menu in a screen is `OSMenuButton`.
 - **Measurements of one component.** The size of a switch, the gap of the bars and similar numbers are not tokens. They are in `geometry` in `components/desktop-macos.json`, each with its use. The check fails when the layout code of the package has another number.
-- **Drawings.** The three custom vectors: the points of the mark, the five bars of the equalizer, and the arc of the spinner.
+- **Drawings.** The custom vectors: the points of the mark, the five bars of the equalizer, the arc of the spinner, and the check of the Voice Pill.
+- **File panels.** The open and save panels are those of macOS, through `OSFilePanel`.
 
 The native app replaces the Electron app. Until then both contracts are valid. At the change, `desktop-macos` becomes the desktop contract and the Electron files leave in the same commit.
 

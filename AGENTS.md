@@ -11,7 +11,7 @@ This repo is the source of truth for the UI of Openstyle Desktop, Openstyle Mobi
 5. Run `npm run check`.
 6. After a push, tell the owner of each app that must sync. Openstyle Mobile: `./scripts/sync-design-system.sh`. Openstyle Desktop, after its branch merges: `pnpm ds:sync`. Turnstyle has no copy: change `app/Sources/App/Theme.swift` by hand. Openstyle Desktop native: change the revision of the package.
 
-A change of `tokens/tokens.json` stops the commits of Openstyle Mobile until it syncs, because its pre-commit hook compares the two files. Put token changes together.
+A change of `tokens/tokens.json` stops the commits of Openstyle Mobile until it syncs, because its pre-commit hook compares the two files. Put token changes together. `meta.version` there is the version of the tokens: change it only with a token. The version of the package and of the git tag is in `package.json`.
 
 ## Review the UI of an app
 

@@ -9,6 +9,7 @@ struct FocusRing: ViewModifier {
         content
             .focusEffectDisabled()
             .focused($focused)
+            .preference(key: FocusInside.self, value: focused)
             .overlay {
                 if focused { RoundedRectangle(cornerRadius: radius, style: .circular).strokeBorder(OSColor.Focus.ring, lineWidth: OSSize.focusRing) }
             }
@@ -94,10 +95,12 @@ public struct OSButton: View {
     let kind: OSButtonKind
     let size: OSControlSize
     let loading: Bool
+    let wide: Bool
     let action: () -> Void
 
-    public init(_ title: String, symbol: OSSymbol? = nil, kind: OSButtonKind = .outline, size: OSControlSize = .md, loading: Bool = false, action: @escaping () -> Void) {
-        (self.title, self.symbol, self.kind, self.size, self.loading, self.action) = (title, symbol, kind, size, loading, action)
+    /// `wide` fills the width of a narrow panel, for example the tray panel. Not for a page.
+    public init(_ title: String, symbol: OSSymbol? = nil, kind: OSButtonKind = .outline, size: OSControlSize = .md, loading: Bool = false, wide: Bool = false, action: @escaping () -> Void) {
+        (self.title, self.symbol, self.kind, self.size, self.loading, self.wide, self.action) = (title, symbol, kind, size, loading, wide, action)
     }
 
     public var body: some View {
@@ -106,6 +109,7 @@ public struct OSButton: View {
                 if loading { OSSpinner(ink: kind.ink) } else if let symbol { OSIcon(symbol) }
                 Text(title)
             }
+            .frame(maxWidth: wide ? .infinity : nil)
         }
         .buttonStyle(PillStyle(kind: kind, size: size, square: false))
         .modifier(FocusRing(radius: theme.button))

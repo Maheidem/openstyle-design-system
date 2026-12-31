@@ -41,7 +41,7 @@ const bad = {
   ],
   "appkit-hot-path": ["let table = NSTableView()", "final class T: NSTextView {"],
   "appkit-menu": ["let m = NSMenu()", "NSMenuItem(title: a, action: nil, keyEquivalent: b)"],
-  "native-dialog": ["x.alert(isPresented: $a) {", "let a = NSAlert()", "x.sheet(isPresented: $a) {", "x.sheet(item: $a) {", "x.popover(isPresented: $a) {"],
+  "native-dialog": ["x.alert(isPresented: $a) {", "let a = NSAlert()", "let p = NSOpenPanel()", "x.sheet(isPresented: $a) {", "x.sheet(item: $a) {", "x.popover(isPresented: $a) {"],
   "raw-effect": ["x.shadow(radius: 4)", "x.background(.regularMaterial)", "let v = NSVisualEffectView()", "layer.shadowOpacity = 1"],
   "raw-motion": ["withAnimation(.easeInOut(duration: 0.2)) {", "withAnimation {", "x.animation(.spring, value: a)", "x.animation(.default, value: a)", "x.animation(.linear(duration: 1).repeatForever(), value: a)", "x.transition(.opacity)", "x.transition(.move(edge: .top))"],
   "coral-outside-recording": ["Rectangle().fill(OSColor.Live.signal)", 'NSColor(name: "coral") { _ in NSColor.clear }', "let c = OSColor.Live.self", "typealias C = OSColor"],
@@ -171,8 +171,10 @@ test("native: each component and vector of the contract is public in the package
   const code = fs.readdirSync(dir, { recursive: true }).filter((f) => f.endsWith(".swift")).map((f) => fs.readFileSync(path.join(dir, f), "utf8")).join("\n");
   const names = readJson(native.contract.components).components.flatMap((c) => c.swiftName.split(" / "));
   const vectors = readJson(native.contract.icons).categories.flatMap((c) => c.icons).flatMap((i) => i.vector ?? []);
-  for (const name of [...names, ...vectors]) {
-    const pattern = name.endsWith("()") ? `func ${name.slice(0, -2)}\\(` : `public (?:struct|enum) ${name}\\b`;
+  for (const name of names) {
+    const pattern = name.endsWith("()") ? `func ${name.slice(0, -2)}\\(` : `public (?:final class|struct|enum) ${name}\\b`;
     assert.match(code, new RegExp(pattern), name);
   }
+  // A vector can be a part of one component. Then it is not public.
+  for (const name of vectors) assert.match(code, new RegExp(`struct ${name}\\b`), name);
 });

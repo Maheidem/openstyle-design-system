@@ -14,7 +14,7 @@ private struct CardSurface: ViewModifier {
     }
 }
 
-private struct FloatingSurface: ViewModifier {
+struct FloatingSurface: ViewModifier {
     @Environment(\.colorScheme) private var scheme
     let radius: CGFloat
 
@@ -178,10 +178,15 @@ public struct OSNavItem: View {
     let title: String
     let symbol: OSSymbol
     let selected: Bool
+    let shortcut: String?
+    let warnings: Int
+    let warningsLabel: String
     let action: () -> Void
 
-    public init(_ title: String, symbol: OSSymbol, selected: Bool, action: @escaping () -> Void) {
+    /// `shortcut` is only shown, for example "⌘1". `warnings` counts what needs the user, and `warningsLabel` says it in words.
+    public init(_ title: String, symbol: OSSymbol, selected: Bool, shortcut: String? = nil, warnings: Int = 0, warningsLabel: String = "", action: @escaping () -> Void) {
         (self.title, self.symbol, self.selected, self.action) = (title, symbol, selected, action)
+        (self.shortcut, self.warnings, self.warningsLabel) = (shortcut, warnings, warningsLabel)
     }
 
     public var body: some View {
@@ -191,6 +196,8 @@ public struct OSNavItem: View {
                 OSIcon(symbol).frame(width: OSSize.iconLg)
                 Text(title).lineLimit(1)
                 Spacer(minLength: 0)
+                if warnings > 0 { OSBadge("\(warnings)", tone: .warning).help(warningsLabel).accessibilityLabel(warningsLabel) }
+                if let shortcut { Text(shortcut).osText(.monoBadge).foregroundStyle(selected ? OSColor.Focus.ink : OSColor.Neutral.mutedForeground).accessibilityHidden(true) }
             }
             .osText(.label, selected ? OSColor.Focus.ink : OSColor.Neutral.foreground)
             .padding(.horizontal, OSSpace.space2)

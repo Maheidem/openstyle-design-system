@@ -41,6 +41,12 @@ public enum OSSymbol: String, CaseIterable, Sendable {
     case close = "xmark"
     /// More actions
     case more = "ellipsis"
+    /// Open the main window
+    case appWindow = "macwindow"
+    /// Quit Openstyle
+    case quit = "power"
+    /// Show or hide the panel at the right
+    case sidePanel = "sidebar.right"
     /// Dictation, microphone source
     case mic = "mic"
     /// Play audio
@@ -57,6 +63,10 @@ public enum OSSymbol: String, CaseIterable, Sendable {
     case calendar = "calendar"
     /// Connect a calendar event
     case calendarAdd = "calendar.badge.plus"
+    /// Sounds of the app, on
+    case soundOn = "speaker.wave.2"
+    /// Sounds of the app, off
+    case soundOff = "speaker.slash"
     /// Search field
     case search = "magnifyingglass"
     /// Add a term, a folder or a server
@@ -83,6 +93,10 @@ public enum OSSymbol: String, CaseIterable, Sendable {
     case hide = "eye.slash"
     /// Shortcut
     case keyboard = "keyboard"
+    /// Export a list
+    case export = "square.and.arrow.up"
+    /// Select several rows
+    case selectSeveral = "checklist"
     /// Meeting folder, in a color.folder accent
     case folder = "folder"
     /// Tag
@@ -107,6 +121,12 @@ public enum OSSymbol: String, CaseIterable, Sendable {
     case starOn = "star.fill"
     /// Empty list
     case inbox = "tray"
+    /// Tutorial
+    case tutorial = "graduationcap"
+    /// Show what the cleanup changed
+    case changes = "plus.forwardslash.minus"
+    /// Accessibility permission
+    case accessibility = "accessibility"
     /// Selected or installed
     case check = "checkmark"
     /// Done, with words
@@ -122,7 +142,7 @@ public enum OSSymbol: String, CaseIterable, Sendable {
 
     public var size: CGFloat {
         switch self {
-        case .home, .history, .meetings, .ask, .people, .vocabulary, .tone, .models, .settings, .help, .back, .forward, .more, .mic, .pause, .importFile, .audioFile, .calendar, .calendarAdd, .add, .edit, .copy, .trash, .download, .refresh, .tune, .show, .hide, .keyboard, .folder, .document, .language, .web, .server, .terminal, .key, .sparkles, .star, .starOn, .success, .warning, .info, .off: 14
+        case .home, .history, .meetings, .ask, .people, .vocabulary, .tone, .models, .settings, .help, .back, .forward, .more, .appWindow, .quit, .sidePanel, .mic, .pause, .importFile, .audioFile, .calendar, .calendarAdd, .soundOn, .soundOff, .add, .edit, .copy, .trash, .download, .refresh, .tune, .show, .hide, .keyboard, .export, .selectSeveral, .folder, .document, .language, .web, .server, .terminal, .key, .sparkles, .star, .starOn, .tutorial, .changes, .accessibility, .success, .warning, .info, .off: 14
         case .chevronLeft, .chevronRight, .chevronDown, .chevronUp, .choose, .close, .stop, .search, .externalLink, .link, .tag, .check, .clock: 12
         case .play, .inbox: 18
         }

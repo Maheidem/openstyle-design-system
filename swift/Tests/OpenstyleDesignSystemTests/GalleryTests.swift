@@ -89,7 +89,7 @@ private struct Gallery: View {
     }
 }
 
-@MainActor private func draw(_ view: some View, dark: Bool, name: String) throws {
+@MainActor func draw(_ view: some View, dark: Bool, name: String) throws {
     let host = NSHostingView(rootView: view.environment(\.controlActiveState, .key))
     host.frame = NSRect(origin: .zero, size: host.fittingSize)
     let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
