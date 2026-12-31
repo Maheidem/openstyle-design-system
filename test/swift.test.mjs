@@ -26,15 +26,15 @@ const bad = {
     "NSColor.labelColor", "NSColor(srgbRed: 1, green: 0, blue: 0, alpha: 1)", 'NSColor(name: "coral") { _ in NSColor.clear }', "CGColor(gray: 1, alpha: 1)",
     "Text(a).foregroundStyle(.secondary)", 'Text("x").foregroundStyle(.link)', "view.fill(.red)", "Text(a).foregroundStyle(\n    .red)", "x.tint(on ? .blue : OSColor.Focus.ring)", "x.tint(on ? OSColor.Focus.ring : .blue)",
     "let ink: Color = .red", "LinearGradient(colors: [.red, .blue], startPoint: .top, endPoint: .bottom)", "typealias Ink = Color",
-    "x.fill(AnyShapeStyle(.red))", "AnyShapeStyle(on ? .red : .clear)", "let c: NSColor = .init(white: 1, alpha: 1)", "var ink: Color { .red }", "let all: [Color] = [.red]",
+    "x.fill(AnyShapeStyle(.red))", "final class MyColor: NSColor {}", "CGColor(red: 1, green: 0, blue: 0, alpha: 1)", "CIColor(red: 1, green: 0, blue: 0)", "AnyShapeStyle(on ? .red : .clear)", "let c: NSColor = .init(white: 1, alpha: 1)", "var ink: Color { .red }", "let all: [Color] = [.red]",
   ],
-  "raw-font": ["Text(a).font(.title)", "Text(a).font(.system(size: 13))", 'Font.custom("Urbanist", size: 13)', "NSFont.systemFont(ofSize: 12)", "Text(a).osText(.body).fontWeight(.bold)", "x.environment(\\.font, f)", "Font(ct)", "let f: Font = .title"],
+  "raw-font": ["Text(a).font(.title)", "Text(a).font(.system(size: 13))", 'Font.custom("Urbanist", size: 13)', "NSFont.systemFont(ofSize: 12)", "Text(a).osText(.body).fontWeight(.bold)", "x.environment(\\.font, f)", "Font(ct)", "let f: Font = .title", "final class MyFont: NSFont {}"],
   "raw-radius": ["RoundedRectangle(cornerRadius: 12)", "layer.cornerRadius = 8", "view.cornerRadius(6)", "let r = 12; RoundedRectangle(cornerRadius: r)", "RoundedRectangle(cornerRadius: OSRadius.md + 2)", "RoundedRectangle(cornerRadius:\n    r)", "layer.cornerRadius = r", "RoundedRectangle(cornerSize: s)"],
   "raw-spacing": [
     "VStack(spacing: 7) {", "x.padding(12)", "x.padding(.horizontal, 10)", "x.padding([.top, .leading], 4)", "stack.spacing = 9", "EdgeInsets(top: 0, leading: 5, bottom: 0, trailing: 0)",
     "let s = 12; VStack(spacing: s) {}", "VStack(spacing: OSSpace.space1 + 2) {", "x.padding(s)", "x.padding(.top, s)", "x.padding(\n    12)", "x.padding(.top, OSSpace.space1 * 3)", "let i = EdgeInsets.init(top: a, leading: a, bottom: a, trailing: a)", "x.safeAreaPadding(9)", "let i: EdgeInsets = .init(top: a, leading: a, bottom: a, trailing: a)",
   ],
-  "raw-icon": ['Image(systemName: "mic")', 'Label("a", systemImage: "mic")', 'Image("logo")', 'Image(decorative: "logo")', "Image(nsImage: a)", "Image(.logo)", 'SwiftUI.Image("logo")', 'Label("a", image: "logo")', "NSImage(systemSymbolName: a, accessibilityDescription: nil)", "NSImage(named: a)", 'let icon: Image = .init("logo")', "let icon: NSImage? = .init(named: a)"],
+  "raw-icon": ['Image(systemName: "mic")', 'Label("a", systemImage: "mic")', 'Image("logo")', 'Image(decorative: "logo")', "Image(nsImage: a)", "Image(.logo)", 'SwiftUI.Image("logo")', 'Label("a", image: "logo")', "NSImage(systemSymbolName: a, accessibilityDescription: nil)", "NSImage(named: a)", 'let icon: Image = .init("logo")', "let icon: NSImage? = .init(named: a)", "final class MyImage: NSImage {}", 'make(imageLiteralResourceName: "logo")'],
   "raw-control": [
     'Button("Ok") {', "Toggle(isOn: $a) {", 'TextField("a", text: $b)', "Menu {", "ProgressView()", "List {", 'SwiftUI.Button("Ok") {}', "Button.init(action: a) {", "Button<Text>(action: a) {", "Button\n{", "typealias B = SwiftUI.Button",
     "NSButton(title: a, target: nil, action: nil)", "AppKit.NSButton()", "final class B: NSButton {", "NSControl(frame: .zero)", "let p = NSPopover()", "let b: Button = .init(action: a) { c }",
@@ -128,6 +128,7 @@ test("package: a number or a color in the code fails", (t) => {
     [".padding(.horizontal, square", ".padding(.vertical, 3).padding(.horizontal, square", "package-literal"],
     ["AnyShapeStyle(.clear)", "AnyShapeStyle(Color.red)", "package-color"],
     ["AnyShapeStyle(.clear)", "AnyShapeStyle(.red)", "package-color"],
+    ["import SwiftUI", "import SwiftUI\nfinal class MyColor: NSColor {}", "package-color"],
     ...[
       "let gap: CGFloat = 2; VStack(spacing: gap) {}",
       "let radius: CGFloat = 12; RoundedRectangle(cornerRadius: radius)",

@@ -65,7 +65,7 @@
       "extensions": [".swift"],
       "exclude": ["Generated/"],
       "multiline": true,
-      "pattern": "\\bNSColor\\s*(?:\\.init)?\\s*\\(|\\bCGColor\\s*(?:\\.init)?\\s*\\(|(?<![\\w.])(?:SwiftUI\\.)?(?:Color)\\s*(?:\\.init)?\\s*\\(|\\bColor\\.(?!clear\\b|self\\b)[a-z]\\w*|\\bNSColor\\.(?!clear\\b|self\\b)[a-z]\\w*|\\.(?:foregroundStyle|foregroundColor|tint|fill|stroke|strokeBorder|background|backgroundStyle|border|listRowBackground|underline|strikethrough)\\(\\s*\\.(?!clear\\b)[a-z]\\w*|\\.(?:foregroundStyle|foregroundColor|tint|fill|stroke|strokeBorder|background|backgroundStyle|border|listRowBackground|underline|strikethrough)\\([^\\n]*(?:\\?|\\s:)\\s*\\.(?!clear\\b)[a-z]\\w*|\\bAnyShapeStyle\\(\\s*\\.(?!clear\\b)[a-z]\\w*|\\bAnyShapeStyle\\([^\\n]*(?:\\?|\\s:)\\s*\\.(?!clear\\b)[a-z]\\w*|\\b(?:(?:NS|CG)?Color|ShapeStyle|AnyShapeStyle)(?:\\]|\\?)?\\s*(?:=|\\{(?:\\s*return\\b)?)\\s*\\[?\\s*\\.(?!clear\\b)[a-z]\\w*|\\bcolors:\\s*\\[\\s*\\.|#colorLiteral|\\bHierarchicalShapeStyle\\b|\\btypealias\\s+\\w+\\s*=\\s*(?:SwiftUI\\.|AppKit\\.)?(?:NS)?Color\\b",
+      "pattern": "\\bclass\\s+\\w+(?:<[^>]*>)?\\s*:[^{]*\\b(?:NSColor)\\b|\\bCIColor\\s*(?:\\.init)?\\s*\\(|\\bNSColor\\s*(?:\\.init)?\\s*\\(|\\bCGColor\\s*(?:\\.init)?\\s*\\(|(?<![\\w.])(?:SwiftUI\\.)?(?:Color)\\s*(?:\\.init)?\\s*\\(|\\bColor\\.(?!clear\\b|self\\b)[a-z]\\w*|\\bNSColor\\.(?!clear\\b|self\\b)[a-z]\\w*|\\.(?:foregroundStyle|foregroundColor|tint|fill|stroke|strokeBorder|background|backgroundStyle|border|listRowBackground|underline|strikethrough)\\(\\s*\\.(?!clear\\b)[a-z]\\w*|\\.(?:foregroundStyle|foregroundColor|tint|fill|stroke|strokeBorder|background|backgroundStyle|border|listRowBackground|underline|strikethrough)\\([^\\n]*(?:\\?|\\s:)\\s*\\.(?!clear\\b)[a-z]\\w*|\\bAnyShapeStyle\\(\\s*\\.(?!clear\\b)[a-z]\\w*|\\bAnyShapeStyle\\([^\\n]*(?:\\?|\\s:)\\s*\\.(?!clear\\b)[a-z]\\w*|\\b(?:(?:NS|CG)?Color|ShapeStyle|AnyShapeStyle)(?:\\]|\\?)?\\s*(?:=|\\{(?:\\s*return\\b)?)\\s*\\[?\\s*\\.(?!clear\\b)[a-z]\\w*|\\bcolors:\\s*\\[\\s*\\.|#colorLiteral|\\bHierarchicalShapeStyle\\b|\\btypealias\\s+\\w+\\s*=\\s*(?:SwiftUI\\.|AppKit\\.)?(?:NS)?Color\\b",
       "fix": "Use a token: OSColor.<group>.<name>, or .nsColor of it in AppKit.",
       "max": 0
     },
@@ -75,7 +75,7 @@
       "extensions": [".swift"],
       "exclude": ["Generated/"],
       "multiline": true,
-      "pattern": "\\.font\\(|\\\\\\.font\\b|\\bFont\\.(?!TextStyle\\b)|\\bFont\\s*\\(|\\b(?:(?:NS)?Font)(?:\\]|\\?)?\\s*(?:=|\\{(?:\\s*return\\b)?)\\s*\\[?\\s*\\.(?!clear\\b)[a-z]\\w*|\\bNSFont\\s*[.(]|\\bCTFontCreate|\\.(?:fontWeight|fontDesign|fontWidth|bold|italic|tracking|kerning|lineSpacing|monospaced|monospacedDigit)\\(",
+      "pattern": "\\bclass\\s+\\w+(?:<[^>]*>)?\\s*:[^{]*\\b(?:NSFont)\\b|\\.font\\(|\\\\\\.font\\b|\\bFont\\.(?!TextStyle\\b)|\\bFont\\s*\\(|\\b(?:(?:NS)?Font)(?:\\]|\\?)?\\s*(?:=|\\{(?:\\s*return\\b)?)\\s*\\[?\\s*\\.(?!clear\\b)[a-z]\\w*|\\bNSFont\\s*[.(]|\\bCTFontCreate|\\.(?:fontWeight|fontDesign|fontWidth|bold|italic|tracking|kerning|lineSpacing|monospaced|monospacedDigit)\\(",
       "fix": "Use .osText(<style>), or OSTextStyle.<style>.nsFont in AppKit.",
       "max": 0
     },
@@ -105,7 +105,7 @@
       "extensions": [".swift"],
       "exclude": ["Generated/"],
       "multiline": true,
-      "pattern": "\\bsystemName:|\\bsystemImage:|\\bsystemSymbolName:|(?<![\\w.])(?:SwiftUI\\.)?(?:Image|AsyncImage)\\s*(?:\\.init)?\\s*\\(|\\bNSImage\\s*(?:\\.init)?\\s*\\(|\\bLabel\\([^\\n]*\\bimage:|\\b(?:(?:NS)?Image)(?:\\]|\\?)?\\s*(?:=|\\{(?:\\s*return\\b)?)\\s*\\[?\\s*\\.(?!clear\\b)[a-z]\\w*|\\btypealias\\s+\\w+\\s*=\\s*(?:SwiftUI\\.|AppKit\\.)?(?:NS)?Image\\b",
+      "pattern": "\\bclass\\s+\\w+(?:<[^>]*>)?\\s*:[^{]*\\b(?:NSImage)\\b|\\bimageLiteralResourceName:|#imageLiteral|\\bsystemName:|\\bsystemImage:|\\bsystemSymbolName:|(?<![\\w.])(?:SwiftUI\\.)?(?:Image|AsyncImage)\\s*(?:\\.init)?\\s*\\(|\\bNSImage\\s*(?:\\.init)?\\s*\\(|\\bLabel\\([^\\n]*\\bimage:|\\b(?:(?:NS)?Image)(?:\\]|\\?)?\\s*(?:=|\\{(?:\\s*return\\b)?)\\s*\\[?\\s*\\.(?!clear\\b)[a-z]\\w*|\\btypealias\\s+\\w+\\s*=\\s*(?:SwiftUI\\.|AppKit\\.)?(?:NS)?Image\\b",
       "fix": "Use OSIcon with an OSSymbol. A new icon goes in icons/desktop-macos.json first.",
       "max": 0
     },
@@ -197,7 +197,7 @@
       "extensions": [".swift"],
       "exclude": ["Generated/", "Values.swift"],
       "multiline": true,
-      "pattern": "\\bNSColor\\s*(?:\\.init)?\\s*\\(|\\bCGColor\\s*(?:\\.init)?\\s*\\(|(?<![\\w.])(?:SwiftUI\\.)?(?:Color)\\s*(?:\\.init)?\\s*\\(|\\bColor\\.(?!clear\\b|self\\b)[a-z]\\w*|\\bNSColor\\.(?!clear\\b|self\\b)[a-z]\\w*|\\.(?:foregroundStyle|foregroundColor|tint|fill|stroke|strokeBorder|background|backgroundStyle|border|listRowBackground|underline|strikethrough)\\(\\s*\\.(?!clear\\b)[a-z]\\w*|\\.(?:foregroundStyle|foregroundColor|tint|fill|stroke|strokeBorder|background|backgroundStyle|border|listRowBackground|underline|strikethrough)\\([^\\n]*(?:\\?|\\s:)\\s*\\.(?!clear\\b)[a-z]\\w*|\\bAnyShapeStyle\\(\\s*\\.(?!clear\\b)[a-z]\\w*|\\bAnyShapeStyle\\([^\\n]*(?:\\?|\\s:)\\s*\\.(?!clear\\b)[a-z]\\w*|\\b(?:(?:NS|CG)?Color|ShapeStyle|AnyShapeStyle)(?:\\]|\\?)?\\s*(?:=|\\{(?:\\s*return\\b)?)\\s*\\[?\\s*\\.(?!clear\\b)[a-z]\\w*|\\bcolors:\\s*\\[\\s*\\.|#colorLiteral|\\bHierarchicalShapeStyle\\b|\\btypealias\\s+\\w+\\s*=\\s*(?:SwiftUI\\.|AppKit\\.)?(?:NS)?Color\\b",
+      "pattern": "\\bclass\\s+\\w+(?:<[^>]*>)?\\s*:[^{]*\\b(?:NSColor)\\b|\\bCIColor\\s*(?:\\.init)?\\s*\\(|\\bNSColor\\s*(?:\\.init)?\\s*\\(|\\bCGColor\\s*(?:\\.init)?\\s*\\(|(?<![\\w.])(?:SwiftUI\\.)?(?:Color)\\s*(?:\\.init)?\\s*\\(|\\bColor\\.(?!clear\\b|self\\b)[a-z]\\w*|\\bNSColor\\.(?!clear\\b|self\\b)[a-z]\\w*|\\.(?:foregroundStyle|foregroundColor|tint|fill|stroke|strokeBorder|background|backgroundStyle|border|listRowBackground|underline|strikethrough)\\(\\s*\\.(?!clear\\b)[a-z]\\w*|\\.(?:foregroundStyle|foregroundColor|tint|fill|stroke|strokeBorder|background|backgroundStyle|border|listRowBackground|underline|strikethrough)\\([^\\n]*(?:\\?|\\s:)\\s*\\.(?!clear\\b)[a-z]\\w*|\\bAnyShapeStyle\\(\\s*\\.(?!clear\\b)[a-z]\\w*|\\bAnyShapeStyle\\([^\\n]*(?:\\?|\\s:)\\s*\\.(?!clear\\b)[a-z]\\w*|\\b(?:(?:NS|CG)?Color|ShapeStyle|AnyShapeStyle)(?:\\]|\\?)?\\s*(?:=|\\{(?:\\s*return\\b)?)\\s*\\[?\\s*\\.(?!clear\\b)[a-z]\\w*|\\bcolors:\\s*\\[\\s*\\.|#colorLiteral|\\bHierarchicalShapeStyle\\b|\\btypealias\\s+\\w+\\s*=\\s*(?:SwiftUI\\.|AppKit\\.)?(?:NS)?Color\\b",
       "fix": "Use OSColor. Only Values.swift makes colors.",
       "max": 0
     }
