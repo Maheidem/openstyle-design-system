@@ -9,7 +9,7 @@
       "name": "Navigation",
       "icons": [
         { "id": "home", "sfSymbol": "house", "size": "14pt", "usage": "Sidebar: Home", "lucide": "House" },
-        { "id": "history", "sfSymbol": "clock.arrow.circlepath", "size": "14pt", "usage": "Sidebar: dictation history", "lucide": "History" },
+        { "id": "history", "sfSymbol": "clock.arrow.circlepath", "size": "14pt", "usage": "Earlier versions of one item. Not the sidebar: Dictations is mic", "lucide": "History" },
         { "id": "meetings", "sfSymbol": "waveform", "size": "14pt", "usage": "Sidebar: Meetings, and a recording in a list", "lucide": "AudioLines" },
         { "id": "ask", "sfSymbol": "text.bubble", "size": "14pt", "usage": "Sidebar: Ask, and its threads", "lucide": "MessageSquareText" },
         { "id": "people", "sfSymbol": "person.2", "size": "14pt", "usage": "Sidebar: People, and speakers", "lucide": "Users" },
@@ -35,7 +35,7 @@
     {
       "name": "Audio, Dictation & Meetings",
       "icons": [
-        { "id": "mic", "sfSymbol": "mic", "size": "14pt", "usage": "Dictation, microphone source", "lucide": "Mic" },
+        { "id": "mic", "sfSymbol": "mic", "size": "14pt", "usage": "Sidebar: Dictations. Also start a dictation, and the microphone source", "lucide": "Mic" },
         { "id": "play", "sfSymbol": "play.fill", "size": "18pt", "usage": "Play audio", "lucide": "Play" },
         { "id": "pause", "sfSymbol": "pause.fill", "size": "14pt", "usage": "Pause audio or a recording", "lucide": "Pause" },
         { "id": "stop", "sfSymbol": "stop.fill", "size": "12pt", "usage": "Stop a live recording. Coral, only inside OSStopButton and the capsule", "lucide": "Square" },

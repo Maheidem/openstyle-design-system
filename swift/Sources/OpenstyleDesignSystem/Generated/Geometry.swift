@@ -3,6 +3,8 @@ import CoreGraphics
 
 /// Measurements that belong to one component and are not tokens. Internal: a screen cannot use them.
 enum OSGeometry {
+    /// Page: Largest width of a page, with its margins.
+    static let pageWidth: CGFloat = 1060
     /// Button: Between the icon and the title.
     static let iconGap: CGFloat = 6
     /// Button: Fill of the primary and secondary button under the pointer.

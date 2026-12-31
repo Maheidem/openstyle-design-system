@@ -158,3 +158,15 @@ private struct PhaseOne: View {
     .background(OSColor.Neutral.surface)
     try draw(view, dark: dark, name: "menu-bar")
 }
+
+/// A page that is wider than its largest width, and the same page below a dialog.
+@MainActor @Test(arguments: [false, true]) func pageGallery(dark: Bool) throws {
+    let page = OSPage {
+        VStack(alignment: .leading, spacing: OSSpace.space5) {
+            OSPageHeader("Dictations", subtitle: "Everything you've dictated, in one searchable place.")
+            ForEach(0 ..< 12) { OSEntryCard(time: "10:\($0 + 10)", details: ["0:08"], text: "Confirm tomorrow's meeting at 10 with the product team.") }
+        }
+    }
+    try draw(page.frame(width: 1200, height: 480), dark: dark, name: "page")
+    try draw(page.osDialog("Delete this dictation?", isPresented: .constant(true), message: "You cannot get it back.", confirm: "Delete", cancel: "Cancel", destructive: true) {}.frame(width: 1200, height: 480), dark: dark, name: "page-dialog")
+}

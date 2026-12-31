@@ -5,7 +5,7 @@ import CoreGraphics
 public enum OSSymbol: String, CaseIterable, Sendable {
     /// Sidebar: Home
     case home = "house"
-    /// Sidebar: dictation history
+    /// Earlier versions of one item. Not the sidebar: Dictations is mic
     case history = "clock.arrow.circlepath"
     /// Sidebar: Meetings, and a recording in a list
     case meetings = "waveform"
@@ -47,7 +47,7 @@ public enum OSSymbol: String, CaseIterable, Sendable {
     case quit = "power"
     /// Show or hide the panel at the right
     case sidePanel = "sidebar.right"
-    /// Dictation, microphone source
+    /// Sidebar: Dictations. Also start a dictation, and the microphone source
     case mic = "mic"
     /// Play audio
     case play = "play.fill"
