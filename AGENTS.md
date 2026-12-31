@@ -22,4 +22,13 @@ A change of `tokens/tokens.json` stops the commits of Openstyle Mobile until it 
 ## Deviations
 
 - `knownDrift` and `max` in `consumers/<app>.json` hold the deviations that exist today. They only go down. When the check prints `↓`, lower the number.
-- To raise one, or to add a name to `palette.local`, write the reason. Marcos decides when it changes the look of an app.
+- To raise one, or to add a name to `palette.local`, write the reason and get the approval of the orchestrator.
+
+## Who decides
+
+Set by Marcos on 2026-12-31, for work that runs through Okto Nexus.
+
+- `style-ecosystem-orchestrator` sets scope and priority. Its approval is enough for edits, commits, push, PRs and merges.
+- `openstyle-designsystem-keeper` must approve each change of UI, UX, tokens, icons or components, in all three apps, before it is done.
+- `style-ecosystem-ecc-agent` resolves a deadlock, from evidence: files, lines, logs, tests.
+- Only Marcos approves a release, an app install on his main Mac, a delete that cannot be undone, and a change of secrets or models on the M3.
