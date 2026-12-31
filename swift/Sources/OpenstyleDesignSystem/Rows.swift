@@ -78,18 +78,20 @@ public struct OSRow<Details: View, Trailing: View>: View {
     let title: String
     let note: String?
     let symbol: OSSymbol?
+    let app: OSAppIcon?
     let style: OSRowStyle
     let selected: Bool
     let details: Details
     let trailing: Trailing
 
-    public init(_ title: String, note: String? = nil, symbol: OSSymbol? = nil, style: OSRowStyle = .text, selected: Bool = false, @ViewBuilder details: () -> Details = { EmptyView() }, @ViewBuilder trailing: () -> Trailing = { EmptyView() }) {
-        (self.title, self.note, self.symbol, self.style, self.selected, self.details, self.trailing) = (title, note, symbol, style, selected, details(), trailing())
+    /// `app` is the icon of another app, in the place of the symbol.
+    public init(_ title: String, note: String? = nil, symbol: OSSymbol? = nil, app: OSAppIcon? = nil, style: OSRowStyle = .text, selected: Bool = false, @ViewBuilder details: () -> Details = { EmptyView() }, @ViewBuilder trailing: () -> Trailing = { EmptyView() }) {
+        (self.title, self.note, self.symbol, self.app, self.style, self.selected, self.details, self.trailing) = (title, note, symbol, app, style, selected, details(), trailing())
     }
 
     public var body: some View {
         HStack(spacing: OSSpace.space3) {
-            if let symbol { OSIcon(symbol).foregroundStyle(OSColor.Neutral.mutedForeground).frame(width: OSSize.iconLg) }
+            if let app { app } else if let symbol { OSIcon(symbol).foregroundStyle(OSColor.Neutral.mutedForeground).frame(width: OSSize.iconLg) }
             VStack(alignment: .leading, spacing: OSSpace.space05) {
                 HStack(spacing: OSSpace.space2) {
                     Text(title).osText(style == .term ? .monoLabel : .label, OSColor.Neutral.foreground).lineLimit(2)

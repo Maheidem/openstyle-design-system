@@ -67,6 +67,8 @@ enum OSGeometry {
     static let dialogWidth: CGFloat = 400
     /// Floating Layer & Dialog: Width of a wide modal, for a list to choose from.
     static let modalWideWidth: CGFloat = 640
+    /// Floating Layer & Dialog: Largest height of the rows of a modal. Then they scroll.
+    static let modalScrollHeight: CGFloat = 400
     /// Voice Pill & Meeting Capsule: Between two bars. With the bar it makes a step of 6pt.
     static let voiceBarGap: CGFloat = 3.5
     /// Voice Pill & Meeting Capsule: A bar at full level.

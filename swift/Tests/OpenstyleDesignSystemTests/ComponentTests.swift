@@ -855,3 +855,37 @@ private struct Controls: View {
     #expect(try find(.button, "Models").accessibilityPerformPress?() == true && model.presses == 1)
     #expect(try find(.slider, "Minutes").accessibilityPerformIncrement?() == true && model.minutes == 6)
 }
+
+// MARK: Size of a modal
+
+/// The heights of the rows and of the full panel, in a window.
+@MainActor private func modalHeights(rows: Int, window size: CGSize) -> (rows: CGFloat, panel: CGFloat) {
+    var found = (rows: CGFloat(0), panel: CGFloat(0))
+    let view = Color.clear.frame(width: size.width, height: size.height).osModal(isPresented: .constant(true), size: .wide) {
+        VStack {
+            OSSearchField("Search", text: .constant(""), clearLabel: "Clear")
+            OSModalScroll { OSList { ForEach(0 ..< rows, id: \.self) { OSRow("Model \($0)", note: "1 GB") } } }
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { found.rows = $0 }
+            OSButton("Close") {}
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { found.panel = $0 }
+    }
+    let host = NSHostingView(rootView: view)
+    host.frame = NSRect(origin: .zero, size: size)
+    let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    window.contentView = host
+    host.layoutSubtreeIfNeeded()
+    RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.6))
+    return found
+}
+
+@MainActor @Test func aModalIsNeverHigherThanItsRowsOrTheWindow() {
+    let large = CGSize(width: 1080, height: 900), smallest = CGSize(width: 760, height: 480)
+    let few = modalHeights(rows: 2, window: large)
+    #expect(few.rows > 80 && few.rows < 160, "as high as two rows: \(few)")
+    #expect(modalHeights(rows: 30, window: large).rows == 400)
+    let small = modalHeights(rows: 30, window: smallest)
+    // 32 around the panel and 24 in it, above and below.
+    #expect(small.panel <= 480 - 112 && small.rows > 100, "\(small)")
+}
