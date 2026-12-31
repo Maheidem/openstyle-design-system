@@ -177,6 +177,7 @@
       },
       "constraints": [
         "A selected segment and a toggle that is on are dark ink, not blue.",
+        "In a settings page a toggle is in OSSettingRow with a hidden label, so that all controls start at the same place.",
         "The active part of a slider is blue. A slider with steps shows no marks. Put its value in words next to it.",
         "The options of a select can be in groups with a title."
       ]
@@ -191,7 +192,7 @@
         "appIconSize": { "value": 28, "use": "Icon of another app in a row." }
       },
       "constraints": [
-        "It is hidden from VoiceOver. The name of the app is next to it.",
+        "It is hidden from VoiceOver. The name of the app is next to it. In a list it goes in OSRow, in the place of the symbol.",
         "Never put the logo of another company in an app or in this system."
       ]
     },
@@ -550,16 +551,18 @@
       "id": "floating",
       "name": "Floating Layer & Dialog",
       "category": "Overlays",
-      "swiftName": "osFloating() / osDialog() / osModal()",
+      "swiftName": "osFloating() / osDialog() / osModal() / OSModalScroll",
       "description": "Raised surface with the one shadow of the system: popover, menu panel, Ask Bubble. The modal adds a scrim, and the dialog is a modal with a question and two buttons.",
       "geometry": {
         "dialogWidth": { "value": 400, "use": "Width of a dialog." },
-        "modalWideWidth": { "value": 640, "use": "Width of a wide modal, for a list to choose from." }
+        "modalWideWidth": { "value": 640, "use": "Width of a wide modal, for a list to choose from." },
+        "modalScrollHeight": { "value": 400, "use": "Largest height of the rows of a modal. Then they scroll." }
       },
       "constraints": [
         "Follows light and dark.",
         "In a destructive dialog, Return does not confirm.",
         "A modal blocks what is below it and does not move it: the page scrolls in OSPage.",
+        "Its buttons are always visible, also in the smallest window. A list in it goes in OSModalScroll and never has a height of its own.",
         "A form in a modal gives the keyboard focus to its first field when it opens.",
         "Escape closes a modal. Never use a sheet, an alert or a popover of the system.",
         "A popover is .osPopover. A panel of the menu bar is OSTrayPanel."

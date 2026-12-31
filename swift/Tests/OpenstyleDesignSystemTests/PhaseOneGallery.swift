@@ -377,3 +377,34 @@ private struct PhaseOne: View {
     }
     try draw(overview.frame(width: 640).padding(OSSpace.space5).background(OSColor.Neutral.background), dark: dark, name: "overview")
 }
+
+/// Settings with a toggle in the column of the controls, and the icon of an app in a row.
+@MainActor @Test(arguments: [false, true]) func settingRowsGallery(dark: Bool) throws {
+    let finder = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.finder")
+    let rows = VStack(alignment: .leading, spacing: OSSpace.space5) {
+        OSList(framed: false) {
+            OSSettingRow("Activation") { OSSegments("Activation", selection: .constant(0), options: [(0, "Hold"), (1, "Toggle")]) }
+            OSSettingRow("Sounds", note: "A soft tone at the start and at the end of a recording.") { OSToggle("Sounds", isOn: .constant(true), labelHidden: true) }
+            OSSettingRow("Pause the history", note: "New dictations are not saved.") { OSToggle("Pause the history", isOn: .constant(false), labelHidden: true) }
+        }
+        OSList {
+            OSRow("Finder", app: OSAppIcon(finder)) { EmptyView() } trailing: { OSButton("Add", size: .sm) {} }
+            OSRow("mail.example.com", note: "Website", app: OSAppIcon(nil, fallback: .web)) { EmptyView() } trailing: { OSIconButton("Remove", symbol: .close) {} }
+        }
+    }
+    try draw(rows.frame(width: 640).padding(OSSpace.space5).background(OSColor.Neutral.background), dark: dark, name: "setting-rows")
+}
+
+/// A modal with many rows in the smallest window of the app, and one with two rows.
+@MainActor @Test(arguments: [false, true]) func modalScrollGallery(dark: Bool) throws {
+    func modal(_ rows: Int) -> some View {
+        Color.clear.frame(width: 760, height: 480).background(OSColor.Neutral.background).osModal(isPresented: .constant(true), size: .wide) {
+            VStack(alignment: .leading, spacing: OSSpace.space4) {
+                Text("Voice model").osText(.sectionTitle, OSColor.Neutral.foreground)
+                OSModalScroll { OSList { ForEach(0 ..< rows, id: \.self) { OSRow("Model \($0)", note: "1 GB") } } }
+                HStack { Spacer(); OSButton("Close") {} }
+            }
+        }
+    }
+    try draw(HStack(spacing: 0) { modal(20); modal(2) }, dark: dark, name: "modal-scroll")
+}

@@ -252,13 +252,14 @@ public struct OSSegments<Value: Hashable>: View {
     }
 }
 
-/// On or off, at once. On is dark ink. The label is visible, at the left.
+/// On or off, at once. On is dark ink. The label is visible, at the left. In OSSettingRow use `labelHidden`: the row has the words, and all controls of the page start at the same place.
 public struct OSToggle: View {
     let label: String
     let note: String?
+    let labelHidden: Bool
     @Binding var on: Bool
 
-    public init(_ label: String, note: String? = nil, isOn: Binding<Bool>) { (self.label, self.note, _on) = (label, note, isOn) }
+    public init(_ label: String, note: String? = nil, isOn: Binding<Bool>, labelHidden: Bool = false) { (self.label, self.note, _on, self.labelHidden) = (label, note, isOn, labelHidden) }
 
     public var body: some View {
         Toggle(isOn: $on) {
@@ -267,7 +268,7 @@ public struct OSToggle: View {
                 if let note { Text(note).osText(.caption, OSColor.Neutral.mutedForeground) }
             }
         }
-        .toggleStyle(SwitchStyle())
+        .toggleStyle(SwitchStyle(labelHidden: labelHidden))
     }
 }
 
@@ -275,13 +276,16 @@ private struct SwitchStyle: ToggleStyle {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.isEnabled) private var enabled
     @Environment(\.colorScheme) private var scheme
+    let labelHidden: Bool
 
     func makeBody(configuration: Configuration) -> some View {
         let offThumb = scheme == .dark ? OSColor.Neutral.foreground : OSColor.Neutral.surface
         Button { configuration.isOn.toggle() } label: {
             HStack(spacing: OSSpace.space3) {
-                configuration.label
-                Spacer(minLength: 0)
+                if !labelHidden {
+                    configuration.label
+                    Spacer(minLength: 0)
+                }
                 Capsule(style: .circular)
                     .fill(configuration.isOn ? OSColor.Neutral.foreground : OSColor.Neutral.border)
                     .frame(width: OSGeometry.switchWidth, height: OSGeometry.switchHeight)

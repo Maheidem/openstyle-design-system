@@ -53,8 +53,21 @@ public extension View {
 public enum OSModalSize: Sendable {
     /// A question or a short form.
     case regular
-    /// A list to choose from, for example the models. Put its rows in a ScrollView.
+    /// A list to choose from, for example the models. Put its rows in OSModalScroll.
     case wide
+}
+
+/// The rows of a modal that can be many. It is as high as its rows, up to a limit, and it gives way in a small window, so that the title and the buttons are always visible.
+public struct OSModalScroll<Content: View>: View {
+    @State private var height = OSGeometry.modalScrollHeight
+    let content: Content
+
+    public init(@ViewBuilder content: () -> Content) { self.content = content() }
+
+    public var body: some View {
+        ScrollView { content.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 } }
+            .frame(maxHeight: min(height, OSGeometry.modalScrollHeight))
+    }
 }
 
 private struct Modal<Panel: View>: ViewModifier {
