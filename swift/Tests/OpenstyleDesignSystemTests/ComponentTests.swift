@@ -320,7 +320,12 @@ private final class Screen { var calls = 0 }
 // MARK: VoiceOver
 
 /// The names of the buttons that VoiceOver finds in a view, without the pointer.
-@MainActor private func voiceOverButtons(_ view: some View) -> [String] {
+@MainActor private func voiceOverButtons(_ view: some View) -> [String] { voiceOverNames(view) { $0 == .button } }
+
+/// The names of all elements that VoiceOver finds.
+@MainActor private func voiceOverElements(_ view: some View) -> [String] { voiceOverNames(view) { _ in true }.filter { !$0.isEmpty } }
+
+@MainActor private func voiceOverNames(_ view: some View, _ wanted: (NSAccessibility.Role?) -> Bool) -> [String] {
     // SwiftUI makes its elements only for an app that VoiceOver looks at.
     NSApplication.shared.accessibilitySetValue(true, forAttribute: NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface"))
     let host = NSHostingView(rootView: view.frame(width: 400))
@@ -332,9 +337,13 @@ private final class Screen { var calls = 0 }
     RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.3))
     // The elements of SwiftUI have the methods, but they do not declare the protocol.
     func names(_ element: AnyObject) -> [String] {
-        let name = Selector(("accessibilityLabel"))
-        let label = element.responds(to: name) ? element.perform(name)?.takeUnretainedValue() : nil
-        let own = element.accessibilityRole?() == .button ? [(label as? NSAttributedString)?.string ?? label as? String ?? ""] : []
+        // A menu has its name in the title.
+        let texts = ["accessibilityLabel", "accessibilityTitle"].map { name -> String in
+            let name = Selector((name))
+            let text = element.responds(to: name) ? element.perform(name)?.takeUnretainedValue() : nil
+            return (text as? NSAttributedString)?.string ?? text as? String ?? ""
+        }
+        let own = wanted(element.accessibilityRole?() ?? nil) ? [texts.first { !$0.isEmpty } ?? ""] : []
         return own + ((element.accessibilityChildren?() ?? nil) ?? []).flatMap { names($0 as AnyObject) }
     }
     return names(host)
@@ -484,4 +493,100 @@ private struct FocusedField<Field: View>: View {
     RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.5))
     #expect(titles.filter { !$0.isEmpty } == ["On this Mac", "Alpha", "Beta", "Cloud", "Gamma"])
     #expect(on == ["Beta"])
+}
+
+// MARK: Meetings
+
+private let capsuleTexts = OSMeetingCapsule.Texts(recording: "Recording", paused: "Paused", stopping: "Saving", pause: "Pause", resume: "Resume", stop: "Stop")
+
+/// How many pixels of a view are coral.
+@MainActor private func coral(_ view: some View) throws -> Int {
+    let host = NSHostingView(rootView: view)
+    host.frame = NSRect(origin: .zero, size: host.fittingSize)
+    let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    window.contentView = host
+    RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.8))
+    let image = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+    host.cacheDisplay(in: host.bounds, to: image)
+    var found = 0
+    for x in 0 ..< image.pixelsWide { for y in 0 ..< image.pixelsHigh {
+        guard let c = image.colorAt(x: x, y: y)?.usingColorSpace(.sRGB), c.alphaComponent > 0.9 else { continue }
+        // Coral has almost the same green and blue. Amber has much less blue than green.
+        if c.redComponent > 0.75, c.greenComponent < 0.62, abs(c.greenComponent - c.blueComponent) < 0.12 { found += 1 }
+    } }
+    return found
+}
+
+@MainActor @Test func theMeetingCapsuleIsCoralOnlyWhileItRecords() throws {
+    func capsule(_ phase: OSMeetingPhase) -> some View { OSMeetingCapsule(phase: phase, seconds: 65, texts: capsuleTexts, onPause: {}, onResume: {}, onStop: {}, onEnd: {}) }
+    #expect(try coral(capsule(.recording)) > 20)
+    #expect(try coral(capsule(.paused)) == 0)
+    #expect(try coral(capsule(.stopping)) == 0)
+}
+
+@MainActor @Test func theMeetingCapsuleOffersWhatItCanDo() {
+    func capsule(_ phase: OSMeetingPhase) -> some View { OSMeetingCapsule(phase: phase, seconds: 65, texts: capsuleTexts, onPause: {}, onResume: {}, onStop: {}, onEnd: {}) }
+    #expect(voiceOverButtons(capsule(.recording)) == ["Pause", "Stop"])
+    #expect(voiceOverButtons(capsule(.paused)) == ["Resume", "Stop"])
+}
+
+@MainActor @Test func theMeetingCapsuleEndsOnce() async throws {
+    var ends = 0
+    let host = NSHostingView(rootView: OSMeetingCapsule(phase: .ended, seconds: 65, texts: capsuleTexts, onPause: {}, onResume: {}, onStop: {}, onEnd: { ends += 1 }))
+    let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 200, height: 40), styleMask: .borderless, backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    window.contentView = host
+    for _ in 0 ..< 150 where ends == 0 { try await Task.sleep(for: .seconds(0.1)) }
+    try await Task.sleep(for: .seconds(0.5))
+    #expect(ends == 1)
+}
+
+@Test func aFolderKeepsItsColorInTheDatabase() {
+    for color in OSFolderColor.allCases { #expect(OSFolderColor(saved: color.savedName) == color) }
+    // Each name that the database permits has a color.
+    for name in ["red", "orange", "amber", "green", "teal", "blue", "violet", "pink"] { #expect(OSFolderColor(saved: name) != nil, "\(name)") }
+    #expect(OSFolderColor(saved: "coral") == nil)
+}
+
+@MainActor @Test func voiceOverFindsTheMenuOfAFolderWithoutThePointer() {
+    let texts = OSFolderRow<OSMenuItem>.Texts(open: "Open Work", close: "Close Work", more: "Actions of Work")
+    let row = OSFolderRow("Work", color: .slate, count: 4, selected: false, isOpen: .constant(false), texts: texts, action: {}) { OSMenuItem("Rename") {} }
+    let found = voiceOverElements(row)
+    for name in ["Open Work", "Actions of Work"] { #expect(found.contains(name), "\(found)") }
+    #expect(found.contains { $0.contains("Work") && $0.contains("4") }, "\(found)")
+}
+
+@Test func aNameHasNoSpacesAroundItAndIsNeverEmpty() {
+    #expect(OSNameField.clean("  Work \n") == "Work")
+    #expect(OSNameField.clean(" \n ") == nil)
+}
+
+@Test func theColorsOfTheSpeakersStartAgain() {
+    #expect(OSSpeaker.voice(1).ink == OSColor.Speaker.speaker1)
+    #expect(OSSpeaker.voice(4).ink == OSColor.Speaker.speaker4)
+    #expect(OSSpeaker.voice(5).ink == OSColor.Speaker.speaker1)
+    #expect(OSSpeaker.voice(0).ink == OSColor.Speaker.speaker1)
+}
+
+@Test func thePlayerShowsItsSpeeds() {
+    #expect(OSAudioPlayer.rates == [1, 1.25, 1.5, 2])
+    let point = Locale.current.decimalSeparator ?? "."
+    #expect(OSAudioPlayer.rates.map(OSAudioPlayer.title) == ["1×", "1\(point)25×", "1\(point)5×", "2×"])
+}
+
+@MainActor @Test func thePlayerSurvivesNoAudioAndBadTimes() {
+    let texts = OSAudioPlayer.Texts(play: "Play", pause: "Pause", position: "Position", speed: "Speed")
+    func player(_ position: Double, _ duration: Double) -> OSAudioPlayer { OSAudioPlayer(playing: false, position: position, duration: duration, rate: .constant(1), texts: texts, onToggle: {}, onSeek: { _ in }) }
+    #expect(player(90, 60).position == 60)
+    #expect(player(-1, 60).position == 0)
+    #expect(player(5, -1).duration == 0)
+    #expect(voiceOverButtons(player(0, 0)).contains("Play"))
+}
+
+@Test func proseForAppKitHasTheSameLineHeight() throws {
+    let attributes = OSTextStyle.prose.attributes(OSColor.Neutral.foreground)
+    let paragraph = try #require(attributes[.paragraphStyle] as? NSParagraphStyle)
+    #expect(paragraph.minimumLineHeight == 26 && paragraph.maximumLineHeight == 26)
+    #expect((attributes[.font] as? NSFont)?.pointSize == 16.5)
 }

@@ -196,6 +196,148 @@
       ]
     },
     {
+      "id": "meeting-capsule",
+      "name": "Meeting Capsule & Captions",
+      "category": "Overlays",
+      "swiftName": "OSMeetingCapsule / OSCaptions",
+      "description": "Dark capsule of a meeting: equalizer, time, pause or resume, and stop. The captions are the last words, above it.",
+      "states": [
+        "Recording",
+        "Paused",
+        "Stopping",
+        "Ended"
+      ],
+      "geometry": {
+        "captionsWidth": { "value": 320, "use": "Width of the captions." }
+      },
+      "constraints": [
+        "Coral is only for the open microphone: the bars and the stop button in Recording. Paused is amber and still, and its stop button has the ink of the capsule.",
+        "The panel does not take the focus, and the app hides it only in onEnd.",
+        "The capsule shows no words. The state goes to the help text and VoiceOver.",
+        "With Reduce Motion the bars are still and the capsule only fades."
+      ]
+    },
+    {
+      "id": "level-meter",
+      "name": "Level Meter",
+      "category": "Components",
+      "swiftName": "OSLevelMeter",
+      "description": "Level of one source of audio while a recording runs: the microphone or the sound of the Mac.",
+      "geometry": {
+        "meterLabelWidth": { "value": 72, "use": "Name of the source, so that two meters start at the same place." }
+      },
+      "constraints": [
+        "Blue, because it is a value. It shows real audio."
+      ]
+    },
+    {
+      "id": "folders",
+      "name": "Folder Tree",
+      "category": "Navigation",
+      "swiftName": "OSFolderTree / OSFolderRow / OSMeetingRow / OSFolderDot / OSFolderColor / OSFolderColorPicker",
+      "description": "Folders of the meetings with their count, and the meetings in an open folder.",
+      "states": [
+        "Default",
+        "Hover",
+        "Selected",
+        "Drop target",
+        "Open"
+      ],
+      "geometry": {
+        "folderDotSize": { "value": 8, "use": "Dot of a folder next to its name." }
+      },
+      "constraints": [
+        "The five colors of color.folder are only for the icon or the dot. The name is always next to it. Never use them for text, a state or a fill.",
+        "One blue selection in the tree: the folder or the meeting.",
+        "The database keeps the older color names. Read them with OSFolderColor(saved:) and write savedName."
+      ]
+    },
+    {
+      "id": "name-field",
+      "name": "Name Field",
+      "category": "Components",
+      "swiftName": "OSNameField",
+      "description": "A name that the user writes in its place: a new folder, or a folder or a meeting to rename.",
+      "constraints": [
+        "It takes the focus. Return saves and Escape cancels.",
+        "A name that the app refuses stays in the field, with the reason."
+      ]
+    },
+    {
+      "id": "audio-player",
+      "name": "Audio Player",
+      "category": "Components",
+      "swiftName": "OSAudioPlayer / OSTimeButton",
+      "description": "Play or pause, the position, the time in mono, and the speed: 1, 1.25, 1.5 or 2.",
+      "states": [
+        "Paused",
+        "Playing",
+        "Loading",
+        "No audio"
+      ],
+      "geometry": {
+        "rateStep": { "value": 0.25, "use": "Step of the speeds: 1, 1.25, 1.5 and 2." },
+        "timeIconSize": { "value": 10, "use": "Play or pause next to the time of a turn." }
+      },
+      "constraints": [
+        "Blue, and never coral: nothing is live.",
+        "The sound moves when the user ends the drag, and not during it."
+      ]
+    },
+    {
+      "id": "transcript",
+      "name": "Transcript & Speaker Badge",
+      "category": "Components",
+      "swiftName": "OSTranscriptRow / OSSpeakerBadge / OSSpeaker / OSTranscript",
+      "description": "Editorial transcript: the speaker, the text at 16.5/26 with no card around it, and the time.",
+      "states": [
+        "Normal",
+        "Playing",
+        "Found (a search opened it)",
+        "Partial (live words)",
+        "Dimmed"
+      ],
+      "geometry": {
+        "speakerColumn": { "value": 140, "use": "Column of the speaker. A longer name is cut." },
+        "timeColumn": { "value": 72, "use": "Column of the time." }
+      },
+      "constraints": [
+        "Only one row at a time is playing or found. While the user corrects a speaker, none is.",
+        "The colors of the speakers are only for the dot and the name. After the fourth speaker they start again, so the name must be different.",
+        "Raw and enhanced text is OSSegments above the transcript.",
+        "A long transcript is a table of AppKit in HotPath/. It takes the columns from OSTranscript and the text from OSTextStyle.prose.attributes."
+      ]
+    },
+    {
+      "id": "meeting-header",
+      "name": "Meeting Header & Job",
+      "category": "Components",
+      "swiftName": "OSMeetingHeader / OSJobCard / OSJobBadge",
+      "description": "Title, actions and one line of facts. The card and the badge show a job of the app.",
+      "states": [
+        "Working",
+        "Waiting"
+      ],
+      "constraints": [
+        "A job is blue. Only a recording is coral.",
+        "A job that waits is neutral with a clock, and shows no percent."
+      ]
+    },
+    {
+      "id": "inspector",
+      "name": "Model Inspector",
+      "category": "Components",
+      "swiftName": "OSRunRow / OSFacts / OSCodeBlock",
+      "description": "Runs, steps and calls of a model, for the advanced mode. The sections of a call are OSDisclosure in OSList.",
+      "geometry": {
+        "codeBlockHeight": { "value": 224, "use": "Largest height of a prompt or an answer. Then it scrolls." }
+      },
+      "constraints": [
+        "Red is only for a failure. A step that was skipped is neutral.",
+        "A prompt can hold private text of the user. Never write it to a log."
+      ]
+    },
+    {
       "id": "chip",
       "name": "Filter Chip",
       "category": "Components",
@@ -277,8 +419,8 @@
       "swiftName": "OSCapsule / OSCapsuleButton / OSVoiceBars",
       "description": "Dark capsule of 30pt over any app: #19181A and #F5F1E4, in light and dark.",
       "variants": [
-        "Voice Pill (bars)",
-        "Meeting Capsule (equalizer, timer, pause, stop)"
+        "Voice Pill (OSVoicePill)",
+        "Meeting Capsule (OSMeetingCapsule)"
       ],
       "geometry": {
         "voiceBarGap": { "value": 3.5, "use": "Between two bars. With the bar it makes a step of 6pt." },
@@ -286,7 +428,7 @@
       },
       "constraints": [
         "It never follows the theme and has no shadow.",
-        "A dictation uses OSVoicePill, which has all states. Use OSCapsule for other content, for example a meeting.",
+        "A dictation uses OSVoicePill and a meeting uses OSMeetingCapsule, which have all states. Use OSCapsule only for other content.",
         "The bars show real audio. Never draw a false wave.",
         "Words go to the help text and VoiceOver, not in the capsule."
       ]

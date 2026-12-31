@@ -99,6 +99,10 @@ public enum OSSymbol: String, CaseIterable, Sendable {
     case selectSeveral = "checklist"
     /// Meeting folder, in a color.folder accent
     case folder = "folder"
+    /// New folder
+    case folderAdd = "folder.badge.plus"
+    /// Open the model inspector
+    case inspect = "doc.text.magnifyingglass"
     /// Tag
     case tag = "tag"
     /// Summary or document
@@ -142,7 +146,7 @@ public enum OSSymbol: String, CaseIterable, Sendable {
 
     public var size: CGFloat {
         switch self {
-        case .home, .history, .meetings, .ask, .people, .vocabulary, .tone, .models, .settings, .help, .back, .forward, .more, .appWindow, .quit, .sidePanel, .mic, .pause, .importFile, .audioFile, .calendar, .calendarAdd, .soundOn, .soundOff, .add, .edit, .copy, .trash, .download, .refresh, .tune, .show, .hide, .keyboard, .export, .selectSeveral, .folder, .document, .language, .web, .server, .terminal, .key, .sparkles, .star, .starOn, .tutorial, .changes, .accessibility, .success, .warning, .info, .off: 14
+        case .home, .history, .meetings, .ask, .people, .vocabulary, .tone, .models, .settings, .help, .back, .forward, .more, .appWindow, .quit, .sidePanel, .mic, .pause, .importFile, .audioFile, .calendar, .calendarAdd, .soundOn, .soundOff, .add, .edit, .copy, .trash, .download, .refresh, .tune, .show, .hide, .keyboard, .export, .selectSeveral, .folder, .folderAdd, .inspect, .document, .language, .web, .server, .terminal, .key, .sparkles, .star, .starOn, .tutorial, .changes, .accessibility, .success, .warning, .info, .off: 14
         case .chevronLeft, .chevronRight, .chevronDown, .chevronUp, .choose, .close, .stop, .search, .externalLink, .link, .tag, .check, .clock: 12
         case .play, .inbox: 18
         }

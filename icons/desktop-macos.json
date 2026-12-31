@@ -71,6 +71,8 @@
       "name": "Meaning",
       "icons": [
         { "id": "folder", "sfSymbol": "folder", "size": "14pt", "usage": "Meeting folder, in a color.folder accent", "lucide": "Folder" },
+        { "id": "folder_add", "sfSymbol": "folder.badge.plus", "size": "14pt", "usage": "New folder", "lucide": "FolderPlus" },
+        { "id": "inspect", "sfSymbol": "doc.text.magnifyingglass", "size": "14pt", "usage": "Open the model inspector", "lucide": "ScanSearch" },
         { "id": "tag", "sfSymbol": "tag", "size": "12pt", "usage": "Tag", "lucide": "Tag" },
         { "id": "document", "sfSymbol": "doc.text", "size": "14pt", "usage": "Summary or document", "lucide": "FileText" },
         { "id": "language", "sfSymbol": "character.bubble", "size": "14pt", "usage": "Language", "lucide": "Languages" },

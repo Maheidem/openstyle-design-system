@@ -224,3 +224,77 @@ private struct PhaseOne: View {
     }
     try draw(step.frame(width: 1000, height: 460), dark: dark, name: "onboarding")
 }
+
+/// The components of Meetings.
+@MainActor @Test(arguments: [false, true]) func meetingsGallery(dark: Bool) throws {
+    let capsule = OSMeetingCapsule.Texts(recording: "Recording", paused: "Paused", stopping: "Saving", pause: "Pause", resume: "Resume", stop: "Stop")
+    let row = OSFolderRow<OSMenuItem>.Texts(open: "Open", close: "Close", more: "Actions")
+    func pill(_ phase: OSMeetingPhase, _ seconds: Int, problem: String? = nil) -> some View {
+        OSMeetingCapsule(phase: phase, seconds: seconds, problem: problem, texts: capsule, onPause: {}, onResume: {}, onStop: {}, onEnd: {})
+    }
+    func folder(_ name: String, _ color: OSFolderColor?, _ count: Int, level: Int = 0, selected: Bool = false, target: Bool = false, open: Bool = false) -> some View {
+        OSFolderRow(name, color: color, count: count, level: level, selected: selected, target: target, isOpen: .constant(open), texts: row, action: {}) { OSMenuItem("Rename") {} }
+    }
+    let overlays = VStack(spacing: OSSpace.space4) {
+        HStack(spacing: OSSpace.space4) { pill(.recording, 65); pill(.paused, 65); pill(.paused, 65, problem: "The microphone did not open"); pill(.stopping, 3725) }
+        OSCaptions(final: "So the second draft is ready, and the numbers for March are still missing from it.", partial: "I will add them after")
+    }
+    try draw(overlays.padding(OSSpace.space8).background(OSColor.Neutral.background), dark: dark, name: "meeting-capsule")
+
+    let tree = VStack(alignment: .leading, spacing: OSSpace.space4) {
+        OSFolderTree("Folders", addLabel: "New folder", onAdd: {}) {
+            folder("Work", .slate, 12, open: true)
+            folder("Clients", .plum, 5, level: 1)
+            OSMeetingRow("Product review", details: ["Mon, 21 Dec 10:00", "42:10"], level: 1, selected: true, action: {}) { OSBadge("Summarized") }
+            OSMeetingRow("Weekly plan with a long name that does not fit", details: ["Tue 09:30", "18:02"], level: 1, selected: false, action: {}) { OSJobBadge("Transcribing", progress: 0.42) }
+            OSMeetingRow("Interview", details: ["Tue 11:00", "55:47"], level: 1, selected: false, action: {}) { OSJobBadge("Queued", waits: true) }
+            folder("Family", .sage, 3, target: true)
+            folder("Studies", .ochre, 0)
+            OSNameField("Folder name", name: "House/Garden", save: "Save", cancel: "Cancel", state: .error("A name cannot have a slash."), onSave: { _ in }, onCancel: {})
+            OSFolderRow("No folder", color: nil, symbol: .inbox, count: 1204, selected: false, texts: .init(open: "", close: "", more: "")) {}
+        }
+        OSFolderColorPicker("Color", selection: .constant(.sage), none: "No color") { $0.rawValue }
+        OSLevelMeter("Microphone", symbol: .mic, level: 0.6)
+        OSLevelMeter("Mac", symbol: .soundOn, level: 1)
+    }
+    try draw(tree.frame(width: 320).padding(OSSpace.space4).background(OSColor.Neutral.background), dark: dark, name: "meeting-folders")
+
+    let page = OSPage {
+        VStack(alignment: .leading, spacing: OSSpace.space5) {
+            OSMeetingHeader("Product review with the team", details: ["Mon, 21 Dec 10:00", "42:10"]) {
+                HStack(spacing: OSSpace.space1) { OSFolderDot(.slate); Text("Work").osText(.label, OSColor.Neutral.foreground) }
+                OSBadge("Enhanced", tone: .success)
+            } actions: {
+                OSButton("Summarize", symbol: .sparkles, kind: .primary, size: .sm) {}
+                OSIconButton("Inspector", symbol: .inspect) {}
+            }
+            OSJobCard("Transcribing · 3/7", progress: 3 / 7, cancel: "Cancel") {}
+            OSAudioPlayer(playing: true, position: 754, duration: 2530, rate: .constant(1.25), texts: .init(play: "Play", pause: "Pause", position: "Position", speed: "Speed"), onToggle: {}, onSeek: { _ in })
+            OSSegments("Text", selection: .constant(1), options: [(0, "Raw"), (1, "Enhanced")])
+            VStack(alignment: .leading, spacing: OSTranscript.rowGap) {
+                OSTranscriptRow("The second draft is ready. The numbers for March are still missing, and I will add them after lunch. Then we can send it to the client.", seconds: 12, playLabel: "Play", onPlay: {}) { OSSpeakerBadge("Me", speaker: .me) }
+                OSTranscriptRow("Send it to me first. I want to read the part about the price.", seconds: 31, state: .playing, playLabel: "Stop", onPlay: {}) { OSSpeakerBadge("Søren", speaker: .voice(1), actionLabel: "Correct Søren") {} }
+                OSTranscriptRow("I agree.", seconds: 3725, playLabel: "Play", onPlay: {}) { OSSpeakerBadge("Bartholomew Featherstonehaugh", speaker: .voice(2), selected: true, actionLabel: "Correct") {} }
+                OSTranscriptRow("Yes, on Friday.", seconds: 52, state: .dimmed) { OSSpeakerBadge("Speaker 3", speaker: .voice(3)) }
+                OSTranscriptRow("And the other", seconds: 58, state: .partial) { OSSpeakerBadge("Speaker 4", speaker: .voice(4)) }
+                OSTranscriptRow("Hello?", seconds: 60, state: .found, playLabel: "Play", onPlay: {}) { OSSpeakerBadge("Unidentified", speaker: .unknown) }
+            }
+        }
+    }
+    try draw(page.frame(width: 860, height: 820), dark: dark, name: "meeting-page")
+
+    let inspector = VStack(alignment: .leading, spacing: OSSpace.space4) {
+        OSList {
+            OSRunRow("Enhance", status: "Completed", details: ["10:44", "7 calls", "12.4 s"]) {}
+            OSRunRow("Summarize", status: "Failed", tone: .destructive, details: ["10:52", "2 calls"], problem: "The model did not answer in time.") {}
+            OSRunRow("Map 3", status: "Skipped", details: ["0 calls"], selected: true) {}
+        }
+        OSList {
+            OSDisclosure("Overview", isOpen: .constant(true)) { OSFacts([("Model", "gemma-4-e2b"), ("Input tokens", "1204"), ("Reasoning tokens", "–"), ("Latency", "840 ms")]) }
+            OSDisclosure("Messages", isOpen: .constant(true)) { OSCodeBlock("Prompt", text: "You correct a transcript.\nKeep the words of the speaker.\n{ \"segments\": [12, 13] }") }
+            OSDisclosure("Answer", isOpen: .constant(true)) { OSCodeBlock("Answer", text: (0 ..< 30).map { "{ \"id\": \($0), \"text\": \"line\" }" }.joined(separator: "\n")) }
+            OSDisclosure("Schema", isOpen: .constant(false)) {}
+        }
+    }
+    try draw(inspector.frame(width: 420).padding(OSSpace.space4).background(OSColor.Neutral.background), dark: dark, name: "meeting-inspector")
+}
