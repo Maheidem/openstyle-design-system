@@ -52,6 +52,8 @@ extension FieldsInAWindow {
             }
             return false
         }
+        // On macOS 15 a field that comes in the same moment as its window never gets the cursor, also with the second try. Here the window is there first, as in the app.
+        try await Task.sleep(for: .milliseconds(300))
         for field in Field.allCases {
             page.first = true
             #expect(await typing(true), "the first modal before \(field)")
