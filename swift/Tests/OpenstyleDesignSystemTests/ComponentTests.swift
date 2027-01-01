@@ -1017,3 +1017,49 @@ private struct TwoRecorders: View {
         #expect((field.frame.width > OSGeometry.choiceListWidth) == wide, "\(field.frame.width)")
     }
 }
+
+private struct AppKitIcon: NSViewRepresentable {
+    let image: NSImage
+    func makeNSView(context: Context) -> NSImageView { let view = NSImageView(image: image); view.imageScaling = .scaleNone; return view }
+    func updateNSView(_ view: NSImageView, context: Context) {}
+}
+
+/// The ink and the shape of an icon, drawn over a color in one appearance.
+@MainActor private func pixels(_ view: some View, _ name: NSAppearance.Name) throws -> NSBitmapImageRep {
+    let host = NSHostingView(rootView: view.frame(width: 32, height: 32).background(OSColor.Neutral.background))
+    host.appearance = NSAppearance(named: name)
+    host.frame = NSRect(x: 0, y: 0, width: 32, height: 32)
+    host.layoutSubtreeIfNeeded()
+    let bitmap = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+    host.cacheDisplay(in: host.bounds, to: bitmap)
+    return bitmap
+}
+
+/// One image follows light and dark, and has the size and the amount of ink of OSIcon. Its place can differ by half a point.
+@MainActor @Test func anIconForAppKitIsTheSameIcon() throws {
+    /// How much of the square has ink, and the strongest ink in it, as distances from the corner.
+    func ink(_ bitmap: NSBitmapImageRep) throws -> (sum: CGFloat, color: NSColor) {
+        let corner = try #require(bitmap.colorAt(x: 0, y: 0))
+        var sum: CGFloat = 0, most: CGFloat = 0, color = corner
+        for x in 0 ..< bitmap.pixelsWide {
+            for y in 0 ..< bitmap.pixelsHigh {
+                let pixel = try #require(bitmap.colorAt(x: x, y: y)), far = distance(pixel, corner)
+                sum += far
+                if far > most { (most, color) = (far, pixel) }
+            }
+        }
+        return (sum, color)
+    }
+    func distance(_ a: NSColor, _ b: NSColor) -> CGFloat { abs(a.redComponent - b.redComponent) + abs(a.greenComponent - b.greenComponent) + abs(a.blueComponent - b.blueComponent) }
+    for symbol in [OSSymbol.play, .pause, .mic, .folderAdd, .warning] {
+        let image = symbol.nsImage(ink: OSColor.Focus.ink), size = NSHostingView(rootView: OSIcon(symbol)).fittingSize
+        #expect(abs(image.size.width - size.width) <= 1 && abs(image.size.height - size.height) <= 1, "\(symbol)")
+        #expect(symbol.nsImage(size: OSTranscript.timeIconSize, ink: OSColor.Focus.ink).size.height < image.size.height)
+        for name in [NSAppearance.Name.aqua, .darkAqua, .aqua] {
+            let ours = try ink(pixels(AppKitIcon(image: image), name)), theirs = try ink(pixels(OSIcon(symbol).foregroundStyle(OSColor.Focus.ink), name))
+            #expect(theirs.sum > 0 && abs(ours.sum / theirs.sum - 1) < 0.05, "\(symbol) \(name.rawValue): \(ours.sum) and \(theirs.sum)")
+            // The pure ink, also where a thin line of OSIcon is between two pixels.
+            if symbol == .play || symbol == .pause { #expect(distance(ours.color, theirs.color) < 0.05, "\(symbol) \(name.rawValue)") }
+        }
+    }
+}

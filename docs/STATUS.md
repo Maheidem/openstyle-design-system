@@ -8,7 +8,7 @@ Checked on 2026-12-31 with `npm run check`. Run it again for the current state.
 | Turnstyle | Adopted for color. It has no check in its own repo | 1: the progress bar is coral |
 | Openstyle Desktop, `main` (3.3.0) | **Not adopted** | 5 colors and 79 lines of code. Its `DESIGN.md` still describes the old cream and olive theme |
 | Openstyle Desktop, `feat/design-system-v1` | Adopted, not merged: draft PR #500, waits for the visual review | 21 raw hex colors |
-| Openstyle Desktop native, `apps/mac` on `main` | Dictation, settings, cleanup, models and the first run are merged and approved. The meeting screens (phase 2B) come next. The Swift package is at 1.5.1, with the components of all phases | 0, and none are permitted |
+| Openstyle Desktop native, `apps/mac` on `main` | Dictation, settings, cleanup, models and the first run are merged and approved. The meeting screens (phase 2B) come next. The Swift package is at 1.5.2, with the components of all phases | 0, and none are permitted |
 
 ## The folder that looked like a second system
 

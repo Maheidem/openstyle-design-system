@@ -39,7 +39,8 @@
         "18pt"
       ],
       "constraints": [
-        "It is hidden from VoiceOver: the control or the text next to it gives the meaning."
+        "It is hidden from VoiceOver: the control or the text next to it gives the meaning.",
+        "OSSymbol.nsImage(size:ink:) is only for a view that AppKit draws in HotPath/. It is the same icon."
       ]
     },
     {
