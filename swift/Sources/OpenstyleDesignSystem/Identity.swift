@@ -15,6 +15,26 @@ public struct OSIcon: View {
     }
 }
 
+public extension OSSymbol {
+    /// The same icon as OSIcon, for a view that AppKit draws. It follows light and dark at each drawing.
+    /// It has no words: the control gets the accessibility label.
+    @MainActor func nsImage(size: CGFloat? = nil, ink: OSColorToken) -> NSImage {
+        let shape = NSImage(systemSymbolName: rawValue, accessibilityDescription: nil)?.withSymbolConfiguration(.init(pointSize: size ?? self.size, weight: .medium)) ?? NSImage()
+        let image = NSImage(size: shape.size, flipped: false) { rect in
+            guard let context = NSGraphicsContext.current?.cgContext else { return false }
+            // The layer keeps the ink inside the shape, and away from what is behind it.
+            context.beginTransparencyLayer(auxiliaryInfo: nil)
+            shape.draw(in: rect)
+            ink.nsColor.setFill()
+            rect.fill(using: .sourceIn)
+            context.endTransparencyLayer()
+            return true
+        }
+        image.cacheMode = .never
+        return image
+    }
+}
+
 /// Uppercase label over a section.
 public struct OSEyebrow: View {
     let text: String

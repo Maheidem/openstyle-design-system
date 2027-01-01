@@ -106,7 +106,7 @@
       "exclude": ["Generated/"],
       "multiline": true,
       "pattern": "\\bclass\\s+\\w+(?:<[^>]*>)?\\s*:[^{]*\\b(?:NSImage)\\b|\\bimageLiteralResourceName:|#imageLiteral|\\bsystemName:|\\bsystemImage:|\\bsystemSymbolName:|(?<![\\w.])(?:SwiftUI\\.)?(?:Image|AsyncImage)\\s*(?:\\.init)?\\s*\\(|\\bNSImage\\s*(?:\\.init)?\\s*\\(|\\bLabel\\([^\\n]*\\bimage:|\\b(?:(?:NS)?Image)(?:\\]|\\?)?\\s*(?:=|\\{(?:\\s*return\\b)?)\\s*\\[?\\s*\\.(?!clear\\b)[a-z]\\w*|\\btypealias\\s+\\w+\\s*=\\s*(?:SwiftUI\\.|AppKit\\.)?(?:NS)?Image\\b",
-      "fix": "Use OSIcon with an OSSymbol. A new icon goes in icons/desktop-macos.json first.",
+      "fix": "Use OSIcon with an OSSymbol, and in HotPath/ OSSymbol.nsImage(size:ink:). A new icon goes in icons/desktop-macos.json first.",
       "max": 0
     },
     {
