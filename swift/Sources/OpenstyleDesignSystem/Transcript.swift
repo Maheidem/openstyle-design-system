@@ -84,6 +84,10 @@ public enum OSTranscript {
     /// The corner of the fill and of the line.
     public nonisolated static let radius = OSRadius.md
     public nonisolated static let lineWidth = OSSize.hairline
+    /// The dot in the badge of a speaker. An unknown speaker has none.
+    public nonisolated static let dotSize = OSGeometry.dotSize
+    /// The play and pause icon at the time.
+    public nonisolated static let timeIconSize = OSGeometry.timeIconSize
 }
 
 public enum OSTranscriptState: Sendable {

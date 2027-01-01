@@ -163,7 +163,7 @@ enum OSGeometry {
     static let checkboxSize: CGFloat = 16
     /// Choice Card & Checkbox: Check in the box.
     static let checkboxCheck: CGFloat = 9
-    /// Choice List & Token: Width of the list.
+    /// Choice List & Token: Width of the list in a popover.
     static let choiceListWidth: CGFloat = 272
     /// Choice List & Token: Highest list. Ten rows.
     static let choiceListHeight: CGFloat = 280

@@ -36,7 +36,7 @@ public extension OSMark {
     enum MenuBarState: CaseIterable, Sendable {
         /// Nothing runs, or the recording is paused: the microphone is closed.
         case idle
-        /// The microphone records now. The only state with a color.
+        /// A dictation or a meeting is recorded now. The only state with a color.
         case recording
         /// A job runs, for example a transcription or a download.
         case busy
