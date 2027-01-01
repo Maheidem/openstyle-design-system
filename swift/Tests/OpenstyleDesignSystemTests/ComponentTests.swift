@@ -172,6 +172,66 @@ private final class Screen { var calls = 0 }
     #expect(!controller.isOpen && closed == 1 && window.childWindows?.isEmpty != false)
 }
 
+/// The sizes that a panel takes. After 30 it gets no place, so a panel that never comes to rest fails the test and does not block it.
+@MainActor private func panelSizes(_ contents: [AnyView]) -> (places: Int, sizes: [CGSize]) {
+    let controller = PanelController(), window = farWindow()
+    let anchor = (rect: CGRect(x: -3000, y: -3000, width: 80, height: 32), screen: CGRect(x: -4000, y: -4000, width: 2000, height: 2000))
+    var places = 0, sizes: [CGSize] = []
+    for (index, content) in contents.enumerated() {
+        if index == 0 {
+            controller.open(content, takesKeyboard: false, centered: false, parent: window, owner: window, anchor: { places += 1; return places > 30 ? nil : anchor }, onClose: {})
+        } else { controller.update(content) }
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.3))
+        let frame = window.childWindows?.first?.frame.size ?? .zero
+        sizes.append(CGSize(width: frame.width - PanelController.margin * 2, height: frame.height - PanelController.margin * 2))
+    }
+    controller.close()
+    return (places, sizes)
+}
+
+@MainActor @Test func popoverFollowsTheWidthOfItsContent() {
+    func rows(_ name: String) -> AnyView { AnyView(OSPopoverContent { VStack(spacing: 0) { Text(name).fixedSize().frame(maxWidth: .infinity); Color.clear.frame(height: 20) } }) }
+    let (places, sizes) = panelSizes([rows("a"), rows(String(repeating: "wide ", count: 12)), rows("a")])
+    #expect(places < 15 && sizes[0].width == OSGeometry.popoverMinWidth && sizes[1].width > sizes[0].width && sizes[2] == sizes[0], "\(places) places, \(sizes)")
+}
+
+@MainActor private final class Counter { var count = 0 }
+
+/// The loop came only through `.osPopover`, not through the controller alone.
+/// It shows a panel that takes the keyboard for a moment, so it runs only in CI.
+@MainActor @Test(.enabled(if: ProcessInfo.processInfo.environment["CI"] != nil)) func tagEditorInAPopoverComesToRest() {
+    final class Model: ObservableObject { @Published var shown = false }
+    struct Host: View {
+        @ObservedObject var model: Model
+        var body: some View { Text("a").frame(width: 80, height: 32).osPopover(isPresented: $model.shown) { tagEditor } }
+        var tagEditor: some View { OSTagEditor(tags: ["a"], text: .constant(""), suggestions: ["budget", "hiring"], texts: .init(add: "Add a tag", suggestions: "Existing tags", remove: { "Remove \($0)" }), onAdd: { _ in }, onRemove: { _ in }) }
+    }
+    let model = Model()
+    let window = NSWindow(contentRect: CGRect(x: 200, y: 400, width: 100, height: 50), styleMask: .borderless, backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    window.contentView = NSHostingView(rootView: Host(model: model))
+    window.orderFrontRegardless()
+    RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.3))
+    // After 30 changes of its size the popover closes, so an endless loop fails the test and does not block it.
+    let changes = Counter()
+    let observer = NotificationCenter.default.addObserver(forName: NSWindow.didResizeNotification, object: nil, queue: nil) { [weak window] note in
+        nonisolated(unsafe) let object = note.object
+        MainActor.assumeIsolated {
+            guard let panel = object as? NSWindow, let window, panel.parent === window else { return }
+            changes.count += 1
+            if changes.count == 30 { panel.cancelOperation(nil) }
+        }
+    }
+    defer { NotificationCenter.default.removeObserver(observer) }
+    model.shown = true
+    RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.5))
+    #expect(changes.count < 3)
+    #expect(window.childWindows?.first?.frame.width == OSGeometry.tagEditorWidth + (OSSpace.space2 + PanelController.margin) * 2)
+    model.shown = false
+    waitUntil { window.childWindows?.isEmpty != false }
+    window.orderOut(nil)
+}
+
 /// It shows a panel that takes the keyboard for a moment, so it runs only in CI.
 @MainActor @Test(.enabled(if: ProcessInfo.processInfo.environment["CI"] != nil)) func popoverFollowsItsBinding() {
     final class Model: ObservableObject { @Published var shown = false }
@@ -194,6 +254,32 @@ private final class Screen { var calls = 0 }
     #expect(!model.shown)
     wait()
     #expect(window.childWindows?.isEmpty != false)
+    window.orderOut(nil)
+}
+
+/// It shows a panel that takes the keyboard for a moment, so it runs only in CI.
+@MainActor @Test(.enabled(if: ProcessInfo.processInfo.environment["CI"] != nil)) func popoverOpensWithItsScreen() {
+    final class Model: ObservableObject { @Published var onScreen = true }
+    struct Host: View {
+        @ObservedObject var model: Model
+        var body: some View {
+            ZStack(alignment: .topLeading) {
+                Color.clear
+                if model.onScreen { Text("a").frame(width: 80, height: 32).osPopover(isPresented: .constant(true)) { Text("b") } }
+            }
+        }
+    }
+    let model = Model()
+    let window = NSWindow(contentRect: CGRect(x: 200, y: 400, width: 100, height: 50), styleMask: .borderless, backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    window.contentView = NSHostingView(rootView: Host(model: model))
+    window.orderFrontRegardless()
+    waitUntil { window.childWindows?.isEmpty == false }
+    let panel = window.childWindows?.first?.frame.insetBy(dx: PanelController.margin, dy: PanelController.margin)
+    #expect(panel?.minX == window.frame.minX && panel?.maxY == window.frame.maxY - 32 - OSSpace.space1, "it is below its control")
+    model.onScreen = false
+    waitUntil { window.childWindows?.isEmpty != false }
+    #expect(window.childWindows?.isEmpty != false, "it goes away with its control")
     window.orderOut(nil)
 }
 

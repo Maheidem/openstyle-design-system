@@ -26,7 +26,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: swift build
-      - run: mkdir gallery && swift test
+      # The run must also tell its result: a test that ends the process early leaves the exit code at 0.
+      - run: mkdir gallery && swift test 2>&1 | tee test.log && grep -q "Test run with .* passed" test.log
+        shell: bash
         env:
           OS_GALLERY: ${{ github.workspace }}/gallery
       - name: Pictures of all components, light and dark

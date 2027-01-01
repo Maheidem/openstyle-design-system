@@ -122,7 +122,8 @@ private final class PanelView: NSHostingView<AnyView> {
     }
 
     private func framed(_ content: AnyView) -> AnyView {
-        AnyView(content.fixedSize(horizontal: false, vertical: true).padding(Self.margin).onGeometryChange(for: CGSize.self, of: \.size) { [weak self] size in
+        // The content alone decides both sizes. A size that depends on the window changes the window, and the two then never come to rest.
+        AnyView(content.fixedSize().padding(Self.margin).onGeometryChange(for: CGSize.self, of: \.size) { [weak self] size in
             guard let self, self.size != size else { return }
             self.size = size
             self.place()
@@ -185,6 +186,7 @@ public struct OSTrayContent<Content: View>: View {
 
 public extension View {
     /// A panel below this control. Escape or a click outside closes it. It replaces the popover of the system.
+    /// It is as wide as its content and does not wrap a text by itself: give a long text a width.
     func osPopover(isPresented: Binding<Bool>, @ViewBuilder content: () -> some View) -> some View {
         background(PopoverAnchor(shown: isPresented, content: AnyView(OSPopoverContent(content: content))))
     }
@@ -209,23 +211,43 @@ private struct PopoverAnchor: NSViewRepresentable {
     @Binding var shown: Bool
     let content: AnyView
 
-    func makeNSView(context: Context) -> NSView { NSView() }
+    /// SwiftUI can ask for the popover before the control is in a window. Then it opens a moment later, when the control has its place.
+    final class Anchor: NSView {
+        var onWindow: (@MainActor () -> Void)?
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            guard window != nil, let open = onWindow else { return }
+            onWindow = nil
+            RunLoop.main.perform(inModes: [.common]) { MainActor.assumeIsolated { open() } }
+        }
+    }
+
+    func makeNSView(context: Context) -> Anchor { Anchor() }
     func makeCoordinator() -> PanelController { PanelController() }
 
-    func updateNSView(_ view: NSView, context: Context) {
+    func updateNSView(_ view: Anchor, context: Context) {
         let controller = context.coordinator
+        view.onWindow = nil
         switch (shown, controller.isOpen) {
         case (true, true): controller.update(content)
         case (false, true): controller.close()
         case (false, false): break
         case (true, false):
-            guard let window = view.window else { return }
-            controller.open(content, takesKeyboard: true, centered: false, parent: window, owner: window, anchor: { [weak view] in
-                guard let view, let window = view.window, let screen = window.screen ?? NSScreen.main else { return nil }
-                return (window.convertToScreen(view.convert(view.bounds, to: nil)), screen.visibleFrame)
-            }, onClose: { shown = false })
+            if view.window != nil { return open(controller, at: view) }
+            view.onWindow = { [weak view, weak controller] in
+                guard let view, let controller, view.window != nil, shown, !controller.isOpen else { return }
+                open(controller, at: view)
+            }
         }
     }
 
-    static func dismantleNSView(_ view: NSView, coordinator: PanelController) { coordinator.close() }
+    private func open(_ controller: PanelController, at view: NSView) {
+        guard let window = view.window else { return }
+        controller.open(content, takesKeyboard: true, centered: false, parent: window, owner: window, anchor: { [weak view] in
+            guard let view, let window = view.window, let screen = window.screen ?? NSScreen.main else { return nil }
+            return (window.convertToScreen(view.convert(view.bounds, to: nil)), screen.visibleFrame)
+        }, onClose: { shown = false })
+    }
+
+    static func dismantleNSView(_ view: Anchor, coordinator: PanelController) { coordinator.close() }
 }
