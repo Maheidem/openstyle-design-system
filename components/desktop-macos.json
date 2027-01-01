@@ -237,7 +237,7 @@
       "name": "Folder Tree",
       "category": "Navigation",
       "swiftName": "OSFolderTree / OSFolderRow / OSMeetingRow / OSRowCheck / OSFolderDot / OSFolderColor / OSFolderColorPicker",
-      "description": "Folders of the meetings with their count, and the meetings in an open folder.",
+      "description": "Folders of the meetings with their count, and the meetings in an open folder. OSMeetingRow also shows an event of the calendar in a list to choose from.",
       "states": [
         "Default",
         "Hover",

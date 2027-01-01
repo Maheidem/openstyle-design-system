@@ -24,6 +24,19 @@ public enum OSFieldState: Equatable, Sendable {
     }
 }
 
+extension View {
+    /// The person can type as soon as this comes. After the window changed its size, SwiftUI sometimes forgets the first wish, so it asks again until the field has the focus once.
+    func takesFocus(_ focus: FocusState<Bool>.Binding, if wanted: Bool = true) -> some View {
+        onAppear { if wanted { focus.wrappedValue = true } }
+            .task {
+                for _ in 0 ..< 5 {
+                    guard wanted, (try? await Task.sleep(for: .milliseconds(80))) != nil, !focus.wrappedValue else { return }
+                    focus.wrappedValue = true
+                }
+            }
+    }
+}
+
 /// Changes the text view of AppKit when it gets the focus in this field, for what SwiftUI has no modifier for.
 private struct FocusedEditor: NSViewRepresentable {
     let change: @MainActor (NSTextView) -> Void

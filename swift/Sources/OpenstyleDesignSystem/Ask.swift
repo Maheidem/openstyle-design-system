@@ -167,7 +167,7 @@ public struct OSComposer<Scope: View>: View {
         .background(OSColor.Neutral.surface, in: shape)
         .overlay { shape.strokeBorder(focused ? OSColor.Focus.ring : OSColor.Neutral.border, lineWidth: focused ? OSSize.focusRing : OSSize.hairline) }
         .accessibilityElement(children: .contain)
-        .onAppear { focused = true }
+        .takesFocus($focused)
     }
 }
 

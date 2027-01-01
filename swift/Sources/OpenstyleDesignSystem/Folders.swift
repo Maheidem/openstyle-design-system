@@ -252,7 +252,7 @@ public struct OSNameField: View {
             OSIconButton(cancel, symbol: .close, size: .md, action: onCancel)
         }
         .onExitCommand(perform: onCancel)
-        .onAppear { focused = true }
+        .takesFocus($focused)
     }
 }
 
