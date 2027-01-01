@@ -235,7 +235,7 @@
       "id": "folders",
       "name": "Folder Tree",
       "category": "Navigation",
-      "swiftName": "OSFolderTree / OSFolderRow / OSMeetingRow / OSFolderDot / OSFolderColor / OSFolderColorPicker",
+      "swiftName": "OSFolderTree / OSFolderRow / OSMeetingRow / OSRowCheck / OSFolderDot / OSFolderColor / OSFolderColorPicker",
       "description": "Folders of the meetings with their count, and the meetings in an open folder.",
       "states": [
         "Default",
@@ -250,6 +250,7 @@
       "constraints": [
         "The five colors of color.folder are only for the icon or the dot. The name is always next to it. Never use them for text, a state or a fill.",
         "One blue selection in the tree: the folder or the meeting.",
+        "The mark of a meeting is dark ink and is there only while the user chooses several. A marked meeting has no blue.",
         "The database has eight older color names. OSFolderColor(saved:) chooses the color to show, and two names can show the same one. Write savedName only when the user chooses a color. A rename or a move keeps the name in the database."
       ]
     },
@@ -289,7 +290,7 @@
       "id": "transcript",
       "name": "Transcript & Speaker Badge",
       "category": "Components",
-      "swiftName": "OSTranscriptRow / OSSpeakerBadge / OSSpeaker / OSTranscript",
+      "swiftName": "OSTranscriptRow / OSSpeakerBadge / OSSpeaker / OSTranscript / OSTranscriptState",
       "description": "Editorial transcript: the speaker, the text at 16.5/26 with no card around it, and the time.",
       "states": [
         "Normal",
@@ -306,7 +307,7 @@
         "Only one row at a time is playing or found. While the user corrects a speaker, none is.",
         "The colors of the speakers are only for the dot and the name. After the fourth speaker they start again, so the name must be different.",
         "Raw and enhanced text is OSSegments above the transcript.",
-        "A long transcript is a table of AppKit in HotPath/. It takes the columns from OSTranscript and the text from OSTextStyle.prose.attributes."
+        "A long transcript is a table of AppKit in HotPath/. It takes the measures from OSTranscript, the colors from OSTranscriptState and the text from OSTextStyle.prose.attributes, and it has no number or color of its own."
       ]
     },
     {
@@ -489,6 +490,29 @@
       "constraints": [
         "It always has a button that opens OSFilePanel.",
         "It takes only the named kinds of files, and no folder. It says when a file is not good."
+      ]
+    },
+    {
+      "id": "tags",
+      "name": "Meeting Tags",
+      "category": "Components",
+      "swiftName": "OSTagLine / OSTagEditor",
+      "description": "The tags of a meeting on one line, with +3 for those that do not fit, and the editor with a field, existing tags and the tags to remove.",
+      "states": [
+        "No tags",
+        "All fit",
+        "Some hidden (+3)",
+        "Editor: default, with suggestions, error"
+      ],
+      "geometry": {
+        "tagWidth": { "value": 160, "use": "Largest width of one tag in the line. A longer name is cut." },
+        "tagEditorWidth": { "value": 280, "use": "Width of the editor in its popover." }
+      },
+      "constraints": [
+        "A tag is the name alone, without #. It is neutral: never the color of a folder, a speaker or the focus.",
+        "Only in the head of a meeting and in its editor, and not in the rows of a list.",
+        "The editor takes the focus. Return adds the text, and a name that the app refuses stays in the field with the reason.",
+        "A state is OSBadge, and a filter is OSChip."
       ]
     },
     {

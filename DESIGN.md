@@ -1,6 +1,6 @@
 ---
 name: Openstyle Design System
-version: 1.4.3
+version: 1.5.0
 liveUrl: https://maheidem.github.io/openstyle-design-system/
 tokens: tokens/tokens.json
 components:
@@ -47,7 +47,7 @@ platforms:
 3. Tiny unanchored `←` back icons or `"BIBLIOTECA"` labels next to the back arrow that read like recording titles.
 4. Competing blue focus highlights during inline segment editing.
 5. Static/dead background recording indicators with no live motion or ticking timer.
-6. Rendering `#tag` UI chips or card pills before a proper Folders/Collections model exists.
+6. Rendering `#tag` UI chips or card pills before a proper Folders/Collections model exists. Openstyle Desktop native has folders, so it may show tags: see section 4.
 7. Hardcoding raw hex colors or un-tokenized `TextStyle`s in screen code outside theme files.
 
 ## 4. What Each App May Change
@@ -71,6 +71,7 @@ Exceptions of Openstyle Desktop native, approved by `openstyle-designsystem-keep
 - **Menu bar.** `NSMenu`, `NSMenuItem` and `NSStatusItem` are permitted only in `app/Sources/App/`, because macOS draws the menu bar. A menu in a screen is `OSMenuButton`. The image of the status item is `OSMark.menuBarImage(_:)`: a template in the ink of the menu bar, and coral only while the microphone records.
 - **Measurements of one component.** The size of a switch, the gap of the bars and similar numbers are not tokens. They are in `geometry` in `components/desktop-macos.json`, each with its use. The check fails when the layout code of the package has another number.
 - **Drawings.** The custom vectors: the points of the mark and of its menu bar image, the five bars of the equalizer, the arc of the spinner, and the check of the Voice Pill.
+- **Tags.** A meeting can show its tags, because this app has folders (section 3, rule 6). Only `OSTagLine` and `OSTagEditor` show them: the name without `#`, neutral, in the head of the meeting and not in the rows of a list.
 - **File panels.** The open and save panels are those of macOS, through `OSFilePanel`.
 
 The native app replaces the Electron app. Until then both contracts are valid. At the change, `desktop-macos` becomes the desktop contract and the Electron files leave in the same commit.

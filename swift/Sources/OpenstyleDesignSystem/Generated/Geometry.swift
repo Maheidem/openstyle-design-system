@@ -57,6 +57,10 @@ enum OSGeometry {
     static let excerptLead: CGFloat = 40
     /// People: First letters in the head of a profile.
     static let avatarLarge: CGFloat = 48
+    /// Meeting Tags: Largest width of one tag in the line. A longer name is cut.
+    static let tagWidth: CGFloat = 160
+    /// Meeting Tags: Width of the editor in its popover.
+    static let tagEditorWidth: CGFloat = 280
     /// Badge: Badge, and the caps of OSKeys.
     static let badgeHeight: CGFloat = 20
     /// Badge: Coral dot of the live badge.

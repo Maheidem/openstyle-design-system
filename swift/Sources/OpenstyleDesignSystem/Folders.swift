@@ -158,6 +158,17 @@ public struct OSFolderRow<Items: View>: View {
     }
 }
 
+/// The mark of a row, to choose several rows for one action.
+public struct OSRowCheck {
+    let label: String
+    let on: Bool
+    let change: (Bool) -> Void
+
+    /// - label: names the row too, for example "Select Product review".
+    /// - change: the user clicked the mark. It gets true when Shift is down: then the app marks all rows from the last click to this one.
+    public init(_ label: String, on: Bool, change: @escaping (_ range: Bool) -> Void) { (self.label, self.on, self.change) = (label, on, change) }
+}
+
 /// One meeting in a list: the title, its facts in mono, and its state.
 public struct OSMeetingRow<Badges: View>: View {
     @State private var hover = false
@@ -165,19 +176,29 @@ public struct OSMeetingRow<Badges: View>: View {
     let details: [String]
     let level: Int
     let selected: Bool
+    let check: OSRowCheck?
     let action: () -> Void
     let badges: Badges
 
     /// `details` are short facts, for example the date and the duration. `badges` is OSBadge, OSJobBadge or OSLiveBadge.
-    public init(_ title: String, details: [String], level: Int = 0, selected: Bool, action: @escaping () -> Void, @ViewBuilder badges: () -> Badges = { EmptyView() }) {
-        (self.title, self.details, self.level, self.selected, self.action, self.badges) = (title, details, max(level, 0), selected, action, badges())
+    /// `check` is there only while the user chooses several meetings. `selected` stays the one meeting that is open.
+    public init(_ title: String, details: [String], level: Int = 0, selected: Bool, check: OSRowCheck? = nil, action: @escaping () -> Void, @ViewBuilder badges: () -> Badges = { EmptyView() }) {
+        (self.title, self.details, self.level, self.selected, self.check, self.action, self.badges) = (title, details, max(level, 0), selected, check, action, badges())
     }
 
     private var facts: some View { Text(details.joined(separator: " · ")).osText(.monoLabel, OSColor.Neutral.mutedForeground).lineLimit(1) }
 
     public var body: some View {
+        HStack(spacing: OSSpace.space2) {
+            if let check { OSCheckbox(check.label, isOn: Binding { check.on } set: { _ in check.change(NSEvent.modifierFlags.contains(.shift)) }, labelHidden: true) }
+            row
+        }
+        .padding(.leading, OSSpace.space4 * CGFloat(level))
+    }
+
+    private var row: some View {
         let shape = RoundedRectangle(cornerRadius: OSRadius.md, style: .circular)
-        Button(action: action) {
+        return Button(action: action) {
             VStack(alignment: .leading, spacing: OSSpace.space1) {
                 Text(title).osText(.label, selected ? OSColor.Focus.ink : OSColor.Neutral.foreground).lineLimit(1)
                 // In a narrow list the state goes to its own line, so that the duration is never cut.
@@ -197,7 +218,6 @@ public struct OSMeetingRow<Badges: View>: View {
         .modifier(FocusRing(radius: OSRadius.md))
         .onHover { hover = $0 }
         .accessibilityAddTraits(selected ? .isSelected : [])
-        .padding(.leading, OSSpace.space4 * CGFloat(level))
     }
 }
 
