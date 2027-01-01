@@ -445,15 +445,46 @@ private struct AppKitRow: NSViewRepresentable {
     try draw(view.frame(width: 760).padding(OSSpace.space5).background(OSColor.Neutral.background), dark: dark, name: "meeting-tags")
 }
 
-/// A choice list in a modal.
-@MainActor @Test(arguments: [false, true]) func choiceListModalGallery(dark: Bool) throws {
-    let folders = [(value: "a", title: "Work / Clients with a name that is long"), (value: "b", title: "House and Garden"), (value: "c", title: "Studies")]
-    let view = Color.clear.frame(width: 760, height: 480).background(OSColor.Neutral.background).osModal(isPresented: .constant(true)) {
-        VStack(alignment: .leading, spacing: OSSpace.space3) {
-            Text("Move “Weekly plan” to").osText(.sectionTitle, OSColor.Neutral.foreground)
-            OSChoiceList(search: "Search folders", clear: "Clear", empty: "None", options: folders, selected: [], wide: true) { _ in }
-            HStack { Spacer(minLength: 0); OSButton("Cancel") {} }
+/// The form that moves a meeting, in the smallest window of the app.
+private struct MoveModal: View {
+    let title: String, count: Int
+    var place: (CGRect) -> Void = { _ in }
+
+    var body: some View {
+        Color.clear.frame(width: 760, height: 480).background(OSColor.Neutral.background).osModal(isPresented: .constant(true)) {
+            VStack(alignment: .leading, spacing: OSSpace.space3) {
+                Text(title).osText(.sectionTitle, OSColor.Neutral.foreground).lineLimit(2)
+                OSChoiceList(search: "Search folders", clear: "Clear", empty: "None", options: (1 ... count).map { (value: $0, title: "Project \($0)") }, selected: [], wide: true) { _ in }
+                HStack { Spacer(minLength: 0); OSButton("Cancel") {} }
+            }
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { place($0) }
         }
     }
-    try draw(view, dark: dark, name: "choice-list-modal")
+}
+
+/// A choice list in a modal: a few folders, and more than the window can show.
+@MainActor @Test(arguments: [false, true]) func choiceListModalGallery(dark: Bool) throws {
+    try draw(VStack(spacing: 0) {
+        MoveModal(title: "Move “Weekly plan” to", count: 3)
+        MoveModal(title: "Move “Product review with the design and the research team, second part” to", count: 30)
+    }, dark: dark, name: "choice-list-modal")
+}
+
+/// With many folders and a title of two lines, the list gives way: the panel keeps its distance from the edge.
+@MainActor @Test func aLongChoiceListStaysInTheWindow() async throws {
+    let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 760, height: 480), styleMask: .borderless, backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    defer { window.orderOut(nil) }
+    var heights: [CGFloat] = []
+    for (title, count) in [("Move “Weekly plan” to", 3), ("Move “Product review with the design and the research team, second part” to", 30)] {
+        var place = CGRect.zero
+        window.contentView = NSHostingView(rootView: MoveModal(title: title, count: count) { place = $0 })
+        window.orderFrontRegardless()
+        try await Task.sleep(for: .seconds(0.8))
+        let edge = OSSpace.space8 + OSSpace.space6
+        #expect(place.minY >= edge - 1 && place.maxY <= 480 - edge + 1, "\(place)")
+        heights.append(place.height)
+    }
+    // A short list is as high as its rows.
+    #expect(heights[0] < 250 && heights[1] > 340, "\(heights)")
 }

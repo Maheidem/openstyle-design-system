@@ -875,7 +875,7 @@
         "choiceListHeight": { "value": 280, "use": "Highest list. Ten rows." }
       },
       "constraints": [
-        "Put it in a popover or a modal. In a modal use wide: it is as wide as the modal, and the search has the focus at once.",
+        "Put it in a popover or a modal. In a modal use wide: it is as wide as the modal and gives way in a small window, and the search has the focus at once.",
         "The label of the remove button names the item."
       ]
     },
