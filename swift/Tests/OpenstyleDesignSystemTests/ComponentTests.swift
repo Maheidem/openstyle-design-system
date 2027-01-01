@@ -454,7 +454,7 @@ private final class Screen { var calls = 0 }
 
 // MARK: Page below a modal
 
-private final class KeyWindow: NSWindow { override var canBecomeKey: Bool { true } }
+final class KeyWindow: NSWindow { override var canBecomeKey: Bool { true } }
 
 @MainActor private func views<V: NSView>(_ type: V.Type, in view: NSView) -> [V] { ((view as? V).map { [$0] } ?? []) + view.subviews.flatMap { views(type, in: $0) } }
 
@@ -1090,7 +1090,7 @@ private struct TwoRecorders: View {
 }
 
 /// One after the other: each opens a window whose search takes the focus, and two such windows take it from each other.
-@Suite(.serialized) struct ChoiceListInAModal {
+@Suite(.serialized) struct FieldsInAWindow {
     /// In a modal the list takes its width, and the person can type at once. In a popover it keeps its own width.
     @MainActor @Test func aWideChoiceListFillsTheModalAndTakesTheFocus() async throws {
         let options = [(value: "a", title: "House and Garden"), (value: "b", title: "Studies")]

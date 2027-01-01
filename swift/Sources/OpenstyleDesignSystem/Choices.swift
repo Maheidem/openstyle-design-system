@@ -96,7 +96,7 @@ public struct OSChoiceList<Value: Hashable>: View {
             .frame(minHeight: wide ? 0 : height, maxHeight: height)
         }
         .frame(width: wide ? nil : OSGeometry.choiceListWidth)
-        .onAppear { if wide { searches = true } }
+        .takesFocus($searches, if: wide)
     }
 
     private func row(_ value: Value, _ title: String) -> some View {

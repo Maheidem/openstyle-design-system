@@ -129,6 +129,6 @@ public struct OSTagEditor: View {
         }
         .padding(OSSpace.space2)
         .frame(width: OSGeometry.tagEditorWidth)
-        .onAppear { focused = true }
+        .takesFocus($focused)
     }
 }
