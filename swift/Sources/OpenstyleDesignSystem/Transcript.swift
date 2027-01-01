@@ -206,7 +206,7 @@ public struct OSMeetingHeader<Facts: View, Actions: View>: View {
                 HStack(spacing: OSSpace.space2) { actions }.fixedSize()
             }
             HStack(spacing: OSSpace.space3) {
-                Text(details.joined(separator: " · ")).osText(.monoLabel, OSColor.Neutral.mutedForeground).lineLimit(1)
+                if !details.isEmpty { Text(details.joined(separator: " · ")).osText(.monoLabel, OSColor.Neutral.mutedForeground).lineLimit(1) }
                 facts
             }
         }
