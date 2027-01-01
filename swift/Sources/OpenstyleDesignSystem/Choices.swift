@@ -74,7 +74,7 @@ public struct OSChoiceList<Value: Hashable>: View {
     let choose: (Value) -> Void
 
     /// `choose` gets the option that the user clicks. The app adds it, removes it, or closes the list.
-    /// - wide: for a modal. The list is as wide as the modal, and the search has the focus at once.
+    /// - wide: for a modal. The list is as wide as the modal and gives way in a small window, and the search has the focus at once.
     public init(search: String, clear: String, empty: String, options: [(value: Value, title: String)], selected: Set<Value>, wide: Bool = false, choose: @escaping (Value) -> Void) {
         self.wide = wide
         (self.search, self.clear, self.empty, self.options, self.selected, self.choose) = (search, clear, empty, options, selected, choose)
@@ -86,14 +86,14 @@ public struct OSChoiceList<Value: Hashable>: View {
     }
 
     public var body: some View {
-        let found = Self.matches(options, query)
+        let found = Self.matches(options, query), height = min(CGFloat(found.count) * OSSize.controlSm, OSGeometry.choiceListHeight)
         VStack(alignment: .leading, spacing: OSSpace.space2) {
             OSSearchField(search, text: $query, clearLabel: clear).focused($searches)
             if found.isEmpty { Text(empty).osText(.body, OSColor.Neutral.mutedForeground).padding(OSSpace.space3) }
             ScrollView {
                 LazyVStack(spacing: 0) { ForEach(found, id: \.value) { row($0.value, $0.title) } }
             }
-            .frame(height: min(CGFloat(found.count) * OSSize.controlSm, OSGeometry.choiceListHeight))
+            .frame(minHeight: wide ? 0 : height, maxHeight: height)
         }
         .frame(width: wide ? nil : OSGeometry.choiceListWidth)
         .onAppear { if wide { searches = true } }
