@@ -283,6 +283,11 @@ private final class Screen { var calls = 0 }
     window.orderOut(nil)
 }
 
+@MainActor @Test func aJobCardIsAsWideAsItsPageInEachState() {
+    let cards = [OSJobCard("Transcribing", progress: 0.4, cancel: "Cancel") {}, OSJobCard("Waits", waits: true, cancel: "Cancel") {}, OSJobCard("Cancelling", cancel: "Cancel", canCancel: false) {}]
+    #expect(cards.map { NSHostingController(rootView: $0).sizeThatFits(in: CGSize(width: 600, height: 200)).width } == [600, 600, 600])
+}
+
 // MARK: Voice Pill
 
 @Test func deliveredClosesFromTheOutsideThenDrawsTheCheck() {

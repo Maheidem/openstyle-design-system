@@ -236,6 +236,7 @@ public struct OSJobCard: View {
                 Text(text).osText(.label, OSColor.Neutral.foreground).lineLimit(1)
                 if let progress, !waits { OSProgress(text, value: progress) }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             OSButton(cancel, kind: .ghost, size: .sm, action: onCancel).disabled(!canCancel).fixedSize()
         }
         .osCard()

@@ -269,6 +269,7 @@ private struct PhaseOne: View {
                 OSIconButton("Inspector", symbol: .inspect) {}
             }
             OSJobCard("Transcribing · 3/7", progress: 3 / 7, cancel: "Cancel") {}
+            OSJobCard("Waits until the AI model is free", waits: true, cancel: "Cancel") {}
             OSAudioPlayer(playing: true, position: 754, duration: 2530, rate: .constant(1.25), texts: .init(play: "Play", pause: "Pause", position: "Position", speed: "Speed"), onToggle: {}, onSeek: { _ in })
             OSSegments("Text", selection: .constant(1), options: [(0, "Raw"), (1, "Enhanced")])
             VStack(alignment: .leading, spacing: OSTranscript.rowGap) {
