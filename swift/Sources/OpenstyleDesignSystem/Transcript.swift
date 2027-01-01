@@ -70,12 +70,20 @@ public struct OSSpeakerBadge: View {
     }
 }
 
-/// The columns of a transcript, for OSTranscriptRow and for the table of AppKit that draws a long one. Take the text from `OSTextStyle.prose.attributes`.
+/// The measures of a transcript, for OSTranscriptRow and for the table of AppKit that draws a long one. The colors are in OSTranscriptState.
+/// Take the text from `OSTextStyle.prose.attributes(state.ink)`.
 public enum OSTranscript {
     public nonisolated static let speakerColumn = OSGeometry.speakerColumn
     public nonisolated static let timeColumn = OSGeometry.timeColumn
     public nonisolated static let columnGap = OSSpace.space4
     public nonisolated static let rowGap = OSSpace.space5
+    /// From the edge of the row to its text, at each side. The fill and the line of a state go around it.
+    public nonisolated static let textInset = CGSize(width: OSSpace.space2, height: OSSpace.space1)
+    /// From the top of the row to the speaker and to the time.
+    public nonisolated static let sideInset = OSSpace.space1
+    /// The corner of the fill and of the line.
+    public nonisolated static let radius = OSRadius.md
+    public nonisolated static let lineWidth = OSSize.hairline
 }
 
 public enum OSTranscriptState: Sendable {
@@ -88,6 +96,15 @@ public enum OSTranscriptState: Sendable {
     case partial
     /// The person works on another row.
     case dimmed
+
+    /// The text.
+    public var ink: OSColorToken { self == .partial ? OSColor.Neutral.mutedForeground : OSColor.Neutral.foreground }
+    /// Behind the text. In AppKit use `nsColor` while you draw and not as a `cgColor` that stays, so that it follows light and dark.
+    public var fill: OSColorToken? { self == .playing || self == .found ? OSColor.Focus.wash : nil }
+    /// Around the text, inside the edge.
+    public var line: OSColorToken? { self == .playing || self == .found ? OSColor.Focus.border : nil }
+    /// Of the full row, with the speaker and the time.
+    public var opacity: Double { self == .dimmed ? OSGeometry.disabledOpacity : 1 }
 }
 
 /// One turn of a transcript: who, what and when. The text is open on the page, with no card around it.
@@ -109,24 +126,23 @@ public struct OSTranscriptRow<Speaker: View>: View {
     }
 
     public var body: some View {
-        let shape = RoundedRectangle(cornerRadius: OSRadius.md, style: .circular)
-        let active = state == .playing || state == .found
+        let shape = RoundedRectangle(cornerRadius: OSTranscript.radius, style: .circular)
         HStack(alignment: .top, spacing: OSTranscript.columnGap) {
-            speaker.frame(width: OSTranscript.speakerColumn, alignment: .trailing).padding(.top, OSSpace.space1)
+            speaker.frame(width: OSTranscript.speakerColumn, alignment: .trailing).padding(.top, OSTranscript.sideInset)
             Text(text)
-                .osText(.prose, state == .partial ? OSColor.Neutral.mutedForeground : OSColor.Neutral.foreground)
+                .osText(.prose, state.ink)
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, OSSpace.space2)
-                .padding(.vertical, OSSpace.space1)
+                .padding(.horizontal, OSTranscript.textInset.width)
+                .padding(.vertical, OSTranscript.textInset.height)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background { if active { shape.fill(OSColor.Focus.wash) } }
-                .overlay { if active { shape.strokeBorder(OSColor.Focus.border, lineWidth: OSSize.hairline) } }
+                .background { if let fill = state.fill { shape.fill(fill) } }
+                .overlay { if let line = state.line { shape.strokeBorder(line, lineWidth: OSTranscript.lineWidth) } }
             OSTimeButton(seconds: seconds, label: playLabel, on: state == .playing, action: onPlay)
                 .frame(width: OSTranscript.timeColumn, alignment: .trailing)
-                .padding(.top, OSSpace.space1)
+                .padding(.top, OSTranscript.sideInset)
         }
-        .opacity(state == .dimmed ? OSGeometry.disabledOpacity : 1)
+        .opacity(state.opacity)
         .accessibilityElement(children: .contain)
     }
 }

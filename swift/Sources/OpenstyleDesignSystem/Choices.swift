@@ -136,7 +136,7 @@ public struct OSToken: View {
 
     public var body: some View {
         HStack(spacing: OSSpace.space05) {
-            Text(title).osText(.label, OSColor.Neutral.foreground)
+            Text(title).osText(.label, OSColor.Neutral.foreground).lineLimit(1)
             OSIconButton(removeLabel, symbol: .close, size: .xs, action: remove)
         }
         .padding(.leading, OSSpace.space3)

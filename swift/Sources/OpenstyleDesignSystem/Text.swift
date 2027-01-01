@@ -26,7 +26,10 @@ public struct OSTextStyle: Equatable, Sendable {
     public func attributes(_ ink: OSColorToken) -> [NSAttributedString.Key: Any] {
         let paragraph = NSMutableParagraphStyle()
         (paragraph.minimumLineHeight, paragraph.maximumLineHeight) = (lineHeight, lineHeight)
-        return [.font: nsFont, .kern: tracking, .foregroundColor: ink.nsColor, .paragraphStyle: paragraph]
+        let font = nsFont
+        // AppKit puts all the extra space of a line above the text. Half of it goes below, as in SwiftUI.
+        let extra = lineHeight - (font.ascender - font.descender + font.leading)
+        return [.font: font, .kern: tracking, .foregroundColor: ink.nsColor, .paragraphStyle: paragraph, .baselineOffset: extra / 2]
     }
 
     func font(italic: Bool) -> NSFont {

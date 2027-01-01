@@ -39,7 +39,7 @@ OS_GALLERY=<folder> swift test --filter gallery   # pictures of all components, 
 ## Use the Swift package
 
 ```swift
-.package(url: "https://github.com/Maheidem/openstyle-design-system", exact: "1.4.3")
+.package(url: "https://github.com/Maheidem/openstyle-design-system", exact: "1.5.0")
 ```
 
 `Package.swift` is in the root because SwiftPM reads only a root manifest from a git URL. A screen uses the `OS` components, `.osText(...)`, `OSColor`, `OSSpace` and `OSRadius`. `npm run check desktop-macos` finds everything else.

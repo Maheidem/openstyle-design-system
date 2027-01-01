@@ -408,3 +408,39 @@ private struct PhaseOne: View {
     }
     try draw(HStack(spacing: 0) { modal(20); modal(2) }, dark: dark, name: "modal-scroll")
 }
+
+private struct AppKitRow: NSViewRepresentable {
+    let text: String
+    let state: OSTranscriptState
+    func makeNSView(context: Context) -> TableRow { TableRow(text, state, frame: .zero) }
+    func updateNSView(_ view: TableRow, context: Context) {}
+}
+
+/// The tags of a meeting, its editor, rows to choose, and each state of the transcript: SwiftUI, then AppKit.
+@MainActor @Test(arguments: [false, true]) func meetingTagsGallery(dark: Bool) throws {
+    let tags = ["budget", "client", "a tag with a very long name that is cut", "launch", "march", "pricing", "roadmap"]
+    func line(_ tags: [String], _ width: CGFloat) -> some View { OSTagLine("Tags", tags: tags, edit: "Add a tag", all: { "Show \($0) more" }, action: {}).frame(width: width, alignment: .leading) }
+    func editor(_ tags: [String], _ text: String, _ state: OSFieldState, _ suggestions: [String]) -> some View {
+        OSPopoverContent { OSTagEditor(tags: tags, text: .constant(text), suggestions: suggestions, texts: .init(add: "Add a tag", suggestions: "Existing tags", remove: { "Remove \($0)" }), state: state, onAdd: { _ in }, onRemove: { _ in }) }
+    }
+    func row(_ title: String, on: Bool, selected: Bool = false) -> some View {
+        OSMeetingRow(title, details: ["Mon, 21 Dec 10:00", "42:10"], selected: selected, check: OSRowCheck("Select \(title)", on: on) { _ in }, action: {}) { OSBadge("Recorded") }
+    }
+    let view = VStack(alignment: .leading, spacing: OSSpace.space6) {
+        OSMeetingHeader("Product review with the team", details: ["Mon, 21 Dec 10:00", "42:10"])
+        line([], 300)
+        line(Array(tags.prefix(2)), 300)
+        line(tags, 300)
+        line(tags, 720)
+        HStack(alignment: .top, spacing: OSSpace.space6) {
+            editor(Array(tags.prefix(3)), "", .normal, ["design", "pricing"])
+            editor([], "a name that is much too long for a tag", .error("A tag can have at most 40 characters."), [])
+        }
+        VStack(spacing: OSSpace.space05) { row("Product review", on: true); row("Weekly plan", on: true, selected: true); row("Interview", on: false) }.frame(width: 320)
+        ForEach([OSTranscriptState.normal, .playing, .partial, .dimmed], id: \.self) { state in
+            OSTranscriptRow("The second draft is ready.", seconds: 12, state: state) { EmptyView() }
+            AppKitRow(text: "The second draft is ready.", state: state).frame(height: OSTextStyle.prose.lineHeight + 2 * OSTranscript.textInset.height)
+        }
+    }
+    try draw(view.frame(width: 760).padding(OSSpace.space5).background(OSColor.Neutral.background), dark: dark, name: "meeting-tags")
+}
