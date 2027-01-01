@@ -997,3 +997,23 @@ private struct TwoRecorders: View {
     settle()
     #expect(model.log.suffix(2) == ["bottom true", "bottom false"], "the page is gone, so the shortcuts of the app work again")
 }
+
+/// In a modal the list takes its width, and the person can type at once. In a popover it keeps its own width.
+@MainActor @Test func aWideChoiceListFillsTheModalAndTakesTheFocus() async throws {
+    let options = [(value: "a", title: "House and Garden"), (value: "b", title: "Studies")]
+    func list(wide: Bool) -> some View { OSChoiceList(search: "Search folders", clear: "Clear", empty: "None", options: options, selected: [], wide: wide) { _ in } }
+    #expect(NSHostingView(rootView: list(wide: false)).fittingSize.width == OSGeometry.choiceListWidth)
+
+    let window = KeyWindow(contentRect: NSRect(x: 0, y: 0, width: 760, height: 480), styleMask: .titled, backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    defer { window.orderOut(nil) }
+    for wide in [false, true] {
+        window.contentView = NSHostingView(rootView: Color.clear.frame(width: 760, height: 480).osModal(isPresented: .constant(true)) { list(wide: wide) })
+        window.makeKeyAndOrderFront(nil)
+        try await Task.sleep(for: .seconds(0.8))
+        let content = try #require(window.contentView)
+        let field = try #require(views(NSTextField.self, in: content).first { $0.isEditable })
+        #expect((window.firstResponder is NSTextView) == wide)
+        #expect((field.frame.width > OSGeometry.choiceListWidth) == wide, "\(field.frame.width)")
+    }
+}

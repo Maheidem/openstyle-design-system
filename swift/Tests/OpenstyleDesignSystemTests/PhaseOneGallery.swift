@@ -444,3 +444,16 @@ private struct AppKitRow: NSViewRepresentable {
     }
     try draw(view.frame(width: 760).padding(OSSpace.space5).background(OSColor.Neutral.background), dark: dark, name: "meeting-tags")
 }
+
+/// A choice list in a modal.
+@MainActor @Test(arguments: [false, true]) func choiceListModalGallery(dark: Bool) throws {
+    let folders = [(value: "a", title: "Work / Clients with a name that is long"), (value: "b", title: "House and Garden"), (value: "c", title: "Studies")]
+    let view = Color.clear.frame(width: 760, height: 480).background(OSColor.Neutral.background).osModal(isPresented: .constant(true)) {
+        VStack(alignment: .leading, spacing: OSSpace.space3) {
+            Text("Move “Weekly plan” to").osText(.sectionTitle, OSColor.Neutral.foreground)
+            OSChoiceList(search: "Search folders", clear: "Clear", empty: "None", options: folders, selected: [], wide: true) { _ in }
+            HStack { Spacer(minLength: 0); OSButton("Cancel") {} }
+        }
+    }
+    try draw(view, dark: dark, name: "choice-list-modal")
+}

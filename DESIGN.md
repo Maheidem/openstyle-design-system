@@ -1,6 +1,6 @@
 ---
 name: Openstyle Design System
-version: 1.5.0
+version: 1.5.1
 liveUrl: https://maheidem.github.io/openstyle-design-system/
 tokens: tokens/tokens.json
 components:
@@ -36,7 +36,7 @@ platforms:
 
 ## 2. Strict Semantic Color Fences
 
-- **Coral Fence (`color.live.*` — `#C5352C` / `#E4574D` · Dark `#F07B72`)**: **Exclusively** for live recording signals — brand peak, pulsing `●` dot, 5-bar equalizer, live waveform tip, `■` stop square inside dark-ink primary buttons, and compact `● AO VIVO` badge.
+- **Coral Fence (`color.live.*` — `#C5352C` / `#E4574D` · Dark `#F07B72`)**: **Exclusively** for live recording signals — brand peak, pulsing `●` dot, 5-bar equalizer, live waveform tip, `■` stop square inside dark-ink primary buttons, and compact `● AO VIVO` badge. A meeting whose microphone went away stays coral while the sound of the computer is still recorded, with a warning beside it. A pause is not coral.
 - **Blue Fence (`color.focus.*` — `#2563EB` / `#1D4ED8` / `#E8F1FC` · Dark `#5B8DEF` / `#8FB4F5`)**: **Exclusively** for active playback highlight, scrubber/waveform focus, inline edit focus ring (`1.5 dp`), active model status pill, and multi-select highlight.
 - **Feedback (`color.feedback.*`)**: `success` (`#15803D`), `warning` (`#B45309`), `destructive` (`#DC2626` — strictly delete/error outline or confirmation dialogs), `starAccent` (`#D97706` — favorited `★` icon only).
 
@@ -68,7 +68,7 @@ The tokens, the fences and the anti-patterns apply to all apps. Mobile sizes (`d
 Exceptions of Openstyle Desktop native, approved by `openstyle-designsystem-keeper`:
 
 - **AppKit text views.** `NSTableView`, `NSTextView` and their relatives are permitted only in `app/Sources/HotPath/`, for a long transcript that scrolls or an editor. SwiftUI is too slow there. They still take each color, font and space from the package, and all other rules of the check apply in that folder.
-- **Menu bar.** `NSMenu`, `NSMenuItem` and `NSStatusItem` are permitted only in `app/Sources/App/`, because macOS draws the menu bar. A menu in a screen is `OSMenuButton`. The image of the status item is `OSMark.menuBarImage(_:)`: a template in the ink of the menu bar, and coral only while the microphone records.
+- **Menu bar.** `NSMenu`, `NSMenuItem` and `NSStatusItem` are permitted only in `app/Sources/App/`, because macOS draws the menu bar. A menu in a screen is `OSMenuButton`. The image of the status item is `OSMark.menuBarImage(_:)`: a template in the ink of the menu bar, and coral only while a dictation or a meeting is recorded.
 - **Measurements of one component.** The size of a switch, the gap of the bars and similar numbers are not tokens. They are in `geometry` in `components/desktop-macos.json`, each with its use. The check fails when the layout code of the package has another number.
 - **Drawings.** The custom vectors: the points of the mark and of its menu bar image, the five bars of the equalizer, the arc of the spinner, and the check of the Voice Pill.
 - **Tags.** A meeting can show its tags, because this app has folders (section 3, rule 6). Only `OSTagLine` and `OSTagEditor` show them: the name without `#`, neutral, in the head of the meeting and not in the rows of a list.

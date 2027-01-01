@@ -1,7 +1,7 @@
 import SwiftUI
 
 public enum OSMeetingPhase: Equatable, Sendable {
-    /// The microphone is open. The only phase with coral.
+    /// The recording runs, also when the microphone went away and only the sound of the Mac is left. The only phase with coral.
     case recording
     /// The microphone is closed, and the meeting can go on.
     case paused
