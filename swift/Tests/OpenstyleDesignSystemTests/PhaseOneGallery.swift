@@ -446,7 +446,7 @@ private struct AppKitRow: NSViewRepresentable {
 }
 
 /// The form that moves a meeting, in the smallest window of the app.
-private struct MoveModal: View {
+struct MoveModal: View {
     let title: String, count: Int
     var place: (CGRect) -> Void = { _ in }
 
@@ -468,23 +468,4 @@ private struct MoveModal: View {
         MoveModal(title: "Move “Weekly plan” to", count: 3)
         MoveModal(title: "Move “Product review with the design and the research team, second part” to", count: 30)
     }, dark: dark, name: "choice-list-modal")
-}
-
-/// With many folders and a title of two lines, the list gives way: the panel keeps its distance from the edge.
-@MainActor @Test func aLongChoiceListStaysInTheWindow() async throws {
-    let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 760, height: 480), styleMask: .borderless, backing: .buffered, defer: false)
-    window.isReleasedWhenClosed = false
-    defer { window.orderOut(nil) }
-    var heights: [CGFloat] = []
-    for (title, count) in [("Move “Weekly plan” to", 3), ("Move “Product review with the design and the research team, second part” to", 30)] {
-        var place = CGRect.zero
-        window.contentView = NSHostingView(rootView: MoveModal(title: title, count: count) { place = $0 })
-        window.orderFrontRegardless()
-        try await Task.sleep(for: .seconds(0.8))
-        let edge = OSSpace.space8 + OSSpace.space6
-        #expect(place.minY >= edge - 1 && place.maxY <= 480 - edge + 1, "\(place)")
-        heights.append(place.height)
-    }
-    // A short list is as high as its rows.
-    #expect(heights[0] < 250 && heights[1] > 340, "\(heights)")
 }

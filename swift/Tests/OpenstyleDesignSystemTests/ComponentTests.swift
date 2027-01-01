@@ -998,23 +998,45 @@ private struct TwoRecorders: View {
     #expect(model.log.suffix(2) == ["bottom true", "bottom false"], "the page is gone, so the shortcuts of the app work again")
 }
 
-/// In a modal the list takes its width, and the person can type at once. In a popover it keeps its own width.
-@MainActor @Test func aWideChoiceListFillsTheModalAndTakesTheFocus() async throws {
-    let options = [(value: "a", title: "House and Garden"), (value: "b", title: "Studies")]
-    func list(wide: Bool) -> some View { OSChoiceList(search: "Search folders", clear: "Clear", empty: "None", options: options, selected: [], wide: wide) { _ in } }
-    #expect(NSHostingView(rootView: list(wide: false)).fittingSize.width == OSGeometry.choiceListWidth)
+/// One after the other: each opens a window whose search takes the focus, and two such windows take it from each other.
+@Suite(.serialized) struct ChoiceListInAModal {
+    /// In a modal the list takes its width, and the person can type at once. In a popover it keeps its own width.
+    @MainActor @Test func aWideChoiceListFillsTheModalAndTakesTheFocus() async throws {
+        let options = [(value: "a", title: "House and Garden"), (value: "b", title: "Studies")]
+        func list(wide: Bool) -> some View { OSChoiceList(search: "Search folders", clear: "Clear", empty: "None", options: options, selected: [], wide: wide) { _ in } }
+        #expect(NSHostingView(rootView: list(wide: false)).fittingSize.width == OSGeometry.choiceListWidth)
 
-    let window = KeyWindow(contentRect: NSRect(x: 0, y: 0, width: 760, height: 480), styleMask: .titled, backing: .buffered, defer: false)
-    window.isReleasedWhenClosed = false
-    defer { window.orderOut(nil) }
-    for wide in [false, true] {
-        window.contentView = NSHostingView(rootView: Color.clear.frame(width: 760, height: 480).osModal(isPresented: .constant(true)) { list(wide: wide) })
-        window.makeKeyAndOrderFront(nil)
-        try await Task.sleep(for: .seconds(0.8))
-        let content = try #require(window.contentView)
-        let field = try #require(views(NSTextField.self, in: content).first { $0.isEditable })
-        #expect((window.firstResponder is NSTextView) == wide)
-        #expect((field.frame.width > OSGeometry.choiceListWidth) == wide, "\(field.frame.width)")
+        let window = KeyWindow(contentRect: NSRect(x: 0, y: 0, width: 760, height: 480), styleMask: .titled, backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        defer { window.orderOut(nil) }
+        for wide in [false, true] {
+            window.contentView = NSHostingView(rootView: Color.clear.frame(width: 760, height: 480).osModal(isPresented: .constant(true)) { list(wide: wide) })
+            window.makeKeyAndOrderFront(nil)
+            try await Task.sleep(for: .seconds(0.8))
+            let content = try #require(window.contentView)
+            let field = try #require(views(NSTextField.self, in: content).first { $0.isEditable })
+            #expect((window.firstResponder is NSTextView) == wide)
+            #expect((field.frame.width > OSGeometry.choiceListWidth) == wide, "\(field.frame.width)")
+        }
+    }
+
+    /// With many folders and a title of two lines, the list gives way: the panel keeps its distance from the edge.
+    @MainActor @Test func aLongChoiceListStaysInTheWindow() async throws {
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 760, height: 480), styleMask: .borderless, backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        defer { window.orderOut(nil) }
+        var heights: [CGFloat] = []
+        for (title, count) in [("Move “Weekly plan” to", 3), ("Move “Product review with the design and the research team, second part” to", 30)] {
+            var place = CGRect.zero
+            window.contentView = NSHostingView(rootView: MoveModal(title: title, count: count) { place = $0 })
+            window.orderFrontRegardless()
+            try await Task.sleep(for: .seconds(0.8))
+            let edge = OSSpace.space8 + OSSpace.space6
+            #expect(place.minY >= edge - 1 && place.maxY <= 480 - edge + 1, "\(place)")
+            heights.append(place.height)
+        }
+        // A short list is as high as its rows.
+        #expect(heights[0] < 250 && heights[1] > 340, "\(heights)")
     }
 }
 
