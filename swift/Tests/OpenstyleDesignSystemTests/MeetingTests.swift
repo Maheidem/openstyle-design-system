@@ -162,3 +162,12 @@ final class TableRow: NSView {
     for state in [OSTranscriptState.playing, .found] { #expect(state.fill == OSColor.Focus.wash && state.line == OSColor.Focus.border) }
     #expect(OSTranscriptState.partial.ink == OSColor.Neutral.mutedForeground && OSTranscriptState.dimmed.opacity < 1)
 }
+
+/// Without details, the facts start below the title, and not after an empty text and its space.
+@MainActor @Test func aHeaderWithoutDetailsKeepsNoPlaceForThem() {
+    func width(_ details: [String]) -> CGFloat {
+        NSHostingView(rootView: OSMeetingHeader("A", details: details) { Color.clear.frame(width: 300, height: 10) }.fixedSize()).fittingSize.width
+    }
+    #expect(width([]) == 300)
+    #expect(width(["42:10"]) > 300 + OSSpace.space3)
+}
