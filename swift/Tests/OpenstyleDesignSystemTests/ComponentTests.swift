@@ -1036,28 +1036,31 @@ private struct AppKitIcon: NSViewRepresentable {
 }
 
 /// One image follows light and dark, and has the size and the amount of ink of OSIcon. Its place can differ by half a point.
+/// The size is that of the ink: the empty frame around it is not the same in AppKit and SwiftUI, and changes with macOS.
 @MainActor @Test func anIconForAppKitIsTheSameIcon() throws {
-    /// How much of the square has ink, and the strongest ink in it, as distances from the corner.
-    func ink(_ bitmap: NSBitmapImageRep) throws -> (sum: CGFloat, color: NSColor) {
+    /// How much of the square has ink, the strongest ink in it, as distances from the corner, and the size of the inked part in points.
+    func ink(_ bitmap: NSBitmapImageRep) throws -> (sum: CGFloat, color: NSColor, size: CGSize) {
         let corner = try #require(bitmap.colorAt(x: 0, y: 0))
-        var sum: CGFloat = 0, most: CGFloat = 0, color = corner
+        var sum: CGFloat = 0, most: CGFloat = 0, color = corner, box = CGRect.null
         for x in 0 ..< bitmap.pixelsWide {
             for y in 0 ..< bitmap.pixelsHigh {
                 let pixel = try #require(bitmap.colorAt(x: x, y: y)), far = distance(pixel, corner)
                 sum += far
+                if far > 0.3 { box = box.union(CGRect(x: x, y: y, width: 1, height: 1)) }
                 if far > most { (most, color) = (far, pixel) }
             }
         }
-        return (sum, color)
+        let scale = CGFloat(bitmap.pixelsWide) / 32
+        return (sum, color, CGSize(width: box.width / scale, height: box.height / scale))
     }
     func distance(_ a: NSColor, _ b: NSColor) -> CGFloat { abs(a.redComponent - b.redComponent) + abs(a.greenComponent - b.greenComponent) + abs(a.blueComponent - b.blueComponent) }
     for symbol in [OSSymbol.play, .pause, .mic, .folderAdd, .warning] {
-        let image = symbol.nsImage(ink: OSColor.Focus.ink), size = NSHostingView(rootView: OSIcon(symbol)).fittingSize
-        #expect(abs(image.size.width - size.width) <= 1 && abs(image.size.height - size.height) <= 1, "\(symbol)")
+        let image = symbol.nsImage(ink: OSColor.Focus.ink)
         #expect(symbol.nsImage(size: OSTranscript.timeIconSize, ink: OSColor.Focus.ink).size.height < image.size.height)
         for name in [NSAppearance.Name.aqua, .darkAqua, .aqua] {
             let ours = try ink(pixels(AppKitIcon(image: image), name)), theirs = try ink(pixels(OSIcon(symbol).foregroundStyle(OSColor.Focus.ink), name))
             #expect(theirs.sum > 0 && abs(ours.sum / theirs.sum - 1) < 0.05, "\(symbol) \(name.rawValue): \(ours.sum) and \(theirs.sum)")
+            #expect(abs(ours.size.width - theirs.size.width) <= 1 && abs(ours.size.height - theirs.size.height) <= 1, "\(symbol) \(name.rawValue): \(ours.size) and \(theirs.size)")
             // The pure ink, also where a thin line of OSIcon is between two pixels.
             if symbol == .play || symbol == .pause { #expect(distance(ours.color, theirs.color) < 0.05, "\(symbol) \(name.rawValue)") }
         }
