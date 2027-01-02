@@ -1,6 +1,6 @@
 ---
 name: Openstyle Design System
-version: 1.5.8
+version: 1.5.9
 liveUrl: https://maheidem.github.io/openstyle-design-system/
 tokens: tokens/tokens.json
 components:

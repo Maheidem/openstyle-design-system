@@ -741,6 +741,18 @@ private let capsuleTexts = OSMeetingCapsule.Texts(recording: "Recording", paused
 // MARK: Ask
 
 private let cites = [OSCite(id: "S1", title: "Weekly plan", kind: "Transcript", time: "12:34"), OSCite(id: "s2", title: "Review", kind: "Summary"), OSCite(id: "S3", title: "Old", kind: "Transcript", time: "01:00", removed: true)]
+
+/// Two sources of one kind are not the same mark, and the card has the number of its mark.
+@Test func aSourceHasItsNumber() {
+    let one = OSCite(id: "S4", title: "Weekly plan", kind: "Decision", number: 1), two = OSCite(id: "S7", title: "Review", kind: "Transcript", time: "1:05", number: 2)
+    #expect([one.mark, two.mark] == ["1 · Decision", "2 · 1:05"])
+    #expect([one.badge, two.badge] == ["1 · Decision", "2 · Transcript"])
+    #expect([one, two].map { $0.label(of: "Open") } == ["Open: 1 · Decision, Weekly plan", "Open: 2 · Transcript 1:05, Review"])
+    let text = String(AnswerMarkdown.blocks("On Friday [S4][S7].", cites: [one, two])[0].text.characters).replacingOccurrences(of: "\u{00A0}", with: " ")
+    #expect(text.contains("1 · Decision") && text.contains("2 · 1:05"))
+    let none = OSCite(id: "S1", title: "Weekly plan", kind: "Decision")
+    #expect([none.mark, none.badge] == ["Decision", "Decision"])
+}
 private func plain(_ block: AnswerMarkdown.Block) -> String { String(block.text.characters).replacingOccurrences(of: "\u{00A0}", with: " ").replacingOccurrences(of: "\u{2009}", with: "") }
 private func links(_ block: AnswerMarkdown.Block) -> [String] { block.text.runs.compactMap { $0.link?.absoluteString } }
 
