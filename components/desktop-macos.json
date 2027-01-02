@@ -369,6 +369,7 @@
       "swiftName": "OSCite / OSSourceCard / OSQuote",
       "description": "The place that proves a sentence: the meeting, the time, the exact words, and the way to it.",
       "constraints": [
+        "An answer with more than one source numbers them from 1. The mark (\"1 · Decision\", \"2 · 1:05\") and the card show the same number, and it does not change while the answer arrives.",
         "The quote has the exact words of the meeting.",
         "A source whose meeting was deleted says so and does not open."
       ]

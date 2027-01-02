@@ -7,18 +7,26 @@ public struct OSCite: Identifiable, Hashable, Sendable {
     public let id: String
     let title, kind: String
     let time, snippet: String?
+    let number: Int?
     let removed: Bool
 
     /// - title: the meeting.
     /// - kind: "Transcript" or "Summary", in the language of the app.
     /// - time: the place in the meeting, for example "12:34".
+    /// - number: its place in the sources of this answer, from 1. The mark and the card show the same one, so give it when an answer can have more than one source. It stays the same while the answer arrives.
     /// - removed: the meeting is gone, so nothing opens.
-    public init(id: String, title: String, kind: String, time: String? = nil, snippet: String? = nil, removed: Bool = false) {
-        (self.id, self.title, self.kind, self.time, self.snippet, self.removed) = (id.uppercased(), title, kind, time, snippet, removed)
+    public init(id: String, title: String, kind: String, time: String? = nil, snippet: String? = nil, number: Int? = nil, removed: Bool = false) {
+        (self.id, self.title, self.kind, self.time, self.snippet, self.number, self.removed) = (id.uppercased(), title, kind, time, snippet, number, removed)
     }
 
-    /// The short text of the mark in a sentence.
-    var mark: String { time ?? kind }
+    /// The short text of the mark in a sentence: "1 · Decision" or "2 · 1:05".
+    var mark: String { numbered(time ?? kind) }
+    /// The badge of the card. The card shows the time beside it.
+    var badge: String { numbered(kind) }
+    /// Each card has the same button, so VoiceOver also says what it opens.
+    func label(of button: String) -> String { "\(button): \(numbered([kind, time].compactMap { $0 }.joined(separator: " "))), \(title)" }
+
+    private func numbered(_ text: String) -> String { number.map { "\($0) · \(text)" } ?? text }
 }
 
 /// Reads the Markdown of an answer into blocks. Pure, so that a test can prove what a model can and cannot do with the page.
@@ -286,11 +294,11 @@ public struct OSSourceCard: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: OSSpace.space2) {
             HStack(spacing: OSSpace.space2) {
-                OSBadge(cite.kind)
+                OSBadge(cite.badge).fixedSize()
                 Text(cite.title).osText(.label, OSColor.Neutral.foreground).lineLimit(1)
                 if let time = cite.time { Text(time).osText(.monoLabel, OSColor.Neutral.mutedForeground) }
                 Spacer(minLength: 0)
-                if cite.removed { Text(removed).osText(.caption, OSColor.Neutral.mutedForeground) } else { OSButton(open, kind: .ghost, size: .xs) { onOpen(cite) }.fixedSize() }
+                if cite.removed { Text(removed).osText(.caption, OSColor.Neutral.mutedForeground) } else { OSButton(open, kind: .ghost, size: .xs) { onOpen(cite) }.fixedSize().accessibilityLabel(cite.label(of: open)) }
             }
             if let snippet = cite.snippet { OSQuote(snippet) }
         }

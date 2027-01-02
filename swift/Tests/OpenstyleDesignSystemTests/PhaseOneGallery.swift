@@ -303,9 +303,9 @@ private struct PhaseOne: View {
 /// The components of Ask, search, people, folders and import.
 @MainActor @Test(arguments: [false, true]) func askGallery(dark: Bool) throws {
     let cites = [
-        OSCite(id: "S1", title: "Weekly plan", kind: "Transcript", time: "12:34", snippet: "We move the launch to Friday, because the numbers for March are late."),
-        OSCite(id: "S2", title: "Product review", kind: "Summary", snippet: "The team agreed on the new price."),
-        OSCite(id: "S3", title: "Old meeting", kind: "Transcript", time: "01:00", removed: true),
+        OSCite(id: "S1", title: "Weekly plan", kind: "Transcript", time: "12:34", snippet: "We move the launch to Friday, because the numbers for March are late.", number: 1),
+        OSCite(id: "S2", title: "Product review", kind: "Summary", snippet: "The team agreed on the new price.", number: 2),
+        OSCite(id: "S3", title: "Old meeting", kind: "Transcript", time: "01:00", number: 3, removed: true),
     ]
     let answer = "The launch moves to **Friday** [S1], and the team agreed on the *new price* [S2].\n\n## What is still open\n\n1. The numbers for `March` [S3]\n2. The text for the page\n   - in Portuguese\n   - in English, see [the guide](https://example.com)\n\n> We move the launch to Friday.\n\n| Topic | Owner |\n|---|---|\n| Price | **Ana** |\n| Numbers | Søren |\n\n```\nlaunch = friday\n```"
     let scope = OSSelect("Where", selection: .constant(0), options: [(0, "All meetings"), (1, "Work")])
