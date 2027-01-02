@@ -472,6 +472,7 @@
       ],
       "constraints": [
         "An item that a model wrote has its sources.",
+        "OSStanding has a mark before each sentence when there are two or more. One sentence alone has none.",
         "Done is a check and a line through the text, not only a color.",
         "A text of a model says when it was written, and if newer meetings are not in it."
       ]
@@ -511,7 +512,8 @@
       },
       "constraints": [
         "A tag is the name alone, without #. It is neutral: never the color of a folder, a speaker or the focus.",
-        "Only in the head of a meeting and in its editor, and not in the rows of a list.",
+        "Only in the head of a meeting, for the other names of a person, and in the editor of both. Not in the rows of a list.",
+        "A person without other names has an OSButton with words in the place of OSTagLine, because the symbol shows a tag.",
         "The editor takes the focus. Return adds the text, and a name that the app refuses stays in the field with the reason.",
         "A state is OSBadge, and a filter is OSChip."
       ]
