@@ -171,3 +171,12 @@ final class TableRow: NSView {
     #expect(width([]) == 300)
     #expect(width(["42:10"]) > 300 + OSSpace.space3)
 }
+
+/// One sentence is no list, so it has no mark and no space for one.
+@MainActor @Test func oneSentenceAloneHasNoMark() {
+    func width(_ points: [String]) -> CGFloat {
+        NSHostingView(rootView: OSStanding(points, note: "Today").fixedSize()).fittingSize.width
+    }
+    let sentence = "Leads the work with the printer for the launch."
+    #expect(width([sentence]) + OSSpace.space2 < width([sentence, sentence]))
+}

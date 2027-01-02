@@ -359,6 +359,7 @@ private struct PhaseOne: View {
     over.over = true
     let overview = VStack(alignment: .leading, spacing: OSSpace.space5) {
         OSSection("Where it stands") { OSStanding(["The launch moves to Friday.", "The price is agreed, and the text for the page is still missing in Portuguese."], note: "Written on 21 Dec. 2 newer meetings are not in it.") } actions: { OSButton("Write again", symbol: .sparkles, size: .xs) {} }
+        OSSection("Profile") { OSStanding(["Leads the work with the printer for the launch of the spring collection, and writes the text for the page."], note: "Written on 21 Dec.") }
         OSSection("To do") {
             OSList {
                 OSItemRow("Send the numbers for March to the client", details: ["Søren", "Friday"], sources: sources, done: .constant(false))

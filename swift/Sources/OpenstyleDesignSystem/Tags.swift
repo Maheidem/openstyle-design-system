@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// The tags of a meeting on one line: as many names as fit, "+3" for the others, and a button that opens the editor.
-/// Use it only in the head of a meeting. A tag is the name alone, without "#", and it has no color of its own.
+/// Use it only in the head of a meeting, and for the other names of a person. Without other names, use an OSButton with words, because the symbol shows a tag.
+/// A tag is the name alone, without "#", and it has no color of its own.
 /// For a state use OSBadge, and for a filter OSChip.
 public struct OSTagLine: View {
     let label: String

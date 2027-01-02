@@ -64,7 +64,8 @@ public struct OSStanding: View {
         VStack(alignment: .leading, spacing: OSSpace.space2) {
             ForEach(points.indices, id: \.self) { i in
                 HStack(alignment: .firstTextBaseline, spacing: OSSpace.space2) {
-                    Text("•").osText(.title, OSColor.Neutral.foreground).accessibilityHidden(true)
+                    // One sentence alone is no list.
+                    if points.count > 1 { Text("•").osText(.title, OSColor.Neutral.foreground).accessibilityHidden(true) }
                     Text(points[i]).osText(.body, OSColor.Neutral.foreground).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
                 }
             }
